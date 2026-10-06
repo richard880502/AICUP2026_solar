@@ -64,7 +64,7 @@
 <div class="wrap">
   <header>
     <h1>PV 瑕疵偵測紀錄</h1>
-    <p class="sub">EO + IR 太陽能板瑕疵定位與根因分析比賽 · 快照 2026-10-06 06:35 UTC · 專案 <span class="mono">/tmp2/richard/pv_defect</span></p>
+    <p class="sub">EO + IR 太陽能板瑕疵定位與根因分析比賽 · 快照 2026-10-06 11:50 UTC · 專案 <span class="mono">/tmp2/richard/pv_defect</span></p>
   </header>
 
   <section>
@@ -129,7 +129,7 @@
         <li><span class="tag t-meas">量測</span> <b>面板預測有重複與碎片。</b>IR 面板 7.2% 為重複對（IoU&gt;0.5）、6.5% 部分重疊，35% 的圖有重複框；GT 只有 0.1% / 0.0% / 2%。EO 為 0.8% / 0.7% / 21%。官方指標會懲罰重複與多餘偵測。</li>
         <li><span class="tag t-guess">推測</span> hotspot 標註與「EO 有裂痕的面板」相關（有 EO crack 的圖 83% 也有 IR hotspot），單看熱像學不到可泛化的規則。</li>
         <li><span class="tag t-meas">量測</span> 用 EO crack 的相對位置推 IR hotspot 位置<b>沒有資訊量</b>（70%，與「一律猜平均位置」的 68% 無差別），已放棄。</li>
-        <li><span class="tag t-meas">量測</span> \1驗證 fold（面板尺寸接近訓練集）的 IR 面板 F1：IoU 0.9 時 0.97、0.95 時 0.83；EO 為 0.99 / 0.85。<b>這只適用訓練集的尺度</b>；test 的面板小得多，小物件區間的邊界精度仍未驗證。</li>
+        <li><span class="tag t-meas">量測</span> 驗證 fold（面板尺寸接近訓練集）的 IR 面板 F1：IoU 0.9 時 0.97、0.95 時 0.83；EO 為 0.99 / 0.85。<b>這只適用訓練集的尺度</b>；test 的面板小得多，小物件區間的邊界精度仍未驗證。</li>
         <li><span class="tag t-meas">量測</span> <b>真實 hotspot 面板的平均熱度只比同圖中位數高 +0.019</b>（p10 −0.064、p90 +0.092，灰階 0–1）：多數不是「整片偏熱」，簡單的整片加熱合成不貼近真實。</li>
         <li><span class="tag t-meas">量測</span> <b>熱度分類器（不用位置特徵）離線有訊號，但沒有轉成 test 分數。</b>嚴格場景分組（0.85）離線 AUC 0.885–0.89、F1 0.63；加位置特徵升到 0.951（位置捷徑）。套用到 test 後預測的 hotspot 與 EO crack 場景共現率 43%（隨機預期 3.2）；<b>但上傳後 TIoU_hotspot 從 0.0354 降到 0.0135。</b></li>
         <li><span class="tag t-bad">更正</span> <b>我先前「用與 EO crack 的共現率估計 precision，預期 TIoU_hotspot 約 0.3」是錯的。</b>共現只代表預測落在有 crack 的場景，不代表選到 GT 標的那片面板與形狀；實際 0.0135。此後不再用共現率當選模型或選閾值的依據。</li>
@@ -138,6 +138,11 @@
         <li><span class="tag t-meas">量測</span> <b>場景數不是 hotspot 分類器的瓶頸。</b>學習曲線（GBM，嚴格分組）：25% 場景 F1 0.23、50% 為 0.64、100% 為 0.66。</li>
         <li><span class="tag t-meas">量測</span> <b>簡單的合成熱區有害。</b>把正常面板加熱當作 hotspot 加入訓練：F1 0.663 → 0.504（−0.159），50% 場景時 0.643 → 0.445。真實 hotspot 多半不是整片偏熱。</li>
         <li><span class="tag t-guess">推測</span> <b>CNN 離線 F1 0.907（AUC 0.999）不可信。</b>與 YOLO 驗證 1.00、test 0.035 同型：容量大的模型會記住同一地點不同角度的面板，相似度 0.85 的分組擋不住。未用於提交。</li>
+        <li><span class="tag t-meas">量測</span> <b>YOLO 尺度增強（A 配方）修好 ×0.5。</b>嚴格場景分組的 fold 0：hotspot F1 ×1.0 / ×0.5 / ×0.35 為 0.93 / 0.89 / 0.17（原基準 fold 1：×0.5 recall 0.48、×0.35 0.04）；<b>尚未上傳，沒有排行榜分數。</b></li>
+        <li><span class="tag t-meas">量測</span> <b>DINOv3 像素分割在縮小驗證很強，但 test 上行為不同。</b>fold 1 F1 約 0.8（B，閾值 0.7 為 0.86–0.89），嚴格 fold 0 為 0.69–0.77，只有 ×0.35 勝過 YOLO。test 預測是小碎片（√面積中位數 19 px，YOLO 44、訓練 126），與 YOLO A 零重疊，離線數字<b>不能</b>當預期分數。</li>
+        <li><span class="tag t-meas">量測</span> <b>模型大小：B 最好，L 沒有更好，S 較差</b>（凍結編碼器，F1@×0.5：S 0.77、B 0.86、L 0.77）；ViT-L 用 fp16 會 NaN，需 bf16。</li>
+        <li><span class="tag t-meas">量測</span> <b>DINOv3 面板層級分類：嚴格分組 AUC 0.994（原尺寸）／0.990（×0.5）。</b>只用面板大小的 AUC 0.68，依大小分五層後層內 AUC 仍 0.96–1.00，所以不是大小捷徑；對照熱度 GBM 0.885。仍有「相似場景」風險，需排行榜驗證。套到 test：94 個 hotspot（0.54% 的面板，訓練為 1.66%）。</li>
+        <li><span class="tag t-bad">失敗</span> <b>DINOv3 語意遮罩不能當面板。</b>連通區 F1 只有 0.01–0.04（相鄰面板合併）。panel 的 0.66 仍未解。</li>
         <li><span class="tag t-meas">量測</span> <b>每日上傳上限為 3 次，今天（10-06）已用完。</b></li>
       </ul>
     </div>
@@ -162,21 +167,26 @@
                 <tr><td>尺度偏移驗證</td><td>驗證 fold 1 的 IR 影像縮小 ×0.7 / 0.5 / 0.35，貼在黑底畫布</td><td>hotspot recall 0.97 / 0.48 / 0.04；面板 F1 0.97–1.00。重現了 test 的 hotspot 失敗；之後改進可在此公平比較</td></tr>
         <tr><td>學習曲線與合成熱區</td><td>GBM，嚴格場景分組，1 個種子</td><td>25/50/100% 場景 F1 0.23 / 0.64 / 0.66；加合成熱區 0.663 → 0.504</td></tr>
         <tr><td>CNN hotspot 分類器</td><td>ResNet18 on 面板裁切圖（GPU），同一組分組折</td><td>離線 AUC 0.999、F1 0.907（GBM 0.892 / 0.627）。疑似記住同地點的面板，不採信</td></tr>
+        <tr><td>YOLO 尺度增強 A / B / A2</td><td>640 或 960，<code>scale</code> 0.65 或 0.85，40 epochs，縮小驗證</td><td>A：×0.5 recall 0.99、×0.35 0.11；B（960）沒有更好；A2（0.85）×0.5 只有 0.54。A 用於候選提交</td></tr>
+        <tr><td>嚴格場景分組</td><td>平均連結分群 K=60；驗證到訓練最近鄰相關 0.73</td><td>YOLO A（fold 0）hotspot F1 0.93 / 0.89 / 0.17（×1.0 / 0.5 / 0.35）；仍偏樂觀</td></tr>
+        <tr><td>DINOv3 大小 S / B / L</td><td>凍結編碼器 + 卷積頭，fold 1，12 epochs</td><td>F1@×0.5 0.77 / 0.86 / 0.77（B、L 為閾值 0.7）；B 最佳</td></tr>
+        <tr><td>DINOv3 輸入解析度</td><td>ViT-B，輸入 ×1 / ×2 / ×3，fold 1，閾值 0.7</td><td>F1@×0.5 0.90 / 0.86 / 0.77；放大越多碎片越多（×3 precision 0.34–0.66）</td></tr>
+        <tr><td>DINOv3 對 YOLO（嚴格 fold 0）</td><td>同縮小驗證</td><td>DINOv3-B 0.69 / 0.77 / 0.77，YOLO A 0.93 / 0.89 / 0.17；DINOv3 只在 ×0.35 勝出</td></tr>
+        <tr><td>DINOv3 面板層級探測</td><td>面板內池化特徵 + 邏輯回歸，嚴格分組 5 折</td><td>AUC 0.994 / 0.990（原尺寸 / ×0.5）；大小控制後仍 0.96–1.00</td></tr>
+        <tr><td>DINOv3 test 比對</td><td>像素分割、YOLO A、crack 映射、面板分類器的 test 預測</td><td>像素分割 229 個碎片（19 px），面板分類器 94 個（26 px）；彼此幾乎不重疊</td></tr>
         <tr><td>diffusion 前置</td><td>diffusers 0.40、SD 1.5 inpainting fp16（2.0 GB）</td><td>已下載，尚未生成；等合成熱區的離線結果再決定</td></tr>
       </table>
     </div>
   </section>
 
   <section>
-    <h2>進行中 <span class="tag t-run">執行中</span></h2>
+    <h2>下一步 <span class="tag t-run">等你上傳</span></h2>
     <div class="card">
       <ul class="plain">
-        <li><b>兩個 IR 訓練（針對尺度）</b>，都用 <code>scale=0.65</code> 尺度增強、40 epochs，完成後以尺度偏移驗證與基準比較（基準：×0.5 hotspot recall 0.48、×0.35 為 0.04）。
-          <br>A：輸入 640，GPU 0，<span class="mono">IR_f1_640_scale065</span>（約 17 / 40）。 B：輸入 960，GPU 1，<span class="mono">IR_f1_960_scale065</span>（約 14 / 40）。</li>
-        <li>成功標準：×0.5、×0.35 的 hotspot recall 明顯高於基準，且原尺度與 ×0.7 沒有變差。</li>
-        <li>今天上傳額度已用完；最終名次看<b>最後一次有效提交</b>，目前最佳是第 4 份 <span class="mono">final_official_nms_qwen.json</span>（0.5338），最後務必重新上傳最好的版本。</li>
-        <li>diffusion 原型：權重已就緒但尚未生成；簡單合成已被證明有害，diffusion 先擱置。</li>
-        <li>vLLM 容器 <span class="mono">vllm_qwen3vl</span> 已停止（保留），文字離線比較僅完成零樣本 257 / 312。</li>
+        <li>候選檔（官方格式，通過 <code>--check</code>）在 <span class="mono">outputs/submissions/candidates/</span>：<span class="mono">final_official_IR_A.json</span>（YOLO A，172 hotspot）、<span class="mono">final_official_dino_panel.json</span>（DINOv3 面板分類器，94）、<span class="mono">final_official_dino_panel_union.json</span>（260）、<span class="mono">final_official_crackmap_only.json</span>（51）、<span class="mono">final_official_crackmap_union.json</span>（143）。</li>
+        <li>建議：先傳 <b>IR_A</b> 與 <b>dino_panel</b>（差異最大、資訊量最大），第三份依結果決定；<b>最後一次上傳必須是當時最好的版本</b>（目前第 4 份 0.5338）。這是建議，不是預測。</li>
+        <li>所有上述候選都<b>沒有排行榜分數</b>；離線結果只能排除不能背書。</li>
+        <li>vLLM 容器 <span class="mono">vllm_qwen3vl</span> 已停止（保留）。diffusion 先擱置。</li>
       </ul>
     </div>
   </section>
@@ -200,7 +210,9 @@
     <div class="card scroll">
       <table>
         <tr><td>方法報告</td><td class="mono">docs/METHOD_REPORT.md</td></tr>
-        <tr><td>可上傳（官方格式）</td><td class="mono">outputs/submissions/final_official_fixed.json · final_official_qwen_rag.json</td></tr>
+        <tr><td>DINOv3 報告</td><td class="mono">docs/DINO_REPORT.md</td></tr>
+        <tr><td>實驗登錄表</td><td class="mono">outputs/experiments/results.md</td></tr>
+        <tr><td>可上傳（官方格式）</td><td class="mono">outputs/submissions/candidates/*.json</td></tr>
         <tr><td>權重</td><td class="mono">outputs/checkpoints/yolo11s_IR_f1_640 · yolo11s_EO_f1_960</td></tr>
         <tr><td>Qwen3-VL 模型</td><td class="mono">/tmp2/share_data/Qwen3-VL-30B-A3B-Instruct-FP8</td></tr>
         <tr><td>vLLM 設定</td><td class="mono">deploy/vllm_qwen3vl/docker-compose.yml（埠 8288，雙卡）</td></tr>

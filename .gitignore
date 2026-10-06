@@ -25,3 +25,5 @@ runs/
 *.joblib
 *.npz
 archive/artifacts/
+data/processed/yolo_strict/
+outputs/experiments/dino_test_hotspots_*.json

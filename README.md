@@ -14,6 +14,8 @@
 | #4（最佳） | **0.5338** | 0.9036 | 0.0354 | 0.6624 | 0.0 | + 多邊形 NMS |
 | #5 | 0.5263 | 0.9036 | 0.0135 | 0.6618 | 0.0 | IR hotspot 改用熱度分類器（變差） |
 
+**DINOv3 實驗（離線結果，尚無排行榜分數）**見 [`docs/DINO_REPORT.md`](docs/DINO_REPORT.md)：像素分割縮小驗證 F1 約 0.8–0.9 但 test 預測是碎片、嚴格分組下不如 YOLO A；面板層級分類（凍結 DINOv3-B 特徵 + 邏輯回歸）嚴格分組 AUC 0.99，已做成候選提交 `final_official_dino_panel*.json`（未上傳）。
+
 完整歷程與實驗見 [`outputs/experiments/`](outputs/experiments)、[`docs/METHOD_REPORT.md`](docs/METHOD_REPORT.md)、[`docs/progress_log.html`](docs/progress_log.html)。
 
 主要發現（細節與證據見報告）：
@@ -30,7 +32,7 @@ pvdefect/                 套件：datasets（labelme, near_dup）、inference�
                           yolo_predict, panel_match）、evaluation（proxy_metric）、preprocessing（build_rois）、
                           models/vlm（client, rootcause）
 scripts/pipeline/         主流程：make_splits(_strict) → to_yolo → train_yolo → eval_yolo / eval_scaled →
-                          predict_test → hotspot_from_crack → finalize_submission
+                          predict_test → hotspot_from_crack → finalize_submission；DINOv3：dino_seg, dino_panel_probe, dino_panel_test
 scripts/analysis/         eda, collect_results（實驗登錄表）, crack_to_hotspot_val
 scripts/text/             根因文字：text_baseline, text_taxonomy, vlm_text_eval, make_text_submission
 scripts/tools/            memwatch.sh（訓練時保護主機記憶體）, hf_download.py

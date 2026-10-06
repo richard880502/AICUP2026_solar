@@ -1,0 +1,26 @@
+dinov3-vitb16-pretrain-lvd1689m: patch 16, dim 768 | train 813 val 233 images | input x2.0
+  epoch 1/12 loss 0.1603 (167s)
+  epoch 2/12 loss 0.0984 (314s)
+  epoch 3/12 loss 0.0787 (470s)
+  epoch 4/12 loss 0.0597 (620s)
+  epoch 5/12 loss 0.0469 (774s)
+  epoch 6/12 loss 0.0459 (922s)
+  epoch 7/12 loss 0.0326 (1073s)
+  epoch 8/12 loss 0.0281 (1220s)
+  epoch 9/12 loss 0.0251 (1366s)
+  epoch 10/12 loss 0.0258 (1517s)
+  epoch 11/12 loss 0.0235 (1659s)
+  epoch 12/12 loss 0.0244 (1807s)
+proxy P/R/F1 at IoU 0.5 (same shrink protocol as eval_scaled.py); hotspot thresholds [0.3, 0.5, 0.7]
+  scale 1.00 thr 0.30: hotsp pred  162 TP  103/114 P 0.64 R 0.90 F1 0.75 | solar pred  346 TP   25/2161 P 0.07 R 0.01 F1 0.02
+  scale 1.00 thr 0.50: hotsp pred  136 TP  102/114 P 0.75 R 0.89 F1 0.82 | solar pred  346 TP   25/2161 P 0.07 R 0.01 F1 0.02
+  scale 1.00 thr 0.70: hotsp pred  121 TP  104/114 P 0.86 R 0.91 F1 0.89 | solar pred  346 TP   25/2161 P 0.07 R 0.01 F1 0.02
+  scale 0.70 thr 0.30: hotsp pred  195 TP  103/114 P 0.53 R 0.90 F1 0.67 | solar pred  337 TP   13/2161 P 0.04 R 0.01 F1 0.01
+  scale 0.70 thr 0.50: hotsp pred  165 TP  103/114 P 0.62 R 0.90 F1 0.74 | solar pred  337 TP   13/2161 P 0.04 R 0.01 F1 0.01
+  scale 0.70 thr 0.70: hotsp pred  132 TP  103/114 P 0.78 R 0.90 F1 0.84 | solar pred  337 TP   13/2161 P 0.04 R 0.01 F1 0.01
+  scale 0.50 thr 0.30: hotsp pred  163 TP  100/114 P 0.61 R 0.88 F1 0.72 | solar pred  301 TP   15/2161 P 0.05 R 0.01 F1 0.01
+  scale 0.50 thr 0.50: hotsp pred  133 TP   99/114 P 0.74 R 0.87 F1 0.80 | solar pred  301 TP   15/2161 P 0.05 R 0.01 F1 0.01
+  scale 0.50 thr 0.70: hotsp pred  124 TP  102/114 P 0.82 R 0.89 F1 0.86 | solar pred  301 TP   15/2161 P 0.05 R 0.01 F1 0.01
+  scale 0.35 thr 0.30: hotsp pred  147 TP   94/114 P 0.64 R 0.82 F1 0.72 | solar pred  287 TP   13/2161 P 0.05 R 0.01 F1 0.01
+  scale 0.35 thr 0.50: hotsp pred  123 TP   97/114 P 0.79 R 0.85 F1 0.82 | solar pred  287 TP   13/2161 P 0.05 R 0.01 F1 0.01
+  scale 0.35 thr 0.70: hotsp pred  120 TP   99/114 P 0.82 R 0.87 F1 0.85 | solar pred  287 TP   13/2161 P 0.05 R 0.01 F1 0.01
