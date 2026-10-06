@@ -1,0 +1,14 @@
+# Installed after the data/format is known. Install torch first, matching the driver's CUDA:
+#   uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+#
+# Phase 1-2 (YOLO-seg baseline, tiling)
+ultralytics
+# Phase 3+ (DINOv3 backbone; weights may need HF access approval)
+timm
+transformers
+# MaskDINO is detectron2-based and needs a source build; deferred to Phase 3.
+# Experiment tracking (plan §43)
+wandb
+
+# ultralytics pulls in non-headless opencv-python (needs libGL, absent on this box) and clobbers cv2.
+# After installing it, run: uv pip uninstall opencv-python opencv-python-headless && uv pip install opencv-python-headless

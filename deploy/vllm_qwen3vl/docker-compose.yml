@@ -1,0 +1,50 @@
+# Qwen3-VL-30B-A3B-Instruct-FP8 on both RTX 3090s (tensor parallel = 2).
+#   up:    docker compose -f deploy/vllm_qwen3vl/docker-compose.yml up -d
+#   logs:  docker compose -f deploy/vllm_qwen3vl/docker-compose.yml logs -f
+#   down:  docker compose -f deploy/vllm_qwen3vl/docker-compose.yml down
+# API: http://localhost:8288/v1   model name: qwen3-vl-30b-a3b-instruct-fp8
+#
+# FP8 weights are 30.1 GiB -> ~15 GiB per GPU, so BOTH cards are required (no other GPU job fits alongside).
+# Ampere (3090) has no native FP8: vLLM uses weight-only FP8 kernels. First start is slow (cold image + 30 GB load).
+services:
+  vllm_qwen3vl:
+    image: vllm/vllm-openai:v0.29.0   # entrypoint is `vllm serve`, so `command` is the model path + flags
+    container_name: vllm_qwen3vl
+    restart: "no"
+    ipc: host                         # NCCL shared memory for tensor parallel
+    ports:
+      - "8288:8000"
+    environment:
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - /tmp2/share_data/Qwen3-VL-30B-A3B-Instruct-FP8:/workspace/llm_model:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0", "1"]  # both cards, explicitly
+              capabilities: [gpu]
+    command:
+      - /workspace/llm_model
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --served-model-name
+      - qwen3-vl-30b-a3b-instruct-fp8
+      - --tensor-parallel-size
+      - "2"
+      - --dtype
+      - bfloat16
+      - --max-model-len
+      - "16384"                       # our prompts are ~5k tokens (a few images + short text)
+      - --max-num-seqs
+      - "8"
+      - --gpu-memory-utilization
+      - "0.90"
+      - --limit-mm-per-prompt
+      - '{"image": 6, "video": 0}'    # global view + crop + overlay (+ IR crops later)
+      - --enable-chunked-prefill
+      - --enforce-eager               # conservative first run; drop later for speed once stable
+      - --disable-custom-all-reduce   # same setting that worked for the Gemma server on these cards

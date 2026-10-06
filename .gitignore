@@ -1,0 +1,27 @@
+# environment / caches
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# competition data and anything derived from its images or label text (do not publish)
+data/raw/
+data/processed/yolo/
+data/processed/eda.md
+data/processed/reason_baseline.json
+data/processed/root_cause_taxonomy.json
+data/processed/vlm_text_eval.json
+data/cache/
+data/tiles/
+
+# model weights, training runs, prediction files
+outputs/checkpoints/
+outputs/predictions/
+outputs/submissions/
+weights/
+runs/
+*.pt
+*.joblib
+*.npz
+archive/artifacts/

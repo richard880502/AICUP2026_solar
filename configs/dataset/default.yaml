@@ -1,0 +1,26 @@
+# Fill in after the data is downloaded and inspected (EDA).
+raw_dir: data/raw
+processed_dir: data/processed
+
+# Pair layout: how an RGB image finds its thermal partner.
+rgb_pattern: null        # e.g. "{raw_dir}/rgb/{id}.jpg"
+thermal_pattern: null    # e.g. "{raw_dir}/thermal/{id}.png"
+annotations: null        # path to GT file
+
+classes: []              # defect class names, in label-id order
+
+thermal:
+  channels: null         # 1 (scalar) or 3 (pseudo-colour)  -> decides thermal.to_float01 vs RGB handling
+  normalize: percentile  # percentile | fixed
+  fixed_range: null      # [lo, hi] when normalize=fixed
+
+aligned: null            # true/false/unknown - result of the alignment EDA; gates feature-level fusion
+
+split:
+  group_key: null        # panel_id | site_id | capture_session | device_id  (plan §27)
+  val_fraction: 0.2
+  seed: 0
+
+tiling:
+  tile: 1024
+  overlap: 0.25
