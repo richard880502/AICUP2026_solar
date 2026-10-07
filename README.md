@@ -6,39 +6,42 @@
 
 **本 repo 不含**競賽資料、模型權重、提交檔（皆在 `.gitignore`）。資料請自行放到 `data/raw/`。
 
-## 目前進度（2026-10-06）
+## 目前進度（2026-10-07）
 
 | 提交 | F1_TIoU | crack | hotspot | panel | F1_TEXT | 內容 |
 |---|---|---|---|---|---|---|
 | #1 | 0.5296 | 0.9036 | 0.0351 | 0.6501 | 0.0 | YOLO11s-seg（EO 960、IR 640），無 NMS |
-| #4（最佳） | **0.5338** | 0.9036 | 0.0354 | 0.6624 | 0.0 | + 多邊形 NMS |
-| #5 | 0.5263 | 0.9036 | 0.0135 | 0.6618 | 0.0 | IR hotspot 改用熱度分類器（變差） |
+| #4 | 0.5338 | 0.9036 | 0.0354 | 0.6624 | 0.0 | + 多邊形 NMS |
+| #5 | 0.5263 | 0.9036 | 0.0135 | 0.6618 | 0.0 | hotspot 改用熱度分類器（變差） |
+| #6 | 0.5412 | 0.9036 | 0.0067 | 0.7133 | 0.0 | IR 面板用尺度增強 YOLO A；hotspot 用 DINOv3 面板分類器（變差） |
+| **#7（最佳）** | **0.6618** | 0.9036 | **0.1903** | **0.8914** | **0.6931** | **test 的偽彩色 IR（28.7%）先還原成灰階**再用 YOLO A 推論 |
+| #8 | 0.6618 | 0.9036 | 0.1903 | 0.8914 | 0.6656 | 同 #7，hotspot 文字改用 VLM 自由作文（F1_TEXT 變差） |
 
-**DINOv3 實驗（離線結果，尚無排行榜分數）**見 [`docs/DINO_REPORT.md`](docs/DINO_REPORT.md)：像素分割縮小驗證 F1 約 0.8–0.9 但 test 預測是碎片、嚴格分組下不如 YOLO A；面板層級分類（凍結 DINOv3-B 特徵 + 邏輯回歸）嚴格分組 AUC 0.99，已做成候選提交 `final_official_dino_panel*.json`（未上傳）。
+**最重要的發現**：test 的 IR 影像有 200 / 696（28.7%）是 INFERNO 偽彩色，訓練集 0%，模型從沒見過；灰階還原後 panel +0.178、hotspot 從 0.007–0.035 升到 0.19。細節見 [`docs/DINO_REPORT.md`](docs/DINO_REPORT.md)（含 DINOv3 實驗與偽彩色發現），已移除的失敗方法見 [`docs/REMOVED_METHODS.md`](docs/REMOVED_METHODS.md)。
 
-完整歷程與實驗見 [`outputs/experiments/`](outputs/experiments)、[`docs/METHOD_REPORT.md`](docs/METHOD_REPORT.md)、[`docs/progress_log.html`](docs/progress_log.html)。
+**最佳版本（#7）的方法報告：[`docs/METHOD_REPORT_v7.md`](docs/METHOD_REPORT_v7.md)**；完整歷程與實驗見 [`outputs/experiments/`](outputs/experiments)、[`docs/METHOD_REPORT.md`](docs/METHOD_REPORT.md)、[`docs/progress_log.html`](docs/progress_log.html)。
 
 主要發現（細節與證據見報告）：
 - 驗證集不能代表 test：驗證 F1≈1.00，test 的 hotspot 只有 0.035。test 的 IR 面板約小一半（√面積中位數 21 px，訓練集 39 px）。
+- 訓練中：把偽彩色當資料增強（`to_yolo.py --colourize`，每張訓練圖多一份 INFERNO 版），尚無結果。
 - 把驗證影像縮小（`scripts/pipeline/eval_scaled.py`）能在本地重現這個失敗：基準模型 hotspot recall ×0.5 → 0.48、×0.35 → 0.04；加尺度增強（`--scale 0.65`）後 ×0.5 → 0.99、×0.35 → 0.11。
 - 訓練集的缺陷位置高度集中（90% 的 EO crack 在陣列最右 20%），位置捷徑會讓驗證分數灌水。
 - EO crack 與 IR hotspot 常在同一片實體面板（用面板排列配對，70% 對應成功，隨機 12%）；`scripts/pipeline/hotspot_from_crack.py` 用 EO crack 推 IR hotspot，**尚未上傳驗證**。
-- 文字：Qwen3-VL 自由作文比單一固定句差（BERTScore proxy）；`F1_TEXT` 在排行榜上一直是 0。
+- 文字：Qwen3-VL 自由作文比單一固定句差（離線 proxy 與排行榜都是：#8 0.6656 對 #7 0.6931）；`F1_TEXT` 前 6 份都是 0.0，第 7 份起才有分數，原因未知（文字內容沒變）。
 
 ## 結構
 
 ```
 pvdefect/                 套件：datasets（labelme, near_dup）、inference（polygon, postprocess, submission,
                           yolo_predict, panel_match）、evaluation（proxy_metric）、preprocessing（build_rois）、
-                          models/vlm（client, rootcause）
+                          models/vlm（client, rootcause=CLIP 檢索）
 scripts/pipeline/         主流程：make_splits(_strict) → to_yolo → train_yolo → eval_yolo / eval_scaled →
-                          predict_test → hotspot_from_crack → finalize_submission；DINOv3：dino_seg, dino_panel_probe, dino_panel_test
+                          predict_test → hotspot_from_crack → finalize_submission；偽彩色：ir_false_colour_to_gray；DINOv3：dino_seg, dino_panel_probe, dino_panel_test
 scripts/analysis/         eda, collect_results（實驗登錄表）, crack_to_hotspot_val
-scripts/text/             根因文字：text_baseline, text_taxonomy, vlm_text_eval, make_text_submission
+scripts/text/             根因文字：text_baseline（固定句）, text_taxonomy, text_knn_choice, make_text_choice
 scripts/tools/            memwatch.sh（訓練時保護主機記憶體）, hf_download.py
 configs/ deploy/          vllm 的 docker-compose（Qwen3-VL，雙卡）
 tests/                    單元測試（27 個）
-archive/                  已完成的實驗與未使用的模組，見 archive/ARCHIVE.md
 outputs/experiments/      實驗登錄表（results.csv / .md）與提交分數（submissions.json）
 docs/                     方法報告、進度頁
 ```

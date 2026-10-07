@@ -35,12 +35,10 @@ services:
       - qwen3-vl-30b-a3b-instruct-fp8
       - --tensor-parallel-size
       - "2"
-      - --dtype
-      - bfloat16
       - --max-model-len
       - "16384"                       # our prompts are ~5k tokens (a few images + short text)
       - --max-num-seqs
-      - "8"
+      - "20"
       - --gpu-memory-utilization
       - "0.90"
       - --limit-mm-per-prompt
@@ -48,3 +46,4 @@ services:
       - --enable-chunked-prefill
       - --enforce-eager               # conservative first run; drop later for speed once stable
       - --disable-custom-all-reduce   # same setting that worked for the Gemma server on these cards
+      - --skip-mm-profiling

@@ -1,7 +1,82 @@
 [
-  {"#": 1, "file": "full_f1_conf0.5_simp.json", "change": "IR+EO YOLO11s, conf 0.5, no NMS, fixed-sentence text", "F1_TIoU": 0.52962, "crack": 0.90360, "hotspot": 0.03513, "panel": 0.65014, "F1_TEXT": 0.0},
-  {"#": 2, "file": "full_f1_conf0.5_simp_rootcause.json", "change": "same + root_cause field", "F1_TIoU": null, "crack": null, "hotspot": null, "panel": null, "F1_TEXT": 0.0},
-  {"#": 3, "file": "full_f1_conf0.5_qwen_rag.json", "change": "same detections, Qwen3-VL text (retrieval)", "F1_TIoU": null, "crack": null, "hotspot": null, "panel": null, "F1_TEXT": 0.0},
-  {"#": 4, "file": "final_official_nms_qwen.json", "change": "+ polygon NMS (2,326 duplicate/fragment panels removed), Qwen text", "F1_TIoU": 0.53380, "crack": 0.90360, "hotspot": 0.03537, "panel": 0.66242, "F1_TEXT": 0.0},
-  {"#": 5, "file": "final_official_hsclf_t06.json", "change": "IR hotspot from thermal GBM classifier (thr 0.6), 80 hotspots", "F1_TIoU": 0.52632, "crack": 0.90360, "hotspot": 0.01353, "panel": 0.66184, "F1_TEXT": 0.0}
+ {
+  "#": 1,
+  "file": "full_f1_conf0.5_simp.json",
+  "change": "IR+EO YOLO11s, conf 0.5, no NMS, fixed-sentence text",
+  "F1_TIoU": 0.52962,
+  "crack": 0.9036,
+  "hotspot": 0.03513,
+  "panel": 0.65014,
+  "F1_TEXT": 0.0
+ },
+ {
+  "#": 2,
+  "file": "full_f1_conf0.5_simp_rootcause.json",
+  "change": "same + root_cause field",
+  "F1_TIoU": null,
+  "crack": null,
+  "hotspot": null,
+  "panel": null,
+  "F1_TEXT": 0.0
+ },
+ {
+  "#": 3,
+  "file": "full_f1_conf0.5_qwen_rag.json",
+  "change": "same detections, Qwen3-VL text (retrieval)",
+  "F1_TIoU": null,
+  "crack": null,
+  "hotspot": null,
+  "panel": null,
+  "F1_TEXT": 0.0
+ },
+ {
+  "#": 4,
+  "file": "final_official_nms_qwen.json",
+  "change": "+ polygon NMS (2,326 duplicate/fragment panels removed), Qwen text",
+  "F1_TIoU": 0.5338,
+  "crack": 0.9036,
+  "hotspot": 0.03537,
+  "panel": 0.66242,
+  "F1_TEXT": 0.0
+ },
+ {
+  "#": 5,
+  "file": "final_official_hsclf_t06.json",
+  "change": "IR hotspot from thermal GBM classifier (thr 0.6), 80 hotspots",
+  "F1_TIoU": 0.52632,
+  "crack": 0.9036,
+  "hotspot": 0.01353,
+  "panel": 0.66184,
+  "F1_TEXT": 0.0
+ },
+ {
+  "#": 6,
+  "file": "final_official_dino_panel.json",
+  "change": "IR panels from YOLO A (scale-aug 0.65); hotspot = DINOv3-B panel classifier, 94 hotspots (cap 2/img), fixed-sentence text",
+  "F1_TIoU": 0.5412,
+  "crack": 0.9036,
+  "hotspot": 0.00674,
+  "panel": 0.71325,
+  "F1_TEXT": 0.0
+ },
+ {
+  "#": 7,
+  "file": "final_official_IR_A_gray.json",
+  "change": "IR false-colour (INFERNO, 200/696 test images) converted to grey before YOLO A; 568 IR hotspots; EO and fixed-sentence text unchanged",
+  "F1_TIoU": 0.66176,
+  "crack": 0.9036,
+  "hotspot": 0.19031,
+  "panel": 0.89136,
+  "F1_TEXT": 0.69311
+ },
+ {
+  "#": 8,
+  "file": "final_official_IR_A_gray_textvlm.json",
+  "change": "same detections as #7; IR hotspot text = Qwen3-VL free-written sentence (rag_visual, 568 boxes, 316 distinct); crack text fixed",
+  "F1_TIoU": 0.66176,
+  "crack": 0.9036,
+  "hotspot": 0.19031,
+  "panel": 0.89136,
+  "F1_TEXT": 0.66559
+ }
 ]

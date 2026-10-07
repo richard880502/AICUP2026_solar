@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 from pvdefect.datasets.labelme import DEFECT_OF, load_train
@@ -24,6 +25,7 @@ def main():
     ap.add_argument("--fold", type=int, default=0, help="validation fold; -1 = train on everything")
     ap.add_argument("--out-root", default="data/processed/yolo")
     ap.add_argument("--all-train", action="store_true", help="train on ALL images; fold-k images are also listed as val (monitoring only, leaky)")
+    ap.add_argument("--colourize", action="store_true", help="IR only: add an INFERNO false-colour copy of every TRAIN image (same labels). Test IR has 28.7%% false-colour images, train 0%%")
     a = ap.parse_args()
 
     names = ["solar_panel", DEFECT_OF[a.modality]]
@@ -31,7 +33,7 @@ def main():
     sp = json.loads(Path(a.splits).read_text())
     fold_of = dict(zip(sp["ids"], sp["fold"]))
 
-    out = Path(a.out_root).resolve() / (f"{a.modality}_all" if a.all_train else f"{a.modality}_fold{a.fold}")
+    out = Path(a.out_root).resolve() / (f"{a.modality}_all" if a.all_train else f"{a.modality}_fold{a.fold}") if not a.colourize else Path(a.out_root).resolve() / (f"{a.modality}_all_colour" if a.all_train else f"{a.modality}_fold{a.fold}_colour")
     counts = {"train": 0, "val": 0}
     for s in load_train(a.train_root, a.modality):
         splits = ["train"] + (["val"] if fold_of[s.sample_id] == a.fold else []) if a.all_train else ["val" if fold_of[s.sample_id] == a.fold else "train"]
@@ -43,6 +45,15 @@ def main():
                 link.unlink()
             os.symlink(s.image_path.resolve(), link)
 
+        if a.colourize and "train" in splits:  # false-colour twin: grey intensity -> INFERNO; half of them auto-stretched (p1-p99), as camera displays do
+            g = cv2.imread(str(s.image_path), 0); r = np.random.default_rng(abs(hash(s.sample_id)) % 2**32)
+            if r.random() < 0.5:
+                nz = g[g > 5]; lo, hi = (np.percentile(nz, 1), np.percentile(nz, 99)) if nz.size else (0, 255)
+                g2 = np.where(g > 5, np.clip((g.astype(np.float32) - lo) / max(hi - lo, 1) * 255, 0, 255), 0).astype(np.uint8)
+            else:
+                g2 = g
+            cimg = cv2.applyColorMap(g2, cv2.COLORMAP_INFERNO); cimg[g <= 5] = 0
+            cpath = out / "images" / "train" / f"{s.sample_id}_inferno.jpg"; cv2.imwrite(str(cpath), cimg, [cv2.IMWRITE_JPEG_QUALITY, 95])
         lines = []
         for sh in s.shapes:
             if sh.label not in cls_id:
@@ -52,6 +63,8 @@ def main():
         for split in splits:
             (out / "labels" / split / f"{s.sample_id}.txt").write_text("\n".join(lines) + "\n")
             counts[split] += 1
+        if a.colourize and "train" in splits:
+            (out / "labels" / "train" / f"{s.sample_id}_inferno.txt").write_text("\n".join(lines) + "\n"); counts["train"] += 1
 
     (out / "data.yaml").write_text(
         f"path: {out}\ntrain: images/train\nval: images/val\nnames:\n"

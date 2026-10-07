@@ -24,6 +24,9 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--dataset", default=None, help="folder under data/processed/yolo (default: <modality>_fold<fold>)")
     ap.add_argument("--scale", type=float, default=0.5, help="Ultralytics random-scale range (0.65 -> factors 0.35..1.65); test IR panels are ~2x smaller than train")
+    ap.add_argument("--cache", default="ram", choices=["ram", "disk", "false"], help="decode+resize every image once (ram: ~3 GB for IR 2092 imgs). Skips JPEG decoding only; mosaic/affine/mask generation still run each epoch, so expect ~10-25%% (untested)")
+    ap.add_argument("--translate", type=float, default=0.1, help="Ultralytics random translation (fraction of image); crack/hotspot positions are strongly biased in train, larger breaks that shortcut")
+    ap.add_argument("--copy-paste", type=float, default=0.0, help="Ultralytics copy-paste probability (segmentation: pastes instances onto other images)")
     ap.add_argument("--resume", default=None, help="path to last.pt; continues that run (batch/device/workers may change)")
     a = ap.parse_args()
 
@@ -38,9 +41,9 @@ def main():
     model.train(
         data=str(data), imgsz=imgsz, epochs=a.epochs, batch=a.batch, device=a.device,
         workers=a.workers, project=str(Path("outputs/checkpoints").resolve()), name=name,
-        seed=a.seed, exist_ok=False, patience=30, plots=True,
+        seed=a.seed, exist_ok=False, cache=(False if a.cache == "false" else a.cache), patience=30, plots=True,
         # panels are viewed from many angles but never mirrored/vertical-flipped meaningfully; keep geometry mild
-        flipud=0.0, fliplr=0.5, degrees=5.0, mosaic=1.0, scale=a.scale,
+        flipud=0.0, fliplr=0.5, degrees=5.0, mosaic=1.0, scale=a.scale, translate=a.translate, copy_paste=a.copy_paste,
     )
 
 
