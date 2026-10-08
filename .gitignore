@@ -29,3 +29,9 @@ data/processed/yolo_strict/
 outputs/experiments/dino_test_hotspots_*.json
 data/processed/test_ir_gray/
 data/processed/yolo_*/
+outputs/experiments/hotspot_gt_examples.jpg
+outputs/experiments/quad_fit_check.jpg
+outputs/experiments/hf_seyeddd_samples.jpg
+outputs/experiments/transplant_examples.jpg
+outputs/experiments/transplant_v1_test_pred.jpg
+outputs/experiments/vlm_verify/

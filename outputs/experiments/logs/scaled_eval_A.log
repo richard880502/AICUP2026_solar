@@ -1,0 +1,5 @@
+IR fold 1: 233 val images | conf 0.5 | imgsz 640
+scale 1.00 | IoU0.5: solar_pa P/R/F1 1.00/1.00/1.00  hotspot P/R/F1 1.00/0.98/0.99  ||  IoU0.75: solar_pa P/R/F1 1.00/1.00/1.00  hotspot P/R/F1 1.00/0.98/0.99
+scale 0.70 | IoU0.5: solar_pa P/R/F1 1.00/1.00/1.00  hotspot P/R/F1 0.99/0.97/0.98  ||  IoU0.75: solar_pa P/R/F1 1.00/1.00/1.00  hotspot P/R/F1 0.99/0.97/0.98
+scale 0.50 | IoU0.5: solar_pa P/R/F1 0.98/1.00/0.99  hotspot P/R/F1 1.00/0.99/1.00  ||  IoU0.75: solar_pa P/R/F1 0.97/1.00/0.99  hotspot P/R/F1 1.00/0.99/1.00
+scale 0.35 | IoU0.5: solar_pa P/R/F1 0.95/1.00/0.98  hotspot P/R/F1 0.80/0.11/0.19  ||  IoU0.75: solar_pa P/R/F1 0.89/0.93/0.91  hotspot P/R/F1 0.73/0.10/0.17

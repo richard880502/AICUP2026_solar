@@ -1,0 +1,106 @@
+"""Panel-transplant augmentation: break the "this array position / this site = hotspot" memorisation.
+
+Evidence (strict groups): the 234 dense training scenes (>=60 panels) come from only 8 groups; the 181 with a hotspot from 5. The same physical
+panel is the hotspot in dozens of frames, and 96% of hotspot images have exactly ONE hotspot. A detector can memorise the position instead of
+learning what a hotspot panel looks like; on new test scenes it then picks the wrong panel.
+
+  insert  take a dense scene WITHOUT a hotspot, replace one random normal panel by a hotspot panel from another scene (label -> hotspot)
+  remove  take a dense scene WITH a hotspot, replace that panel by a normal panel from another scene (label -> solar_panel)
+The source panel is perspective-warped onto the target quad (aspect ratios must match within 30%); its median grey level is shifted to the
+target's median so only the RELATIVE internal pattern is transplanted (no "whole panel is brighter" shortcut). Only TRAIN-fold images are used.
+The output is a YOLO-seg dataset = the plain train images of the fold split (symlinks) + the synthetic images.
+
+    python scripts/pipeline/make_transplant.py --fold 1 --n-insert 400 --n-remove 200
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from pvdefect.datasets.labelme import load_train
+from panel_roi import quad_of
+
+
+def aspect(q):
+    w = (np.linalg.norm(q[1] - q[0]) + np.linalg.norm(q[2] - q[3])) / 2; h = (np.linalg.norm(q[3] - q[0]) + np.linalg.norm(q[2] - q[1])) / 2
+    return w / max(h, 1e-3)
+
+
+def region_median(gray, q):
+    m = np.zeros(gray.shape, np.uint8); cv2.fillConvexPoly(m, np.round(q).astype(np.int32), 1); v = gray[m.astype(bool)]
+    return (float(np.median(v)) if v.size else 0.0), m.astype(bool)
+
+
+def transplant(tgt_gray, tgt_q, src_gray, src_q):
+    M = cv2.getPerspectiveTransform(src_q.astype(np.float32), tgt_q.astype(np.float32))
+    warped = cv2.warpPerspective(src_gray, M, (tgt_gray.shape[1], tgt_gray.shape[0]), flags=cv2.INTER_LINEAR)
+    med_t, mask = region_median(tgt_gray, tgt_q); med_s, _ = region_median(src_gray, src_q)
+    out = tgt_gray.copy(); out[mask] = np.clip(warped[mask] - med_s + med_t, 0, 255); return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--train-root", default="data/raw/9_16_train_set/train"), ap.add_argument("--splits", default="data/processed/splits.json")
+    ap.add_argument("--fold", type=int, default=1), ap.add_argument("--n-insert", type=int, default=400), ap.add_argument("--n-remove", type=int, default=200)
+    ap.add_argument("--decoys", type=int, default=0, help="extra NORMAL-over-NORMAL transplants per synthetic image (label unchanged) so that resampling artefacts carry no label information")
+    ap.add_argument("--jpeg", type=int, default=0, help="re-encode synthetic images as JPEG with this quality (0 = PNG)")
+    ap.add_argument("--suffix", default="", help="dataset folder suffix")
+    ap.add_argument("--min-panels", type=int, default=30), ap.add_argument("--seed", type=int, default=0), ap.add_argument("--out-root", default="data/processed/yolo")
+    a = ap.parse_args(); rng = np.random.default_rng(a.seed)
+    sp = json.loads(Path(a.splits).read_text()); fold_of = dict(zip(sp["ids"], sp["fold"]))
+    tr = [s for s in load_train(a.train_root, "IR") if fold_of[s.sample_id] != a.fold]; va = [s for s in load_train(a.train_root, "IR") if fold_of[s.sample_id] == a.fold]
+    out = Path(a.out_root).resolve() / f"IR_fold{a.fold}_transplant{a.suffix}"; cid = {"solar_panel": 0, "hotspot": 1}
+    for sub in ("images/train", "images/val", "labels/train", "labels/val"): (out / sub).mkdir(parents=True, exist_ok=True)
+
+    def write_labels(path, shapes, W, Hh):
+        path.write_text("\n".join(f"{cid[s['label']]} " + " ".join(f"{v:.6f}" for v in np.clip(np.asarray(s['points']) / [W, Hh], 0, 1).ravel()) for s in shapes) + "\n")
+    for split, items in (("train", tr), ("val", va)):  # the plain fold split (same as IR_fold1)
+        for s in items:
+            link = out / "images" / split / s.image_path.name
+            if link.is_symlink() or link.exists(): link.unlink()
+            os.symlink(s.image_path.resolve(), link)
+            write_labels(out / "labels" / split / f"{s.sample_id}.txt", [{"label": sh.label, "points": sh.points} for sh in s.shapes], s.width, s.height)
+    dense = [s for s in tr if len(s.shapes) >= a.min_panels]; with_h = [s for s in dense if any(sh.label == "hotspot" for sh in s.shapes)]; no_h = [s for s in dense if all(sh.label != "hotspot" for sh in s.shapes)]
+    hot_src = [(s, quad_of(sh.points)) for s in tr for sh in s.shapes if sh.label == "hotspot"]
+    nor_src = [(s, quad_of(sh.points)) for s in dense for sh in s.shapes if sh.label == "solar_panel"]
+    print(f"train {len(tr)} | dense {len(dense)} (with hotspot {len(with_h)}, without {len(no_h)}) | hotspot sources {len(hot_src)} | normal sources {len(nor_src)}")
+    cache = {}
+    def gray(s):
+        if s.sample_id not in cache:
+            if len(cache) > 60: cache.clear()
+            cache[s.sample_id] = cv2.imread(str(s.image_path), 0)
+        return cache[s.sample_id]
+    n_ok = {"insert": 0, "remove": 0}
+    for kind, n, targets in (("insert", a.n_insert, no_h), ("remove", a.n_remove, with_h)):
+        k = 0
+        while n_ok[kind] < n and k < n * 20:
+            k += 1; T = targets[int(rng.integers(len(targets)))]; tg = gray(T)
+            if kind == "insert":
+                cands = [sh for sh in T.shapes if sh.label == "solar_panel" and cv2.contourArea(np.asarray(sh.points, np.float32)) > 150]
+                if not cands: continue
+                P = cands[int(rng.integers(len(cands)))]; Sx, sq = hot_src[int(rng.integers(len(hot_src)))]
+            else:
+                P = [sh for sh in T.shapes if sh.label == "hotspot"][0]; Sx, sq = nor_src[int(rng.integers(len(nor_src)))]
+            if Sx.sample_id == T.sample_id: continue
+            tq = quad_of(P.points)
+            if abs(np.log(aspect(sq) / aspect(tq))) > 0.3: continue
+            img = transplant(tg, tq, gray(Sx), sq); name = f"tp_{kind}_{n_ok[kind]:04d}"
+            others = [sh for sh in T.shapes if sh.label == "solar_panel" and sh is not P and cv2.contourArea(np.asarray(sh.points, np.float32)) > 150]
+            for _ in range(min(a.decoys, len(others))):  # decoys: a random normal panel replaced by another aspect-matched normal panel
+                D = others[int(rng.integers(len(others)))]; dq = quad_of(D.points)
+                for _try in range(20):
+                    Sd, sdq = nor_src[int(rng.integers(len(nor_src)))]
+                    if Sd.sample_id != T.sample_id and abs(np.log(aspect(sdq) / aspect(dq))) <= 0.3: img = transplant(img, dq, gray(Sd), sdq); break
+            ext = "jpg" if a.jpeg else "png"
+            cv2.imwrite(str(out / "images" / "train" / f"{name}.{ext}"), img, [cv2.IMWRITE_JPEG_QUALITY, a.jpeg] if a.jpeg else [])
+            shapes = [{"label": ("hotspot" if (kind == "insert" and sh is P) else "solar_panel" if (kind == "remove" and sh is P) else sh.label), "points": sh.points} for sh in T.shapes]
+            write_labels(out / "labels" / "train" / f"{name}.txt", shapes, T.width, T.height); n_ok[kind] += 1
+    (out / "data.yaml").write_text(f"path: {out}\ntrain: images/train\nval: images/val\nnames:\n  0: solar_panel\n  1: hotspot\n")
+    print(f"synthetic: insert {n_ok['insert']}, remove {n_ok['remove']} -> {out}/data.yaml")
+
+
+if __name__ == "__main__":
+    main()

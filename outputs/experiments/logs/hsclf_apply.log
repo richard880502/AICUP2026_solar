@@ -1,0 +1,4 @@
+train rows 26699 | hotspot 442 (1.66%) | scene groups@0.85: 255
+using given threshold 0.850 (out-of-fold step skipped)
+TEST IR: YOLO hotspots 92 -> classifier hotspots 42 in 40/696 images (5.7%; train GT 40.9%)
+label-free check on test (same scene id): EO-crack scenes 56, IR-hotspot scenes 40, both 24  | expected by chance 3.2  | P(IR hotspot | EO crack) = 43%  (train GT: 83%; old YOLO hotspots: ~2%)

@@ -26,6 +26,7 @@ def main():
     ap.add_argument("--out-root", default="data/processed/yolo")
     ap.add_argument("--all-train", action="store_true", help="train on ALL images; fold-k images are also listed as val (monitoring only, leaky)")
     ap.add_argument("--colourize", action="store_true", help="IR only: add an INFERNO false-colour copy of every TRAIN image (same labels). Test IR has 28.7%% false-colour images, train 0%%")
+    ap.add_argument("--colour-only", action="store_true", help="with --colourize: train ONLY on INFERNO images (every grey train image is replaced by its false-colour version, no grey copy)")
     ap.add_argument("--oversample-hotspot", type=int, default=0, help="IR: add K extra copies of every TRAIN image that contains a hotspot (class-imbalance test)")
     a = ap.parse_args()
 
@@ -34,7 +35,7 @@ def main():
     sp = json.loads(Path(a.splits).read_text())
     fold_of = dict(zip(sp["ids"], sp["fold"]))
 
-    out = Path(a.out_root).resolve() / (f"{a.modality}_all" if a.all_train else f"{a.modality}_fold{a.fold}") if not a.colourize else Path(a.out_root).resolve() / (f"{a.modality}_all_colour" if a.all_train else f"{a.modality}_fold{a.fold}_colour")
+    out = Path(a.out_root).resolve() / (f"{a.modality}_all" if a.all_train else f"{a.modality}_fold{a.fold}") if not a.colourize else Path(a.out_root).resolve() / (f"{a.modality}_all_colour" if a.all_train else f"{a.modality}_fold{a.fold}_colour{'only' if a.colour_only else ''}")
     if a.oversample_hotspot: out = out.parent / f"{out.name}_hsx{a.oversample_hotspot}"
     counts = {"train": 0, "val": 0}
     for s in load_train(a.train_root, a.modality):
@@ -45,7 +46,8 @@ def main():
             link = out / "images" / split / s.image_path.name
             if link.is_symlink() or link.exists():
                 link.unlink()
-            os.symlink(s.image_path.resolve(), link)
+            if a.colour_only and a.colourize and split == "train": pass  # replaced below by the coloured file with the same name
+            else: os.symlink(s.image_path.resolve(), link)
 
         if a.oversample_hotspot and "train" in splits and any(sh.label == "hotspot" for sh in s.shapes):
             for j in range(1, a.oversample_hotspot + 1):
@@ -61,7 +63,7 @@ def main():
             else:
                 g2 = g
             cimg = cv2.applyColorMap(g2, cv2.COLORMAP_INFERNO); cimg[g <= 5] = 0
-            cpath = out / "images" / "train" / f"{s.sample_id}_inferno.jpg"; cv2.imwrite(str(cpath), cimg, [cv2.IMWRITE_JPEG_QUALITY, 95])
+            cpath = out / "images" / "train" / (s.image_path.name if a.colour_only else f"{s.sample_id}_inferno.jpg"); cv2.imwrite(str(cpath), cimg, [cv2.IMWRITE_JPEG_QUALITY, 95])
         lines = []
         for sh in s.shapes:
             if sh.label not in cls_id:
@@ -72,7 +74,7 @@ def main():
             (out / "labels" / split / f"{s.sample_id}.txt").write_text("\n".join(lines) + "\n")
             counts[split] += 1
         if a.colourize and "train" in splits:
-            (out / "labels" / "train" / f"{s.sample_id}_inferno.txt").write_text("\n".join(lines) + "\n"); counts["train"] += 1
+            if not a.colour_only: (out / "labels" / "train" / f"{s.sample_id}_inferno.txt").write_text("\n".join(lines) + "\n"); counts["train"] += 1
 
     (out / "data.yaml").write_text(
         f"path: {out}\ntrain: images/train\nval: images/val\nnames:\n"

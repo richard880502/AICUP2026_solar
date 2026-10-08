@@ -1,0 +1,349 @@
+New https://pypi.org/project/ultralytics/8.4.174 available 😃 Update with 'pip install -U ultralytics'
+Ultralytics 8.4.172 🚀 Python-3.11.11 torch-2.8.0+cu128 CUDA:1 (NVIDIA GeForce RTX 3090, 24177MiB)
+[34m[1mengine/trainer: [0magnostic_nms=False, amp=True, angle=1.0, augment=False, auto_augment=randaugment, batch=16, bgr=0.0, box=7.5, cache=ram, cfg=None, channels_last=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, cls_remap=True, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=/tmp2/richard/pv_defect/data/processed/yolo_dense35/IR_fold1/data.yaml, degrees=5.0, deterministic=True, device=1, dfl=1.5, dgrad=0.5, dis=6.0, distill_model=None, dlam=1.0, dlog=1.0, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=40, erasing=0.4, exist_ok=False, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=None, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, iou=0.7, kobj=1.0, line_width=None, lr0=0.01, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.0, mode=train, model=yolo11s-seg.pt, momentum=0.937, mosaic=1.0, multi_scale=0.0, name=IRd35_base, nbs=64, nms=None, opset=None, optimize=False, optimizer=auto, overlap_mask=True, patience=30, perspective=0.0, plots=True, pose=12.0, pretrained=True, profile=False, project=/tmp2/richard/pv_defect/outputs/checkpoints, quantize=None, rect=False, resume=False, retina_masks=False, rle=1.0, save=True, save_conf=False, save_crop=False, save_dir=/tmp2/richard/pv_defect/outputs/checkpoints/IRd35_base, save_frames=False, save_json=False, save_period=-1, save_txt=False, scale=0.65, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=segment, time=None, tracker=tracktrack.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=6, workspace=None
+Overriding model.yaml nc=80 with nc=2
+                   from  n    params  module                                       arguments                     
+  0                  -1  1       928  ultralytics.nn.modules.conv.Conv             [3, 32, 3, 2]                 
+  1                  -1  1     18560  ultralytics.nn.modules.conv.Conv             [32, 64, 3, 2]                
+  2                  -1  1     26080  ultralytics.nn.modules.block.C3k2            [64, 128, 1, False, 0.25]     
+  3                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+  4                  -1  1    103360  ultralytics.nn.modules.block.C3k2            [128, 256, 1, False, 0.25]    
+  5                  -1  1    590336  ultralytics.nn.modules.conv.Conv             [256, 256, 3, 2]              
+  6                  -1  1    346112  ultralytics.nn.modules.block.C3k2            [256, 256, 1, True]           
+  7                  -1  1   1180672  ultralytics.nn.modules.conv.Conv             [256, 512, 3, 2]              
+  8                  -1  1   1380352  ultralytics.nn.modules.block.C3k2            [512, 512, 1, True]           
+  9                  -1  1    656896  ultralytics.nn.modules.block.SPPF            [512, 512, 5]                 
+ 10                  -1  1    990976  ultralytics.nn.modules.block.C2PSA           [512, 512, 1]                 
+ 11                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 12             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 13                  -1  1    443776  ultralytics.nn.modules.block.C3k2            [768, 256, 1, False]          
+ 14                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 15             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 16                  -1  1    127680  ultralytics.nn.modules.block.C3k2            [512, 128, 1, False]          
+ 17                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+ 18            [-1, 13]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 19                  -1  1    345472  ultralytics.nn.modules.block.C3k2            [384, 256, 1, False]          
+ 20                  -1  1    590336  ultralytics.nn.modules.conv.Conv             [256, 256, 3, 2]              
+ 21            [-1, 10]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 22                  -1  1   1511424  ultralytics.nn.modules.block.C3k2            [768, 512, 1, True]           
+ 23        [16, 19, 22]  1   1474678  ultralytics.nn.modules.head.Segment          [2, 32, 128, 16, None, [128, 256, 512]]
+YOLO11s-seg summary: 203 layers, 10,083,062 parameters, 10,083,046 gradients, 33.2 GFLOPs
+Transferred 555/561 items from pretrained weights
+Freezing layer 'model.23.dfl.conv.weight'
+[34m[1mAMP: [0mrunning Automatic Mixed Precision (AMP) checks...
+[34m[1mAMP: [0mchecks passed ✅
+[34m[1mtrain: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 655.7±235.9 MB/s, size: 56.9 KB)
+[K[34m[1mtrain: [0mScanning /tmp2/richard/pv_defect/data/processed/yolo_dense35/IR_fold1/labels/train... 8 images, 0 backgrounds, 0 corrupt: 0% ──────────── 8/959 11.4it/s 0.2s<1:23
+[K[34m[1mtrain: [0mScanning /tmp2/richard/pv_defect/data/processed/yolo_dense35/IR_fold1/labels/train... 22 images, 0 backgrounds, 0 corrupt: 2% ──────────── 22/959 46.1it/s 0.3s<20.3s
+[K[34m[1mtrain: [0mScanning /tmp2/richard/pv_defect/data/processed/yolo_dense35/IR_fold1/labels/train... 36 images, 0 backgrounds, 0 corrupt: 3% ──────────── 36/959 59.5it/s 0.5s<15.5s
+[K[34m[1mtrain: [0mScanning /tmp2/richard/pv_defect/data/processed/yolo_dense35/IR_fold1/labels/train... 55 images, 0 backgrounds, 0 corrupt: 5% ╸─────────── 55/959 98.3it/s 0.6s<9.2s
+[K[34m[1mtrain: [0mScanning /tmp2/richard/pv_defect/data/processed/yolo_dense35/IR_fold1/labels/train... 67 images, 0 backgrounds, 0 corrupt: 6% ╸─────────── 67/959 91.9it/s 0.7s<9.7s
+[K[34m[1mtrain: [0mScanning /tmp2/richard/pv_defect/data/processed/yolo_dense35/IR_fold1/labels/train... 71 images, 0 backgrounds, 0 corrupt: 7% ╸─────────── 71/959 74.9it/s 0.8s<11.9s
+[34m[1mtrain: [0mNew cache created: /tmp2/richard/pv_defect/data/processed/yolo_dense35/IR_fold1/labels/train.cache
+WARNING ⚠️ cache='ram' may produce non-deterministic training results. Consider cache='disk' as a deterministic alternative if your disk space allows.
+[K[34m[1mtrain: [0mCaching images (0.0GB RAM): 2% ──────────── 20/959 54.2it/s 0.1s<17.3s
+[K[34m[1mtrain: [0mCaching images (0.0GB RAM): 4% ╸─────────── 43/959 102.3it/s 0.2s<8.9s
+[K[34m[1mtrain: [0mCaching images (0.1GB RAM): 7% ╸─────────── 76/959 168.0it/s 0.3s<5.3s
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 662.5±227.7 MB/s, size: 50.1 KB)
+[K[34m[1mval: [0mScanning /tmp2/richard/pv_defect/data/processed/yolo_dense35/IR_fold1/labels/val... 2 images, 0 backgrounds, 0 corrupt: 2% ──────────── 2/87 3.8it/s 0.2s<22.4s
+[34m[1mval: [0mNew cache created: /tmp2/richard/pv_defect/data/processed/yolo_dense35/IR_fold1/labels/val.cache
+WARNING ⚠️ cache='ram' may produce non-deterministic training results. Consider cache='disk' as a deterministic alternative if your disk space allows.
+[34m[1moptimizer:[0m 'optimizer=auto' found, ignoring 'lr0=0.01' and determining best 'optimizer' and 'lr0' automatically... 
+[34m[1moptimizer:[0m AdamW(lr=0.001667, momentum=0.9) with parameter groups 90 weight(decay=0.0), 101 weight(decay=0.0005), 100 bias(decay=0.0)
+Plotting labels to /tmp2/richard/pv_defect/outputs/checkpoints/IRd35_base/labels.jpg... 
+Using 959 train, 87 val images for fraction=1.0 at imgsz=640
+Using 6 dataloader workers
+Logging results to [1m/tmp2/richard/pv_defect/outputs/checkpoints/IRd35_base[0m
+Starting training for 40 epochs...
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K       1/40      5.69G      1.372      3.556      2.955      1.432          0        937        640: 0% ──────────── 0/60  1:10
+[K       1/40      5.71G      1.241      3.162      2.971      1.316          0        439        640: 1% ──────────── 1/60 6.3s/it 1:11<6:09
+[K       1/40      5.71G      1.278      3.526      2.977      1.338          0        425        640: 3% ──────────── 2/60 4.2s/it 1:14<4:06
+[K       1/40       5.8G      1.294      3.499      2.968      1.325          0        602        640: 5% ╸─────────── 3/60 4.1s/it 1:18<3:53
+[K       1/40         6G      1.299      3.433       2.96      1.313          0        695        640: 6% ╸─────────── 4/60 3.6s/it 1:20<3:23
+                   all         87       5967      0.478      0.499      0.493      0.401      0.478      0.499      0.493      0.371
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K       2/40      7.19G     0.5207     0.6824     0.4198      0.832          0        643        640: 0% ──────────── 0/60  0.8s
+[K       2/40      7.21G     0.5601     0.6739     0.4317     0.8214          0        885        640: 1% ──────────── 1/60 2.7s/it 1.6s<2:36
+[K       2/40      7.21G       0.54     0.6425     0.4333     0.8206          0        700        640: 3% ──────────── 2/60 1.5s/it 2.3s<1:25
+[K       2/40      7.21G     0.5241     0.6026     0.4322     0.8219          0        511        640: 5% ╸─────────── 3/60 1.2s/it 3.1s<1:06
+[K       2/40      7.21G     0.5263     0.6454     0.4308     0.8239          0        730        640: 6% ╸─────────── 4/60 1.0it/s 3.8s<54.1s
+                   all         87       5967      0.472      0.616      0.543      0.482      0.472      0.616      0.543      0.376
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K       3/40      7.24G      0.439     0.4648     0.4125     0.8581          0        430        640: 0% ──────────── 0/60  0.8s
+[K       3/40      7.26G     0.4863     0.5516     0.4241     0.8475          0        690        640: 1% ──────────── 1/60 2.4s/it 1.5s<2:19
+[K       3/40      7.26G     0.4828     0.5479     0.4172     0.8402          0        607        640: 3% ──────────── 2/60 1.5s/it 2.3s<1:25
+[K       3/40      7.26G     0.5059     0.5467     0.4236      0.842          0        628        640: 5% ╸─────────── 3/60 1.1s/it 3.0s<1:04
+[K       3/40      7.26G     0.5249     0.5523      0.431     0.8398          0        711        640: 6% ╸─────────── 4/60 1.0it/s 3.8s<55.2s
+                   all         87       5967      0.479      0.495      0.526       0.46      0.479      0.495      0.526      0.387
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K       4/40      7.26G     0.4685     0.5181     0.4178     0.8702          0        395        640: 0% ──────────── 0/60  0.9s
+[K       4/40      7.26G     0.4606     0.4846     0.3984     0.8544          0        415        640: 1% ──────────── 1/60 2.9s/it 1.8s<2:50
+[K       4/40      7.26G     0.5031     0.5647      0.403      0.845          0        827        640: 3% ──────────── 2/60 1.6s/it 2.6s<1:34
+[K       4/40      7.26G     0.5207     0.6066     0.4002      0.842          0        637        640: 5% ╸─────────── 3/60 1.4s/it 3.7s<1:21
+[K       4/40      7.26G     0.5507     0.6445      0.407     0.8395          0       1221        640: 6% ╸─────────── 4/60 1.4s/it 4.9s<1:16
+                   all         87       5967      0.521      0.558      0.589      0.535       0.52      0.558      0.589      0.442
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K       5/40      7.26G     0.4846     0.5072     0.3738     0.8544          0        424        640: 0% ──────────── 0/60  1.2s
+[K       5/40      7.26G     0.5681     0.6321     0.4083     0.8344          0        820        640: 1% ──────────── 1/60 3.1s/it 2.1s<3:03
+[K       5/40      7.26G     0.5404     0.6163     0.3915     0.8321          0        680        640: 3% ──────────── 2/60 1.7s/it 3.0s<1:39
+[K       5/40      7.26G     0.5117     0.5813     0.3855      0.832          0        476        640: 5% ╸─────────── 3/60 1.4s/it 4.0s<1:20
+[K       5/40      7.26G     0.4951     0.5598      0.385     0.8284          0        504        640: 6% ╸─────────── 4/60 1.2s/it 4.9s<1:07
+                   all         87       5967      0.522       0.59      0.552       0.49      0.522       0.59      0.552      0.407
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K       6/40      7.31G     0.4139      0.456     0.3861     0.8561          0        299        640: 0% ──────────── 0/60  1.0s
+[K       6/40      7.31G     0.4242     0.4469     0.3691     0.8433          0        476        640: 1% ──────────── 1/60 3.5s/it 2.1s<3:25
+[K       6/40      7.31G     0.4471      0.439     0.3597     0.8326          0        526        640: 3% ──────────── 2/60 2.0s/it 3.1s<1:57
+[K       6/40      7.31G     0.4559      0.479     0.3566     0.8329          0        422        640: 5% ╸─────────── 3/60 1.6s/it 4.1s<1:30
+[K       6/40      7.31G     0.4752     0.5247     0.3546     0.8277          0        832        640: 6% ╸─────────── 4/60 1.4s/it 5.2s<1:18
+                   all         87       5967      0.804      0.851      0.818      0.746      0.804      0.851      0.818      0.575
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K       7/40      7.36G     0.5282     0.6385      0.368     0.7999          0        811        640: 0% ──────────── 0/60  1.0s
+[K       7/40      7.36G     0.4844     0.5646     0.3593     0.8057          0        578        640: 1% ──────────── 1/60 3.6s/it 2.1s<3:32
+[K       7/40      7.36G     0.5066     0.5746     0.3684     0.8117          0        817        640: 3% ──────────── 2/60 1.9s/it 3.0s<1:52
+[K       7/40      7.36G     0.5131     0.5677     0.3667     0.8109          0        653        640: 5% ╸─────────── 3/60 1.5s/it 4.1s<1:28
+[K       7/40      7.36G     0.4965     0.5532     0.3602     0.8135          0        551        640: 6% ╸─────────── 4/60 1.3s/it 5.1s<1:14
+                   all         87       5967      0.918      0.833      0.893      0.828      0.918      0.833      0.893      0.646
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K       8/40      7.41G     0.4884     0.4899      0.346     0.8163          0        669        640: 0% ──────────── 0/60  0.9s
+[K       8/40      7.41G     0.4617     0.5102     0.3326     0.8089          0        543        640: 1% ──────────── 1/60 3.2s/it 1.8s<3:08
+[K       8/40      7.41G     0.4537     0.5434     0.3305     0.8116          0        461        640: 3% ──────────── 2/60 1.8s/it 2.7s<1:43
+[K       8/40      7.41G     0.4454     0.5148     0.3343     0.8148          0        728        640: 5% ╸─────────── 3/60 1.4s/it 3.6s<1:20
+[K       8/40      7.41G     0.4355     0.5117     0.3319     0.8189          0        436        640: 6% ╸─────────── 4/60 1.2s/it 4.6s<1:10
+                   all         87       5967      0.929      0.938      0.971      0.887      0.929      0.938      0.972      0.705
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K       9/40      7.43G     0.3974     0.4879     0.3071     0.8064          0        551        640: 0% ──────────── 0/60  0.8s
+[K       9/40      7.43G     0.3896     0.4635     0.3164     0.8101          0        464        640: 1% ──────────── 1/60 3.7s/it 2.0s<3:39
+[K       9/40      7.43G     0.3751     0.4098     0.3068      0.814          0        342        640: 3% ──────────── 2/60 1.9s/it 2.9s<1:52
+[K       9/40      7.43G     0.3776     0.4105     0.2997     0.8131          0        497        640: 5% ╸─────────── 3/60 1.3s/it 3.6s<1:15
+[K       9/40      7.43G     0.3974     0.4352     0.3024     0.8103          0        583        640: 6% ╸─────────── 4/60 1.1s/it 4.5s<1:04
+                   all         87       5967      0.818      0.994      0.973      0.902      0.818      0.994      0.973      0.707
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      10/40      7.43G     0.4647     0.4845     0.3079     0.8134          0        590        640: 0% ──────────── 0/60  0.8s
+[K      10/40      7.43G     0.4568      0.469     0.3224     0.8112          0        617        640: 1% ──────────── 1/60 3.4s/it 1.8s<3:22
+[K      10/40      7.43G     0.4617     0.4869     0.3244      0.813          0        677        640: 3% ──────────── 2/60 1.9s/it 2.8s<1:48
+[K      10/40      7.43G     0.4668     0.5046     0.3249     0.8129          0        918        640: 5% ╸─────────── 3/60 1.5s/it 3.8s<1:26
+[K      10/40      7.43G     0.4555     0.4926     0.3243      0.811          0        679        640: 6% ╸─────────── 4/60 1.3s/it 4.7s<1:11
+                   all         87       5967      0.955      0.999      0.992      0.895      0.955      0.999      0.992      0.757
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      11/40      7.43G     0.3719     0.4303     0.2804     0.8073          0        570        640: 0% ──────────── 0/60  1.0s
+[K      11/40      7.43G      0.389     0.4272     0.2923     0.8152          0        457        640: 1% ──────────── 1/60 3.8s/it 2.1s<3:46
+[K      11/40      7.43G     0.3875     0.4511     0.2913     0.8177          0        434        640: 3% ──────────── 2/60 2.1s/it 3.2s<2:02
+[K      11/40      7.43G     0.3943     0.4795     0.2971     0.8148          0        657        640: 5% ╸─────────── 3/60 1.6s/it 4.2s<1:33
+[K      11/40      7.43G     0.4091     0.4999     0.3016     0.8109          0        778        640: 6% ╸─────────── 4/60 1.4s/it 5.3s<1:18
+                   all         87       5967      0.976      0.986      0.992      0.869      0.976      0.986      0.992      0.745
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      12/40      7.43G     0.3815     0.4479     0.2774     0.8159          0        483        640: 0% ──────────── 0/60  1.0s
+[K      12/40      7.43G     0.4266     0.4585     0.3074     0.8087          0        551        640: 1% ──────────── 1/60 3.2s/it 2.0s<3:10
+[K      12/40      7.43G     0.4526     0.4716      0.318     0.8075          0        790        640: 3% ──────────── 2/60 1.9s/it 2.9s<1:51
+[K      12/40      7.43G     0.4411     0.4704     0.3175     0.8077          0        473        640: 5% ╸─────────── 3/60 1.5s/it 4.0s<1:27
+[K      12/40      7.43G     0.4673     0.4921     0.3229     0.8069          0        727        640: 6% ╸─────────── 4/60 1.4s/it 5.1s<1:18
+                   all         87       5967      0.956      0.984      0.991      0.887      0.956      0.984      0.991      0.767
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      13/40      7.43G     0.3903     0.5037     0.2889     0.8117          0        577        640: 0% ──────────── 0/60  1.0s
+[K      13/40      7.43G     0.4595     0.5344     0.3066     0.8035          0       1024        640: 1% ──────────── 1/60 3.2s/it 2.0s<3:11
+[K      13/40      7.43G     0.4492     0.5458     0.3021     0.8043          0        549        640: 3% ──────────── 2/60 1.9s/it 2.9s<1:51
+[K      13/40      7.43G     0.4248     0.5042     0.2918     0.8108          0        394        640: 5% ╸─────────── 3/60 1.3s/it 3.7s<1:13
+[K      13/40      7.43G     0.4202     0.4848     0.2917     0.8108          0        589        640: 6% ╸─────────── 4/60 1.2s/it 4.8s<1:08
+                   all         87       5967      0.946      0.991      0.994      0.942      0.946      0.991      0.994      0.726
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      14/40      7.43G     0.3962     0.5912     0.2761     0.8073          0        580        640: 0% ──────────── 0/60  1.0s
+[K      14/40      7.43G     0.4166     0.5598     0.2789       0.81          0        614        640: 1% ──────────── 1/60 3.5s/it 2.0s<3:29
+[K      14/40      7.43G     0.4049     0.4967     0.2828     0.8109          0        408        640: 3% ──────────── 2/60 1.8s/it 2.9s<1:46
+[K      14/40      7.43G     0.3977     0.4716     0.2828     0.8163          0        438        640: 5% ╸─────────── 3/60 1.4s/it 3.8s<1:19
+[K      14/40      7.43G     0.4201     0.5093     0.2899     0.8145          0        823        640: 6% ╸─────────── 4/60 1.3s/it 4.8s<1:10
+                   all         87       5967      0.989      0.998      0.995       0.92      0.989      0.998      0.995      0.738
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      15/40      7.43G     0.4429     0.4763     0.2984     0.8132          0        850        640: 0% ──────────── 0/60  0.9s
+[K      15/40      7.43G     0.4313     0.4558     0.2992     0.8074          0        519        640: 1% ──────────── 1/60 3.6s/it 1.9s<3:31
+[K      15/40      7.43G     0.4371     0.4732     0.3046     0.8093          0        577        640: 3% ──────────── 2/60 2.1s/it 3.0s<2:00
+[K      15/40      7.43G     0.4201      0.478     0.2992     0.8083          0        416        640: 5% ╸─────────── 3/60 1.6s/it 4.1s<1:32
+[K      15/40      7.43G      0.415     0.4636     0.2954       0.81          0        602        640: 6% ╸─────────── 4/60 1.4s/it 5.1s<1:17
+                   all         87       5967      0.982      0.993      0.995      0.923      0.982      0.993      0.995      0.743
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      16/40      7.43G     0.3649      0.402     0.2742     0.8005          0        609        640: 0% ──────────── 0/60  1.0s
+[K      16/40      7.43G     0.3816     0.4126     0.2733     0.8077          0        544        640: 1% ──────────── 1/60 2.8s/it 1.8s<2:48
+[K      16/40      7.43G     0.4034     0.4274     0.2782     0.8067          0        662        640: 3% ──────────── 2/60 1.7s/it 2.7s<1:41
+[K      16/40      7.43G     0.4039     0.4613     0.2739     0.8044          0        750        640: 5% ╸─────────── 3/60 1.4s/it 3.7s<1:18
+[K      16/40      7.43G     0.4073     0.4801     0.2745     0.8026          0        959        640: 6% ╸─────────── 4/60 1.2s/it 4.7s<1:09
+                   all         87       5967      0.995      0.993      0.992      0.914      0.995      0.993      0.992      0.726
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      17/40      7.43G     0.4592     0.7084     0.2884     0.7897          0        949        640: 0% ──────────── 0/60  0.8s
+[K      17/40      7.43G     0.4445     0.5702      0.283     0.7946          0        832        640: 1% ──────────── 1/60 3.2s/it 1.7s<3:10
+[K      17/40      7.43G     0.4318     0.5157     0.2814     0.7951          0        737        640: 3% ──────────── 2/60 1.7s/it 2.6s<1:41
+[K      17/40      7.43G     0.4126     0.5089     0.2785     0.7934          0        690        640: 5% ╸─────────── 3/60 1.4s/it 3.6s<1:21
+[K      17/40      7.43G     0.4233     0.5049     0.2786     0.7958          0        691        640: 6% ╸─────────── 4/60 1.3s/it 4.6s<1:11
+                   all         87       5967      0.987      0.992      0.994      0.926      0.987      0.992      0.994      0.737
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      18/40      7.43G      0.337     0.3537     0.2482      0.816          0        481        640: 0% ──────────── 0/60  1.0s
+[K      18/40      7.43G       0.33     0.4009     0.2567     0.8139          0        491        640: 1% ──────────── 1/60 3.4s/it 2.0s<3:22
+[K      18/40      7.43G     0.3303     0.4004      0.255     0.8124          0        566        640: 3% ──────────── 2/60 1.7s/it 2.8s<1:38
+[K      18/40      7.43G     0.3533      0.438     0.2654     0.8085          0        831        640: 5% ╸─────────── 3/60 1.4s/it 3.8s<1:20
+[K      18/40      7.43G     0.3631     0.4372     0.2649     0.8086          0        645        640: 6% ╸─────────── 4/60 1.2s/it 4.7s<1:08
+                   all         87       5967      0.987      0.998      0.995      0.897      0.987      0.998      0.995      0.762
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      19/40      7.43G     0.4481      0.495     0.2686     0.8039          0        646        640: 0% ──────────── 0/60  0.9s
+[K      19/40      7.43G     0.3987     0.4647     0.2582     0.8071          0        559        640: 1% ──────────── 1/60 2.7s/it 1.7s<2:37
+[K      19/40      7.43G      0.391     0.4736     0.2618     0.8065          0        649        640: 3% ──────────── 2/60 1.7s/it 2.6s<1:40
+[K      19/40      7.43G     0.3861     0.5121     0.2652     0.8045          0        605        640: 5% ╸─────────── 3/60 1.3s/it 3.5s<1:15
+[K      19/40      7.43G     0.3911     0.5209      0.272     0.8056          0        806        640: 6% ╸─────────── 4/60 1.2s/it 4.5s<1:08
+                   all         87       5967      0.955      0.992      0.994      0.912      0.955      0.992      0.994      0.765
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      20/40      7.43G     0.3355     0.3843       0.26     0.7975          0        516        640: 0% ──────────── 0/60  0.8s
+[K      20/40      7.43G     0.3433     0.4107      0.261     0.7973          0        565        640: 1% ──────────── 1/60 3.5s/it 1.9s<3:24
+[K      20/40      7.43G     0.3354     0.3814     0.2591     0.7999          0        552        640: 3% ──────────── 2/60 1.9s/it 2.8s<1:51
+[K      20/40      7.43G     0.3302     0.3869     0.2527     0.8007          0        495        640: 5% ╸─────────── 3/60 1.5s/it 3.8s<1:24
+[K      20/40      7.43G     0.3326     0.3862     0.2573     0.8002          0        494        640: 6% ╸─────────── 4/60 1.3s/it 4.8s<1:13
+                   all         87       5967      0.998      0.999      0.995      0.918      0.998      0.999      0.995      0.718
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      21/40      7.44G     0.3232     0.3493     0.2474     0.8033          0        572        640: 0% ──────────── 0/60  0.8s
+[K      21/40      7.44G     0.3071     0.3033     0.2402     0.8071          0        250        640: 1% ──────────── 1/60 3.0s/it 1.7s<2:58
+[K      21/40      7.44G     0.3262     0.3569     0.2453     0.8051          0        614        640: 3% ──────────── 2/60 1.6s/it 2.5s<1:35
+[K      21/40      7.44G     0.3505     0.3831      0.255     0.8025          0       1013        640: 5% ╸─────────── 3/60 1.3s/it 3.5s<1:16
+[K      21/40      7.44G     0.3415     0.3755     0.2533     0.8051          0        332        640: 6% ╸─────────── 4/60 1.2s/it 4.4s<1:06
+                   all         87       5967      0.997      0.992      0.995      0.915      0.997      0.992      0.995      0.743
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      22/40      7.44G     0.4036     0.5099     0.2743     0.8034          0        591        640: 0% ──────────── 0/60  0.9s
+[K      22/40      7.44G     0.4026     0.4658     0.2688     0.7962          0        753        640: 1% ──────────── 1/60 3.0s/it 1.8s<3:00
+[K      22/40      7.44G     0.3899     0.4591     0.2642     0.7979          0        744        640: 3% ──────────── 2/60 1.8s/it 2.7s<1:44
+[K      22/40      7.44G     0.3971     0.4819     0.2676     0.7947          0        992        640: 5% ╸─────────── 3/60 1.4s/it 3.7s<1:20
+[K      22/40      7.44G     0.3869     0.4557     0.2639     0.7988          0        465        640: 6% ╸─────────── 4/60 1.3s/it 4.7s<1:10
+                   all         87       5967      0.981      0.995      0.994      0.935      0.981      0.995      0.994      0.735
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      23/40      7.44G     0.3334     0.3262     0.2443     0.7968          0        565        640: 0% ──────────── 0/60  1.0s
+[K      23/40      7.44G     0.3918     0.3896     0.2568     0.7865          0        843        640: 1% ──────────── 1/60 2.8s/it 1.8s<2:48
+[K      23/40      7.44G     0.3671     0.4416     0.2492     0.7932          0        452        640: 3% ──────────── 2/60 1.8s/it 2.8s<1:43
+[K      23/40      7.44G     0.3681     0.4516     0.2556     0.7928          0        875        640: 5% ╸─────────── 3/60 1.3s/it 3.6s<1:17
+[K      23/40      7.44G     0.3686     0.4383     0.2568      0.792          0        700        640: 6% ╸─────────── 4/60 1.2s/it 4.6s<1:07
+                   all         87       5967      0.999      0.998      0.994      0.895      0.999      0.998      0.995       0.76
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      24/40      7.44G     0.4012     0.4804     0.2636     0.7882          0        896        640: 0% ──────────── 0/60  0.9s
+[K      24/40      7.44G     0.4007     0.4606     0.2617     0.7978          0        674        640: 1% ──────────── 1/60 3.5s/it 1.9s<3:24
+[K      24/40      7.44G     0.3954     0.4921     0.2632     0.7964          0        760        640: 3% ──────────── 2/60 1.9s/it 2.9s<1:53
+[K      24/40      7.44G     0.3859     0.4554     0.2585     0.7952          0        695        640: 5% ╸─────────── 3/60 1.4s/it 3.8s<1:22
+[K      24/40      7.44G     0.3754     0.4451      0.256     0.7986          0        583        640: 6% ╸─────────── 4/60 1.2s/it 4.7s<1:09
+                   all         87       5967      0.998      0.999      0.995       0.95      0.998      0.999      0.995      0.719
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      25/40      7.44G     0.3034     0.3561     0.2316     0.7904          0        709        640: 0% ──────────── 0/60  0.9s
+[K      25/40      7.44G     0.3046     0.3496     0.2214     0.7887          0        538        640: 1% ──────────── 1/60 3.1s/it 1.9s<3:05
+[K      25/40      7.44G     0.3194     0.3655     0.2283      0.786          0        845        640: 3% ──────────── 2/60 1.9s/it 2.8s<1:48
+[K      25/40      7.44G     0.3211     0.3554     0.2286     0.7891          0        473        640: 5% ╸─────────── 3/60 1.5s/it 3.9s<1:25
+[K      25/40      7.44G     0.3228     0.3608     0.2299     0.7889          0        671        640: 6% ╸─────────── 4/60 1.2s/it 4.8s<1:10
+                   all         87       5967      0.999      0.999      0.995      0.943      0.999      0.999      0.995      0.727
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      26/40      7.44G     0.3352       0.37     0.2347     0.8064          0        654        640: 0% ──────────── 0/60  0.9s
+[K      26/40      7.44G     0.3639     0.3692     0.2392     0.8146          0        575        640: 1% ──────────── 1/60 3.4s/it 1.9s<3:20
+[K      26/40      7.44G     0.3623     0.4075     0.2433     0.8076          0        548        640: 3% ──────────── 2/60 1.7s/it 2.7s<1:41
+[K      26/40      7.44G     0.3672     0.4083     0.2463     0.8043          0        754        640: 5% ╸─────────── 3/60 1.4s/it 3.6s<1:18
+[K      26/40      7.44G     0.3594     0.4009     0.2461     0.7994          0        526        640: 6% ╸─────────── 4/60 1.2s/it 4.6s<1:07
+                   all         87       5967      0.993      0.999      0.995      0.937      0.993      0.999      0.995      0.739
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      27/40      7.44G     0.3507     0.4337     0.2402     0.8139          0        757        640: 0% ──────────── 0/60  1.0s
+[K      27/40      7.44G      0.338     0.4054     0.2387     0.8134          0        440        640: 1% ──────────── 1/60 2.7s/it 1.8s<2:42
+[K      27/40      7.44G     0.3052     0.3526     0.2301     0.8116          0        269        640: 3% ──────────── 2/60 1.4s/it 2.5s<1:24
+[K      27/40      7.44G     0.3375     0.3809     0.2371     0.8073          0        741        640: 5% ╸─────────── 3/60 1.1s/it 3.2s<1:03
+[K      27/40      7.44G     0.3303     0.3735     0.2331     0.8057          0        601        640: 6% ╸─────────── 4/60 1.0it/s 3.9s<54.6s
+                   all         87       5967      0.999      0.999      0.995      0.922      0.999      0.999      0.995      0.715
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      28/40      7.44G     0.3796     0.4023     0.2439      0.796          0        676        640: 0% ──────────── 0/60  0.7s
+[K      28/40      7.44G     0.3088     0.3329     0.2356     0.8092          0        235        640: 1% ──────────── 1/60 2.5s/it 1.5s<2:30
+[K      28/40      7.44G      0.321     0.3593     0.2357     0.8002          0        849        640: 3% ──────────── 2/60 1.4s/it 2.2s<1:22
+[K      28/40      7.44G     0.3277     0.3676     0.2378     0.7971          0        707        640: 5% ╸─────────── 3/60 1.1s/it 3.0s<1:05
+[K      28/40      7.44G     0.3253     0.3772      0.232     0.7974          0        564        640: 6% ╸─────────── 4/60 1.0it/s 3.7s<54.3s
+                   all         87       5967      0.993       0.99      0.993      0.944      0.993       0.99      0.993      0.749
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      29/40      7.44G     0.2976     0.2818     0.2477     0.8342          0        315        640: 0% ──────────── 0/60  0.8s
+[K      29/40      7.44G     0.3217     0.3251     0.2507     0.8276          0        466        640: 1% ──────────── 1/60 2.9s/it 1.7s<2:54
+[K      29/40      7.44G     0.3153     0.3165     0.2419     0.8166          0        517        640: 3% ──────────── 2/60 1.7s/it 2.5s<1:36
+[K      29/40      7.44G     0.3185     0.3436     0.2409      0.812          0        661        640: 5% ╸─────────── 3/60 1.4s/it 3.5s<1:19
+[K      29/40      7.44G      0.328     0.3592     0.2411     0.8084          0        636        640: 6% ╸─────────── 4/60 1.1s/it 4.3s<1:02
+                   all         87       5967      0.994      0.999      0.995      0.932      0.994      0.999      0.995      0.737
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      30/40      7.44G      0.287     0.3453     0.2132     0.8008          0        501        640: 0% ──────────── 0/60  0.7s
+[K      30/40      7.44G     0.2987     0.3492     0.2288     0.8018          0        582        640: 1% ──────────── 1/60 2.5s/it 1.4s<2:28
+[K      30/40      7.44G     0.3183     0.3742     0.2321     0.7975          0        872        640: 3% ──────────── 2/60 1.4s/it 2.2s<1:22
+[K      30/40      7.44G      0.315     0.3696     0.2291     0.7946          0        519        640: 5% ╸─────────── 3/60 1.1s/it 2.9s<1:03
+[K      30/40      7.44G      0.325     0.3923     0.2288     0.7951          0        768        640: 6% ╸─────────── 4/60 1.0s/it 3.7s<56.8s
+                   all         87       5967      0.975      0.999      0.995      0.922      0.975      0.999      0.995      0.737
+Closing dataloader mosaic
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      31/40      7.44G     0.3352     0.3241     0.2299     0.7915          0        301        640: 0% ──────────── 0/60  6.9s
+[K      31/40      7.44G     0.3282     0.3945     0.2274     0.7906          0        274        640: 1% ──────────── 1/60 6.9s/it 9.0s<6:47
+[K      31/40      7.44G     0.3384     0.3942     0.2307     0.7812          0        443        640: 3% ──────────── 2/60 4.4s/it 11.4s<4:15
+[K      31/40      7.44G     0.3237     0.3624     0.2239     0.7804          0        281        640: 5% ╸─────────── 3/60 3.9s/it 14.5s<3:45
+[K      31/40      7.44G     0.3236     0.3627     0.2297     0.7851          0        293        640: 6% ╸─────────── 4/60 3.3s/it 16.9s<3:04
+                   all         87       5967      0.994      0.998      0.995      0.918      0.994      0.998      0.995      0.749
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      32/40      7.44G     0.3341     0.3638     0.2261     0.7773          0        315        640: 0% ──────────── 0/60  0.7s
+[K      32/40      7.44G     0.3122       0.32     0.2198     0.7864          0        278        640: 1% ──────────── 1/60 2.5s/it 1.5s<2:25
+[K      32/40      7.44G     0.3478     0.3596     0.2287     0.7849          0        424        640: 3% ──────────── 2/60 1.4s/it 2.2s<1:22
+[K      32/40      7.44G     0.3242     0.3383     0.2215     0.7839          0        192        640: 5% ╸─────────── 3/60 1.2s/it 3.0s<1:07
+[K      32/40      7.44G     0.3513     0.3746     0.2325     0.7857          0        510        640: 6% ╸─────────── 4/60 1.0s/it 3.8s<56.1s
+                   all         87       5967      0.999      0.999      0.995      0.941      0.999      0.999      0.995      0.727
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      33/40      7.44G     0.3055     0.3036     0.2146     0.7722          0        315        640: 0% ──────────── 0/60  0.7s
+[K      33/40      7.44G     0.3088     0.3118     0.2174     0.7789          0        351        640: 1% ──────────── 1/60 2.5s/it 1.5s<2:25
+[K      33/40      7.44G      0.303     0.3246     0.2159     0.7814          0        381        640: 3% ──────────── 2/60 1.4s/it 2.1s<1:19
+[K      33/40      7.44G     0.3084     0.3182     0.2197     0.7787          0        425        640: 5% ╸─────────── 3/60 1.1s/it 2.9s<1:03
+[K      33/40      7.44G     0.3076     0.3151     0.2206      0.778          0        308        640: 6% ╸─────────── 4/60 1.1it/s 3.6s<52.1s
+                   all         87       5967      0.999      0.999      0.995       0.94      0.999      0.999      0.995      0.737
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      34/40      7.44G     0.3551     0.3778     0.2251     0.7851          0        427        640: 0% ──────────── 0/60  0.7s
+[K      34/40      7.44G     0.3191     0.3444     0.2077     0.7878          0        269        640: 1% ──────────── 1/60 2.4s/it 1.4s<2:23
+[K      34/40      7.44G     0.3369     0.3434     0.2192     0.7862          0        447        640: 3% ──────────── 2/60 1.4s/it 2.1s<1:19
+[K      34/40      7.44G     0.3316     0.3471     0.2209     0.7845          0        437        640: 5% ╸─────────── 3/60 1.2s/it 3.1s<1:09
+[K      34/40      7.44G     0.3288     0.3419     0.2198     0.7845          0        362        640: 6% ╸─────────── 4/60 1.1s/it 3.9s<1:00
+                   all         87       5967      0.999      0.999      0.995      0.934      0.999      0.999      0.995      0.725
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      35/40      7.44G     0.1889     0.1652     0.1784     0.8129          0        123        640: 0% ──────────── 0/60  1.0s
+[K      35/40      7.44G      0.223     0.2735     0.1706     0.7982          0        232        640: 1% ──────────── 1/60 2.9s/it 1.8s<2:51
+[K      35/40      7.44G     0.2438     0.3084      0.178     0.7878          0        326        640: 3% ──────────── 2/60 1.7s/it 2.7s<1:38
+[K      35/40      7.44G     0.2366     0.2928     0.1734     0.7915          0        222        640: 5% ╸─────────── 3/60 1.4s/it 3.6s<1:17
+[K      35/40      7.44G     0.2623     0.3323     0.1879     0.7894          0        404        640: 6% ╸─────────── 4/60 1.1s/it 4.4s<1:04
+                   all         87       5967      0.998      0.999      0.995      0.957      0.998      0.999      0.995      0.725
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      36/40      7.44G      0.348     0.3868     0.2382     0.7858          0        459        640: 0% ──────────── 0/60  0.8s
+[K      36/40      7.44G     0.3408     0.3847     0.2278     0.7843          0        416        640: 1% ──────────── 1/60 2.6s/it 1.6s<2:35
+[K      36/40      7.44G     0.3324     0.4099     0.2259     0.7824          0        511        640: 3% ──────────── 2/60 1.6s/it 2.5s<1:35
+[K      36/40      7.44G     0.3164     0.3866     0.2164     0.7809          0        283        640: 5% ╸─────────── 3/60 1.3s/it 3.3s<1:13
+[K      36/40      7.44G      0.319     0.3875     0.2112     0.7792          0        377        640: 6% ╸─────────── 4/60 1.1s/it 4.2s<1:04
+                   all         87       5967      0.993      0.999      0.995      0.955      0.993      0.999      0.995      0.732
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      37/40      7.44G     0.2271     0.2554      0.169     0.8107          0        204        640: 0% ──────────── 0/60  0.9s
+[K      37/40      7.44G     0.2804     0.3091     0.1939     0.7935          0        480        640: 1% ──────────── 1/60 2.6s/it 1.7s<2:31
+[K      37/40      7.44G     0.2781     0.2996     0.1944     0.7894          0        322        640: 3% ──────────── 2/60 1.4s/it 2.4s<1:22
+[K      37/40      7.44G     0.2822      0.308     0.1984     0.7879          0        477        640: 5% ╸─────────── 3/60 1.3s/it 3.4s<1:12
+[K      37/40      7.44G       0.28     0.3197     0.1959     0.7844          0        316        640: 6% ╸─────────── 4/60 1.1s/it 4.2s<1:01
+                   all         87       5967      0.999      0.999      0.995      0.944      0.999      0.999      0.995      0.738
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      38/40      7.44G     0.2613     0.2411     0.1768     0.7634          0        330        640: 0% ──────────── 0/60  0.8s
+[K      38/40      7.44G      0.274     0.3229     0.1802     0.7663          0        315        640: 1% ──────────── 1/60 3.0s/it 1.7s<2:56
+[K      38/40      7.44G     0.2671     0.3152     0.1841     0.7695          0        264        640: 3% ──────────── 2/60 1.8s/it 2.6s<1:43
+[K      38/40      7.44G     0.2753     0.3206     0.1912      0.772          0        371        640: 5% ╸─────────── 3/60 1.4s/it 3.6s<1:20
+[K      38/40      7.44G     0.2866     0.3354     0.1935     0.7698          0        351        640: 6% ╸─────────── 4/60 1.1s/it 4.3s<1:01
+                   all         87       5967      0.996      0.999      0.995      0.951      0.996      0.999      0.995       0.72
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      39/40      7.44G     0.3472     0.4119     0.2129     0.7703          0        497        640: 0% ──────────── 0/60  0.8s
+[K      39/40      7.44G     0.3308     0.4162      0.201     0.7776          0        305        640: 1% ──────────── 1/60 2.6s/it 1.6s<2:36
+[K      39/40      7.44G     0.3046      0.367     0.1983     0.7806          0        304        640: 3% ──────────── 2/60 1.7s/it 2.4s<1:37
+[K      39/40      7.44G     0.2918     0.3288     0.1941     0.7785          0        213        640: 5% ╸─────────── 3/60 1.3s/it 3.4s<1:16
+[K      39/40      7.44G      0.297      0.353     0.1986      0.778          0        460        640: 6% ╸─────────── 4/60 1.1s/it 4.2s<1:02
+                   all         87       5967      0.997      0.999      0.995       0.94      0.997      0.999      0.995      0.737
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+[K      40/40      7.44G     0.3391     0.3983     0.2036     0.7885          0        384        640: 0% ──────────── 0/60  0.8s
+[K      40/40      7.44G     0.2645     0.3191     0.1743     0.7878          0        205        640: 1% ──────────── 1/60 2.7s/it 1.6s<2:39
+[K      40/40      7.44G     0.2476     0.3452     0.1716     0.7877          0        251        640: 3% ──────────── 2/60 1.6s/it 2.4s<1:32
+[K      40/40      7.44G     0.2646     0.3568     0.1813     0.7873          0        300        640: 5% ╸─────────── 3/60 1.3s/it 3.4s<1:16
+[K      40/40      7.44G     0.2555     0.3453     0.1751     0.7861          0        288        640: 6% ╸─────────── 4/60 1.2s/it 4.4s<1:09
+                   all         87       5967      0.998      0.999      0.995      0.952      0.998      0.999      0.995      0.732
+40 epochs completed in 0.821 hours.
+Optimizer stripped from /tmp2/richard/pv_defect/outputs/checkpoints/IRd35_base/weights/last.pt, 20.5MB
+Optimizer stripped from /tmp2/richard/pv_defect/outputs/checkpoints/IRd35_base/weights/best.pt, 20.5MB
+Validating /tmp2/richard/pv_defect/outputs/checkpoints/IRd35_base/weights/best.pt...
+Ultralytics 8.4.172 🚀 Python-3.11.11 torch-2.8.0+cu128 CUDA:1 (NVIDIA GeForce RTX 3090, 24177MiB)
+YOLO11s-seg summary (fused): 113 layers, 10,067,590 parameters, 0 gradients, 32.9 GFLOPs
+                   all         87       5967      0.993       0.99      0.993      0.944      0.993       0.99      0.993      0.749
+           solar_panel         87       5890          1      0.998      0.995      0.945          1      0.998      0.995      0.735
+               hotspot         77         77      0.987      0.983      0.991      0.942      0.987      0.983      0.991      0.763
+Speed: 11.3ms preprocess, 717.1ms inference, 0.0ms loss, 55.7ms postprocess per image
+Results saved to [1m/tmp2/richard/pv_defect/outputs/checkpoints/IRd35_base[0m

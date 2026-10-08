@@ -1,0 +1,11 @@
+real rows 26699 | hotspot 442 | scene groups 255 | real hotspot rel. heat p10/50/90: [-0.064  0.019  0.092]
+synthetic positives: 3096
+(1) learning curve: fraction of training SCENE groups used (real data only), 1 seed
+    25%: AUC 0.818 | AP 0.133 | best F1 0.228
+    50%: AUC 0.958 | AP 0.649 | best F1 0.643
+   100%: AUC 0.957 | AP 0.677 | best F1 0.663
+(2) synthetic heat (training folds only), 1 seed
+   scenes 100%: real only  AUC 0.957 AP 0.677 F1 0.663
+               + synthetic AUC 0.790 AP 0.462 F1 0.504  (delta F1 -0.159, delta AP -0.214)
+   scenes  50%: real only  AUC 0.958 AP 0.649 F1 0.643
+               + synthetic AUC 0.759 AP 0.408 F1 0.445  (delta F1 -0.198, delta AP -0.241)

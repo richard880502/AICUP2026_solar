@@ -1,0 +1,37 @@
+568 anomaly objects to write text for (method=rag_visual)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+CLIP embeddings on cpu: 796 train crops, 568 test crops
+  20/568
+  40/568
+  60/568
+  80/568
+  100/568
+  120/568
+  140/568
+  160/568
+  180/568
+  200/568
+  220/568
+  240/568
+  260/568
+  280/568
+  300/568
+  320/568
+  340/568
+  360/568
+  380/568
+  400/568
+  420/568
+  440/568
+  460/568
+  480/568
+  500/568
+  520/568
+  540/568
+  560/568
+wrote outputs/predictions/det_text_vlm.json | VLM empty -> fixed fallback: 0 | distinct sentences: 316/568 | mean length 29.4 chars
+格式正確 ✓
+  檔案大小    6.79 MB
+  影像        1392 / 1392
+  物件        64319（其中異常 624）
+official format check: OK

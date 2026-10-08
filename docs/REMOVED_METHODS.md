@@ -17,3 +17,10 @@
 - `scripts/pipeline/dino_seg.py`：DINOv3 像素分割在 test 上畫出碎片、嚴格分組下不如 YOLO，**方法本身已放棄**；但 `dino_panel_probe.py` 還 import 它的 `Dino`／`render`，且 DINOv3 面板分類器在灰階還原影像上的結果尚未上傳驗證，所以暫時保留。
 - `scripts/pipeline/hotspot_from_crack.py`（EO crack 映射到 IR hotspot）：候選已做好但尚未上傳，沒有分數。
 - `scripts/text/make_text_choice.py` 的 `--method vlm`（VLM 看圖選句）：離線 0.739 低於固定句 0.774，同樣不建議使用；`--method knn`（CLIP 近鄰選句）仍保留，尚未上傳驗證。
+
+## 2026-10-08 追加：已刪除的產物（權重、資料集、預測檔、候選檔都已刪，結論見 `docs/EXPERIMENT_LOG.md`）
+
+YOLO26s、YOLO11m、hotspot 過取樣、全資料／偽彩色複製增強、EO 強增強、面板移植（v1/v2）、面板 ROI、DINOv3 面板分類器與像素分割頭、各縮放／解析度版本的 YOLO 權重；
+`data/processed` 的衍生資料集（strict、dense35、transplant、hsx2、colour 複製版）、`data/cache`、舊預測檔與失敗的候選提交；
+sd15-inpainting、DINOv3 S/L/ConvNeXt、`hf_ext`（HF 熱像資料集，只有影像層級標籤）。
+保留：A 設定 IR 模型與種子重複版、EO 模型（#7 用的）、`IRd35_base`（壓力測試對照）、DINOv3-B、`test_ir_gray`，以及明天可能上傳的候選。

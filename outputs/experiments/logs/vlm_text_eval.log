@@ -1,0 +1,11 @@
+train anomalies 484 | val anomalies 312 (Counter({'crack': 198, 'hotspot': 114}))
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+CLIP embeddings on cuda:0
+[zeroshot] 0 cached, 312 to run
+  [zeroshot] 40/312  156s
+  [zeroshot] 80/312  311s
+  [zeroshot] 120/312  476s
+  [zeroshot] 160/312  640s
+  [zeroshot] 200/312  799s
+  [zeroshot] 240/312  976s
+  [zeroshot] 280/312  1072s

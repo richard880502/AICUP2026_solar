@@ -1,0 +1,22 @@
+dinov3-vitb16-pretrain-lvd1689m: patch 16, dim 768 | train 1046 val 233 images | input x2.0
+/tmp2/richard/pv_defect/scripts/pipeline/dino_seg.py:126: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  opt.zero_grad(); loss.backward(); opt.step(); sched.step(); tot += float(loss)
+  epoch 1/12 loss 0.1666 (166s)
+  epoch 2/12 loss 0.0748 (326s)
+  epoch 3/12 loss 0.0679 (484s)
+  epoch 4/12 loss 0.0523 (642s)
+  epoch 5/12 loss 0.0425 (802s)
+  epoch 6/12 loss 0.0392 (963s)
+  epoch 7/12 loss 0.0329 (1134s)
+  epoch 8/12 loss 0.0269 (1318s)
+  epoch 9/12 loss 0.0274 (1503s)
+  epoch 10/12 loss 0.0229 (1688s)
+  epoch 11/12 loss 0.0225 (1865s)
+  epoch 12/12 loss 0.0219 (2048s)
+test: 229 hotspot polygons in 145/696 IR images
+hotspot, proxy P/R/F1 at IoU 0.5 (same shrink protocol as eval_scaled.py):
+  scale 1.00: predicted  115 | TP  104/114 | P 0.90 R 0.91 F1 0.91
+  scale 0.70: predicted  122 | TP  104/114 | P 0.85 R 0.91 F1 0.88
+  scale 0.50: predicted  118 | TP  103/114 | P 0.87 R 0.90 F1 0.89
+  scale 0.35: predicted  125 | TP   97/114 | P 0.78 R 0.85 F1 0.81

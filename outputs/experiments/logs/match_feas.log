@@ -1,0 +1,2 @@
+pairs evaluated: 119 | correct crack->hotspot panel match: 83/119 = 70% | random-guess baseline 12%
+among pairs with a confident layout alignment (inliers >= 60% of the smaller panel set): 83/119 correct = 70%

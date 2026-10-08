@@ -1,0 +1,6 @@
+wrote outputs/submissions/final_official_crackmap_only.json: 1392 keys, 58484 objects, 0 empty reasons replaced by the fixed sentence
+--- official `make_submission.py --check` (exit code 0):
+格式正確 ✓
+  檔案大小    6.19 MB
+  影像        1392 / 1392
+  物件        58484（其中異常 107）
