@@ -26,6 +26,7 @@ def main():
     ap.add_argument("--out-root", default="data/processed/yolo")
     ap.add_argument("--all-train", action="store_true", help="train on ALL images; fold-k images are also listed as val (monitoring only, leaky)")
     ap.add_argument("--colourize", action="store_true", help="IR only: add an INFERNO false-colour copy of every TRAIN image (same labels). Test IR has 28.7%% false-colour images, train 0%%")
+    ap.add_argument("--oversample-hotspot", type=int, default=0, help="IR: add K extra copies of every TRAIN image that contains a hotspot (class-imbalance test)")
     a = ap.parse_args()
 
     names = ["solar_panel", DEFECT_OF[a.modality]]
@@ -34,6 +35,7 @@ def main():
     fold_of = dict(zip(sp["ids"], sp["fold"]))
 
     out = Path(a.out_root).resolve() / (f"{a.modality}_all" if a.all_train else f"{a.modality}_fold{a.fold}") if not a.colourize else Path(a.out_root).resolve() / (f"{a.modality}_all_colour" if a.all_train else f"{a.modality}_fold{a.fold}_colour")
+    if a.oversample_hotspot: out = out.parent / f"{out.name}_hsx{a.oversample_hotspot}"
     counts = {"train": 0, "val": 0}
     for s in load_train(a.train_root, a.modality):
         splits = ["train"] + (["val"] if fold_of[s.sample_id] == a.fold else []) if a.all_train else ["val" if fold_of[s.sample_id] == a.fold else "train"]
@@ -45,6 +47,12 @@ def main():
                 link.unlink()
             os.symlink(s.image_path.resolve(), link)
 
+        if a.oversample_hotspot and "train" in splits and any(sh.label == "hotspot" for sh in s.shapes):
+            for j in range(1, a.oversample_hotspot + 1):
+                link = out / "images" / "train" / f"{s.image_path.stem}_dup{j}{s.image_path.suffix}"
+                if link.is_symlink() or link.exists(): link.unlink()
+                os.symlink(s.image_path.resolve(), link); counts["train"] += 1
+                (out / "labels" / "train" / f"{s.image_path.stem}_dup{j}.txt").write_text("\n".join(f"{cls_id[sh.label]} " + " ".join(f"{v:.6f}" for v in np.clip(sh.points / [s.width, s.height], 0, 1).ravel()) for sh in s.shapes) + "\n")
         if a.colourize and "train" in splits:  # false-colour twin: grey intensity -> INFERNO; half of them auto-stretched (p1-p99), as camera displays do
             g = cv2.imread(str(s.image_path), 0); r = np.random.default_rng(abs(hash(s.sample_id)) % 2**32)
             if r.random() < 0.5:
