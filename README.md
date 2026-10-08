@@ -14,12 +14,15 @@
 | #4 | 0.5338 | 0.9036 | 0.0354 | 0.6624 | 0.0 | + 多邊形 NMS |
 | #5 | 0.5263 | 0.9036 | 0.0135 | 0.6618 | 0.0 | hotspot 改用熱度分類器（變差） |
 | #6 | 0.5412 | 0.9036 | 0.0067 | 0.7133 | 0.0 | IR 面板用尺度增強 YOLO A；hotspot 用 DINOv3 面板分類器（變差） |
-| **#7（最佳）** | **0.6618** | 0.9036 | **0.1903** | **0.8914** | **0.6931** | **test 的偽彩色 IR（28.7%）先還原成灰階**再用 YOLO A 推論 |
+| #7 | 0.6618 | 0.9036 | 0.1903 | 0.8914 | 0.6931 | **test 的偽彩色 IR（28.7%）先還原成灰階**再用 YOLO A 推論 |
 | #8 | 0.6618 | 0.9036 | 0.1903 | 0.8914 | 0.6656 | 同 #7，hotspot 文字改用 VLM 自由作文（F1_TEXT 變差） |
+| #9 | 0.6032 | 0.8441 | 0.0772 | 0.8882 | 0.6931 | EO 強增強重訓（71 crack）+ hotspot 用面板 ROI 分類器（267 個）：兩項都變差 |
+| #10 | 0.6417 | 0.8441 | 0.1903 | 0.8907 | 0.6931 | 只換 EO 強增強、IR 同 #7：crack 變差（−0.06），hotspot 與 #7 完全相同（評分可重現） |
+| **#11（最佳）** | **0.6695** | 0.9036 | **0.2135** | 0.8914 | 0.6931 | **同 #7，hotspot 信心門檻 0.5 → 0.25（568 → 856 個）**：只改門檻，hotspot +0.023 |
 
 **最重要的發現**：test 的 IR 影像有 200 / 696（28.7%）是 INFERNO 偽彩色，訓練集 0%，模型從沒見過；灰階還原後 panel +0.178、hotspot 從 0.007–0.035 升到 0.19。細節見 [`docs/DINO_REPORT.md`](docs/DINO_REPORT.md)（含 DINOv3 實驗與偽彩色發現），已移除的失敗方法見 [`docs/REMOVED_METHODS.md`](docs/REMOVED_METHODS.md)。
 
-**最佳版本（#7）的方法報告：[`docs/METHOD_REPORT_v7.md`](docs/METHOD_REPORT_v7.md)**；完整歷程與實驗見 [`outputs/experiments/`](outputs/experiments)、[`docs/METHOD_REPORT.md`](docs/METHOD_REPORT.md)、[`docs/progress_log.html`](docs/progress_log.html)。
+**最佳版本（#11）= #7 + hotspot 門檻 0.25：[`docs/METHOD_REPORT_v11.md`](docs/METHOD_REPORT_v11.md)；完整流程見 [`docs/METHOD_REPORT_v7.md`](docs/METHOD_REPORT_v7.md)**；完整歷程與實驗見 [`outputs/experiments/`](outputs/experiments)、[`docs/METHOD_REPORT.md`](docs/METHOD_REPORT.md)、[`docs/progress_log.html`](docs/progress_log.html)。
 
 主要發現（細節與證據見報告）：
 - 驗證集不能代表 test：驗證 F1≈1.00，test 的 hotspot 只有 0.035。test 的 IR 面板約小一半（√面積中位數 21 px，訓練集 39 px）。

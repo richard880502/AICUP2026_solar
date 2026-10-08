@@ -78,5 +78,35 @@
   "hotspot": 0.19031,
   "panel": 0.89136,
   "F1_TEXT": 0.66559
+ },
+ {
+  "#": 9,
+  "file": "final_official_T2_EOstrong_roiHotspot.json",
+  "change": "EO = YOLO11s all-data + scale0.65/translate0.3/copy_paste0.3 (71 cracks); IR panels as #7; hotspot = panel-ROI DINOv3 classifier (267); fixed-sentence text",
+  "F1_TIoU": 0.60319,
+  "crack": 0.84413,
+  "hotspot": 0.07721,
+  "panel": 0.88823,
+  "F1_TEXT": 0.69311
+ },
+ {
+  "#": 10,
+  "file": "final_official_T3_EOstrong_v7ir.json",
+  "change": "EO = YOLO11s all-data + strong aug (71 cracks, worse); IR = #7 unchanged (568 hotspots)",
+  "F1_TIoU": 0.64171,
+  "crack": 0.84413,
+  "hotspot": 0.19031,
+  "panel": 0.89068,
+  "F1_TEXT": 0.69311
+ },
+ {
+  "#": 11,
+  "file": "final_official_A_gray_c0.25.json",
+  "change": "same as #7 but IR hotspot confidence 0.5 -> 0.25 (568 -> 856 hotspots); everything else identical",
+  "F1_TIoU": 0.66948,
+  "crack": 0.9036,
+  "hotspot": 0.21348,
+  "panel": 0.89136,
+  "F1_TEXT": 0.69311
  }
 ]

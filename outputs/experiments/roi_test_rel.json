@@ -1,0 +1,9 @@
+{
+ "mode": "rel",
+ "threshold": 1.0681209564208984,
+ "cv_threshold": 1.0681209564208984,
+ "polygons": 28048,
+ "hotspots": 267,
+ "share_flagged": 0.00951939532230462,
+ "train_hotspot_rate": 0.016628590689487285
+}
