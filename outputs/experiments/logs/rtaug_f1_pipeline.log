@@ -1,0 +1,12 @@
+[14:21:38] build IR_fold1_rtaug
+IR fold 1: {'train': 813, 'val': 233} -> /tmp2/richard/pv_defect/data/processed/yolo/IR_fold1_rtaug/data.yaml
+[14:32:57] train
+[15:21:04] predict test (grey-converted input, same pipeline as #7)
+official format check: OK
+official format check: OK
+模型                總數 | 密集圖 有hotspot比例 每張個數 | 每100片面板: 偽彩色圖 灰階圖
+A #7 (0.5)       568 |             80%      1.94 |                2.41    1.46
+A #11 (0.25)     856 |             89%      2.94 |                3.47    2.37
+rtaug 0.5        102 |             24%      0.32 |                0.43    0.27
+rtaug 0.25       153 |             34%      0.52 |                0.61    0.44
+全部完成 15:26:59

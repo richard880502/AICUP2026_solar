@@ -1,0 +1,21 @@
+[12:46:42] build datasets
+IR fold 1: {'train': 959, 'val': 87} -> /tmp2/richard/pv_defect/data/processed/yolo_dense35/IR_fold1_colouronly/data.yaml
+IR fold 1: {'train': 959, 'val': 87} -> /tmp2/richard/pv_defect/data/processed/yolo_dense35/IR_fold1_rtaug/data.yaml
+[13:02:32] train colouronly (GPU0) and rtaug (GPU1) in parallel
+[13:54:42] stress tests on held-out dense scene group 35 (hotspot P/R/F1 at conf 0.5, IoU 0.5)
+=== IRd35_base（灰階訓練，基準）
+original                   conf 0.50: hotspot 預測   89 (真值 77) P 0.85 R 0.99 F1 0.92 | 面板 F1 1.00
+round-trip plain           conf 0.50: hotspot 預測   89 (真值 77) P 0.85 R 0.99 F1 0.92 | 面板 F1 1.00
+round-trip stretch         conf 0.50: hotspot 預測  163 (真值 77) P 0.47 R 1.00 F1 0.64 | 面板 F1 1.00
+round-trip stretch+JPEG90  conf 0.50: hotspot 預測  244 (真值 77) P 0.32 R 1.00 F1 0.48 | 面板 F1 1.00
+=== IRd35_rtaug（灰階 + 60% 拉伸/JPEG 往返增強）
+original                   conf 0.50: hotspot 預測   77 (真值 77) P 1.00 R 1.00 F1 1.00 | 面板 F1 1.00
+round-trip plain           conf 0.50: hotspot 預測   77 (真值 77) P 1.00 R 1.00 F1 1.00 | 面板 F1 1.00
+round-trip stretch         conf 0.50: hotspot 預測   95 (真值 77) P 0.81 R 1.00 F1 0.90 | 面板 F1 1.00
+round-trip stretch+JPEG90  conf 0.50: hotspot 預測   79 (真值 77) P 0.97 R 1.00 F1 0.99 | 面板 F1 1.00
+=== IRd35_colouronly（彩色訓練，直接吃彩色）
+original                   conf 0.50: hotspot 預測   77 (真值 77) P 1.00 R 1.00 F1 1.00 | 面板 F1 1.00
+round-trip plain           conf 0.50: hotspot 預測   77 (真值 77) P 1.00 R 1.00 F1 1.00 | 面板 F1 1.00
+round-trip stretch         conf 0.50: hotspot 預測   77 (真值 77) P 1.00 R 1.00 F1 1.00 | 面板 F1 1.00
+round-trip stretch+JPEG90  conf 0.50: hotspot 預測   77 (真值 77) P 1.00 R 1.00 F1 1.00 | 面板 F1 1.00
+[14:20:12] 全部完成

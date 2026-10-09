@@ -1,0 +1,18 @@
+[orig] 26701 crops
+[rt_rand] 26701 crops
+[colour_rand] 26701 crops
+[rt_stress] 26701 crops
+[colour_stress] 26701 crops
+
+留出密集分組 35：77 個 hotspot / 5967 個面板
+訓練資料                               測試處理              AUC     AP     每張選對(第1)
+灰階 only                            orig            1.000  1.000       77/77 (100%)
+灰階 only                            rt_stress       1.000  1.000       77/77 (100%)
+灰階 only                            colour_stress   1.000  0.999       77/77 (100%)
+灰階 + 往返增強 + 彩色增強                   orig            1.000  0.999       77/77 (100%)
+灰階 + 往返增強 + 彩色增強                   rt_stress       1.000  1.000       77/77 (100%)
+灰階 + 往返增強 + 彩色增強                   colour_stress   1.000  1.000       77/77 (100%)
+彩色 only                            orig            1.000  0.982       76/77 (99%)
+彩色 only                            rt_stress       1.000  0.997       77/77 (100%)
+彩色 only                            colour_stress   1.000  1.000       77/77 (100%)
+完成 18:24:05

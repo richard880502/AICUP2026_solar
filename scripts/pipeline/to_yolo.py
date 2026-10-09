@@ -11,8 +11,13 @@ import json
 import os
 from pathlib import Path
 
+import zlib
+
 import cv2
 import numpy as np
+from scipy.spatial import cKDTree
+
+_LUT = cv2.applyColorMap(np.arange(256, dtype=np.uint8).reshape(256, 1), cv2.COLORMAP_INFERNO).reshape(256, 3).astype(np.float32); _TREE = cKDTree(_LUT)
 
 from pvdefect.datasets.labelme import DEFECT_OF, load_train
 
@@ -27,6 +32,7 @@ def main():
     ap.add_argument("--all-train", action="store_true", help="train on ALL images; fold-k images are also listed as val (monitoring only, leaky)")
     ap.add_argument("--colourize", action="store_true", help="IR only: add an INFERNO false-colour copy of every TRAIN image (same labels). Test IR has 28.7%% false-colour images, train 0%%")
     ap.add_argument("--colour-only", action="store_true", help="with --colourize: train ONLY on INFERNO images (every grey train image is replaced by its false-colour version, no grey copy)")
+    ap.add_argument("--rt-aug", type=float, default=0.0, help="grey->(random p1-p99 stretch)->INFERNO->JPEG(80-95)->inverse LUT round trip applied to this share of TRAIN images (domain randomisation for the false-colour test images)")
     ap.add_argument("--oversample-hotspot", type=int, default=0, help="IR: add K extra copies of every TRAIN image that contains a hotspot (class-imbalance test)")
     a = ap.parse_args()
 
@@ -37,6 +43,7 @@ def main():
 
     out = Path(a.out_root).resolve() / (f"{a.modality}_all" if a.all_train else f"{a.modality}_fold{a.fold}") if not a.colourize else Path(a.out_root).resolve() / (f"{a.modality}_all_colour" if a.all_train else f"{a.modality}_fold{a.fold}_colour{'only' if a.colour_only else ''}")
     if a.oversample_hotspot: out = out.parent / f"{out.name}_hsx{a.oversample_hotspot}"
+    if a.rt_aug: out = out.parent / f"{out.name}_rtaug"
     counts = {"train": 0, "val": 0}
     for s in load_train(a.train_root, a.modality):
         splits = ["train"] + (["val"] if fold_of[s.sample_id] == a.fold else []) if a.all_train else ["val" if fold_of[s.sample_id] == a.fold else "train"]
@@ -47,6 +54,16 @@ def main():
             if link.is_symlink() or link.exists():
                 link.unlink()
             if a.colour_only and a.colourize and split == "train": pass  # replaced below by the coloured file with the same name
+            elif a.colour_only and a.colourize and split == "val":  # validate on colour images too
+                g0 = cv2.imread(str(s.image_path), 0); c0 = cv2.applyColorMap(g0, cv2.COLORMAP_INFERNO); c0[g0 <= 5] = 0; cv2.imwrite(str(link), c0, [cv2.IMWRITE_JPEG_QUALITY, 95])
+            elif a.rt_aug and split == "train" and (zlib.crc32(s.sample_id.encode()) % 1000) / 1000 < a.rt_aug:
+                r = np.random.default_rng(zlib.crc32(s.sample_id.encode())); g0 = cv2.imread(str(s.image_path), 0)
+                if r.random() < 0.5:
+                    nz = g0[g0 > 5]; lo, hi = (np.percentile(nz, 1), np.percentile(nz, 99)) if nz.size else (0, 255)
+                    g1 = np.where(g0 > 5, np.clip((g0.astype(np.float32) - lo) / max(hi - lo, 1) * 255, 0, 255), 0).astype(np.uint8)
+                else: g1 = g0
+                col = cv2.applyColorMap(g1, cv2.COLORMAP_INFERNO); col[g0 <= 5] = 0; col = cv2.imdecode(cv2.imencode(".jpg", col, [cv2.IMWRITE_JPEG_QUALITY, int(r.integers(80, 96))])[1], 1)
+                _, idx = _TREE.query(col.reshape(-1, 3).astype(np.float32)); gi = idx.reshape(g0.shape).astype(np.uint8); gi[col.sum(2) < 30] = 0; cv2.imwrite(str(link), gi, [cv2.IMWRITE_JPEG_QUALITY, 95])
             else: os.symlink(s.image_path.resolve(), link)
 
         if a.oversample_hotspot and "train" in splits and any(sh.label == "hotspot" for sh in s.shapes):

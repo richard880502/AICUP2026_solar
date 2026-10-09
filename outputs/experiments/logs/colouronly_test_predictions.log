@@ -1,0 +1,9 @@
+copied 200 real false-colour images, coloured 496 grey images -> data/processed/test_ir_colour
+official format check: OK
+official format check: OK
+模型                        總數 | 密集圖 有hotspot比例 每張個數 | 每100片面板: 偽彩色圖 灰階圖 | 面板/張(偽彩/灰)
+A #7 (灰階還原, 0.5)         568 |             80%      1.94 |                2.41    1.46 | 80.9 / 22.8
+A #11 (灰階還原, 0.25)       856 |             89%      2.94 |                3.47    2.37 | 80.9 / 22.8
+全彩色 0.5                  134 |             27%      0.48 |                0.60    0.31 | 81.7 / 23.1
+全彩色 0.25                 238 |             39%      0.87 |                1.11    0.48 | 81.7 / 23.1
+全部完成 13:13:42

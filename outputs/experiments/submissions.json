@@ -108,5 +108,25 @@
   "hotspot": 0.21348,
   "panel": 0.89136,
   "F1_TEXT": 0.69311
+ },
+ {
+  "#": 12,
+  "file": "final_official_colouronly_c0.25.json",
+  "change": "colour-only IR YOLO11s (all train images INFERNO, 50% stretched; A recipe, fold-1 split), test fed colour (200 real false-colour images raw, 496 grey coloured forward), hotspot conf 0.25 -> 238 hotspots; EO/text as #11",
+  "F1_TIoU": 0.66523,
+  "crack": 0.9036,
+  "hotspot": 0.20133,
+  "panel": 0.89075,
+  "F1_TEXT": 0.0
+ },
+ {
+  "#": 13,
+  "file": "final_official_effnet_p0.1_pad.json",
+  "change": "EfficientNet-B0 per-panel classifier top-1/image (118 hotspots) + 236 hotspots padded from A (c0.5) to reach 410 anomalies; EO/text as #11",
+  "F1_TIoU": 0.62698,
+  "crack": 0.9036,
+  "hotspot": 0.09014,
+  "panel": 0.88718,
+  "F1_TEXT": 0.69311
  }
 ]
