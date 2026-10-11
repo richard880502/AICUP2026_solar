@@ -26,6 +26,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--test-root", default="data/raw/9_30_test_set")
     ap.add_argument("--out-root", default="data/processed/test_ir_gray")
+    ap.add_argument("--median", action="store_true", help="3x3 median on the recovered grey-level map (removes JPEG colour jitter)")
+    ap.add_argument("--match-range", action="store_true", help="map each converted image's p1-p99 (non-black) back to the training grey range 58-213 (undo the camera auto-stretch)")
     ap.add_argument("--list-out", default="outputs/experiments/test_IR_false_colour_images.json")
     a = ap.parse_args()
     os.makedirs(f"{a.out_root}/test/IR/image", exist_ok=True)
@@ -36,6 +38,10 @@ def main():
         k = "test/IR/image/" + os.path.basename(p); im = cv2.imread(p)
         if colourful(im) > 0.10:
             _, idx = tree.query(im.reshape(-1, 3).astype(np.float32)); g = idx.reshape(im.shape[:2]).astype(np.uint8); g[im.sum(2) < 30] = 0
+            m = g > 0
+            if a.median: g = np.where(m, cv2.medianBlur(g, 3), 0).astype(np.uint8)
+            if a.match_range and m.sum() > 50:
+                lo, hi = np.percentile(g[m], 1), np.percentile(g[m], 99); g = np.where(m, np.clip((g.astype(np.float32) - lo) / max(hi - lo, 1) * (213 - 58) + 58, 6, 255), 0).astype(np.uint8)
             im = cv2.cvtColor(g, cv2.COLOR_GRAY2BGR); converted.append(k)
         cv2.imwrite(f"{a.out_root}/{k}", im, [cv2.IMWRITE_JPEG_QUALITY, 95])
     json.dump(converted, open(a.list_out, "w")); print(f"converted {len(converted)} false-colour images")

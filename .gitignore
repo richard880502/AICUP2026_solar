@@ -35,3 +35,9 @@ outputs/experiments/hf_seyeddd_samples.jpg
 outputs/experiments/transplant_examples.jpg
 outputs/experiments/transplant_v1_test_pred.jpg
 outputs/experiments/vlm_verify/
+outputs/experiments/fp_examples.jpg
+# derived from competition test images / test predictions (do not publish)
+data/processed/test_ir_*/
+outputs/experiments/panel_hotspot_nearest_pairs*.jpg
+outputs/experiments/consistency_test_det.json
+outputs/experiments/peer_template_test_scores.json

@@ -1,0 +1,15 @@
+[05:32:07] build
+IR fold 1: {'train': 813, 'val': 233} -> /tmp2/richard/pv_defect/data/processed/yolo/IR_fold1_3ch/data.yaml
+test 3ch done
+[05:40:21] train
+[06:28:30] predict
+official format check: OK
+official format check: OK
+驗證 mask mAP50-95（最後）0.971（A 為 0.970）
+版本                   hotspot     密集圖每張         偽彩色每100片    灰階每100片
+#11 A 0.25              856      2.94             3.47       2.37
+三通道 0.25                 99      0.24             0.08       0.75
+   -> final_official_3ch_c0.25: 異常 155（低於文字分界！）| 官方檢查 exit 0
+三通道 0.5                  67      0.14             0.04       0.54
+   -> final_official_3ch_c0.5: 異常 123（低於文字分界！）| 官方檢查 exit 0
+完成 06:34:16

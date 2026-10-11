@@ -1,0 +1,142 @@
+{
+  "0": {
+    "clean": {
+      "positive_images": 120,
+      "top1_correct": 18,
+      "top1_accuracy": 0.15,
+      "decision_tp": 10,
+      "decision_fp": 8,
+      "decision_fn": 110,
+      "decision_precision": 0.5555555555555556,
+      "decision_recall": 0.08333333333333333,
+      "decision_f1": 0.14492753623188404,
+      "panel_auc": 0.660249524911179,
+      "panel_ap": 0.19762875446098488
+    },
+    "roundtrip_stress": {
+      "positive_images": 120,
+      "top1_correct": 68,
+      "top1_accuracy": 0.5666666666666667,
+      "decision_tp": 14,
+      "decision_fp": 6,
+      "decision_fn": 106,
+      "decision_precision": 0.7,
+      "decision_recall": 0.11666666666666667,
+      "decision_f1": 0.2,
+      "panel_auc": 0.9321319170943231,
+      "panel_ap": 0.48592003675258405
+    }
+  },
+  "1": {
+    "clean": {
+      "positive_images": 85,
+      "top1_correct": 73,
+      "top1_accuracy": 0.8588235294117647,
+      "decision_tp": 59,
+      "decision_fp": 21,
+      "decision_fn": 26,
+      "decision_precision": 0.7375,
+      "decision_recall": 0.6941176470588235,
+      "decision_f1": 0.7151515151515152,
+      "panel_auc": 0.9881654581658338,
+      "panel_ap": 0.8046775731317386
+    },
+    "roundtrip_stress": {
+      "positive_images": 85,
+      "top1_correct": 70,
+      "top1_accuracy": 0.8235294117647058,
+      "decision_tp": 68,
+      "decision_fp": 20,
+      "decision_fn": 17,
+      "decision_precision": 0.7727272727272727,
+      "decision_recall": 0.8,
+      "decision_f1": 0.7861271676300577,
+      "panel_auc": 0.988830759790109,
+      "panel_ap": 0.7992306055864254
+    }
+  },
+  "2": {
+    "clean": {
+      "positive_images": 112,
+      "top1_correct": 97,
+      "top1_accuracy": 0.8660714285714286,
+      "decision_tp": 41,
+      "decision_fp": 12,
+      "decision_fn": 71,
+      "decision_precision": 0.7735849056603774,
+      "decision_recall": 0.36607142857142855,
+      "decision_f1": 0.49696969696969695,
+      "panel_auc": 0.9422971386577079,
+      "panel_ap": 0.47997361883485434
+    },
+    "roundtrip_stress": {
+      "positive_images": 112,
+      "top1_correct": 106,
+      "top1_accuracy": 0.9464285714285714,
+      "decision_tp": 62,
+      "decision_fp": 13,
+      "decision_fn": 50,
+      "decision_precision": 0.8266666666666667,
+      "decision_recall": 0.5535714285714286,
+      "decision_f1": 0.6631016042780749,
+      "panel_auc": 0.9606887550584103,
+      "panel_ap": 0.596822639883344
+    }
+  },
+  "3": {
+    "clean": {
+      "positive_images": 50,
+      "top1_correct": 45,
+      "top1_accuracy": 0.9,
+      "decision_tp": 11,
+      "decision_fp": 6,
+      "decision_fn": 39,
+      "decision_precision": 0.6470588235294118,
+      "decision_recall": 0.22,
+      "decision_f1": 0.3283582089552239,
+      "panel_auc": 0.9845491778037816,
+      "panel_ap": 0.6323549205865071
+    },
+    "roundtrip_stress": {
+      "positive_images": 50,
+      "top1_correct": 43,
+      "top1_accuracy": 0.86,
+      "decision_tp": 30,
+      "decision_fp": 6,
+      "decision_fn": 20,
+      "decision_precision": 0.8333333333333334,
+      "decision_recall": 0.6,
+      "decision_f1": 0.6976744186046512,
+      "panel_auc": 0.9741485496089178,
+      "panel_ap": 0.7257290819678938
+    }
+  },
+  "4": {
+    "clean": {
+      "positive_images": 61,
+      "top1_correct": 55,
+      "top1_accuracy": 0.9016393442622951,
+      "decision_tp": 37,
+      "decision_fp": 16,
+      "decision_fn": 24,
+      "decision_precision": 0.6981132075471698,
+      "decision_recall": 0.6065573770491803,
+      "decision_f1": 0.6491228070175438,
+      "panel_auc": 0.9899792195797738,
+      "panel_ap": 0.7394787019031046
+    },
+    "roundtrip_stress": {
+      "positive_images": 61,
+      "top1_correct": 54,
+      "top1_accuracy": 0.8852459016393442,
+      "decision_tp": 50,
+      "decision_fp": 13,
+      "decision_fn": 11,
+      "decision_precision": 0.7936507936507936,
+      "decision_recall": 0.819672131147541,
+      "decision_f1": 0.8064516129032259,
+      "panel_auc": 0.9908232638087175,
+      "panel_ap": 0.8428785089853615
+    }
+  }
+}

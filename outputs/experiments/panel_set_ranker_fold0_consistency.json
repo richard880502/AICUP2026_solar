@@ -1,0 +1,30 @@
+{
+  "0": {
+    "clean": {
+      "positive_images": 120,
+      "top1_correct": 43,
+      "top1_accuracy": 0.35833333333333334,
+      "decision_tp": 9,
+      "decision_fp": 4,
+      "decision_fn": 111,
+      "decision_precision": 0.6923076923076923,
+      "decision_recall": 0.075,
+      "decision_f1": 0.13533834586466165,
+      "panel_auc": 0.8371371040543973,
+      "panel_ap": 0.2680860847185345
+    },
+    "roundtrip_stress": {
+      "positive_images": 120,
+      "top1_correct": 43,
+      "top1_accuracy": 0.35833333333333334,
+      "decision_tp": 14,
+      "decision_fp": 0,
+      "decision_fn": 106,
+      "decision_precision": 1.0,
+      "decision_recall": 0.11666666666666667,
+      "decision_f1": 0.208955223880597,
+      "panel_auc": 0.801402162304418,
+      "panel_ap": 0.322662983749648
+    }
+  }
+}

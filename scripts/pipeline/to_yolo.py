@@ -33,6 +33,8 @@ def main():
     ap.add_argument("--colourize", action="store_true", help="IR only: add an INFERNO false-colour copy of every TRAIN image (same labels). Test IR has 28.7%% false-colour images, train 0%%")
     ap.add_argument("--colour-only", action="store_true", help="with --colourize: train ONLY on INFERNO images (every grey train image is replaced by its false-colour version, no grey copy)")
     ap.add_argument("--rt-aug", type=float, default=0.0, help="grey->(random p1-p99 stretch)->INFERNO->JPEG(80-95)->inverse LUT round trip applied to this share of TRAIN images (domain randomisation for the false-colour test images)")
+    ap.add_argument("--clahe", type=float, default=0.0, help="apply CLAHE (this clip limit, 8x8 tiles, black background kept) to EVERY train and val image")
+    ap.add_argument("--three-channel", action="store_true", help="write every train/val image as the 3-channel representation of ir_channels.py")
     ap.add_argument("--oversample-hotspot", type=int, default=0, help="IR: add K extra copies of every TRAIN image that contains a hotspot (class-imbalance test)")
     a = ap.parse_args()
 
@@ -44,6 +46,8 @@ def main():
     out = Path(a.out_root).resolve() / (f"{a.modality}_all" if a.all_train else f"{a.modality}_fold{a.fold}") if not a.colourize else Path(a.out_root).resolve() / (f"{a.modality}_all_colour" if a.all_train else f"{a.modality}_fold{a.fold}_colour{'only' if a.colour_only else ''}")
     if a.oversample_hotspot: out = out.parent / f"{out.name}_hsx{a.oversample_hotspot}"
     if a.rt_aug: out = out.parent / f"{out.name}_rtaug"
+    if a.clahe: out = out.parent / f"{out.name}_clahe"
+    if a.three_channel: out = out.parent / f"{out.name}_3ch"
     counts = {"train": 0, "val": 0}
     for s in load_train(a.train_root, a.modality):
         splits = ["train"] + (["val"] if fold_of[s.sample_id] == a.fold else []) if a.all_train else ["val" if fold_of[s.sample_id] == a.fold else "train"]
@@ -64,6 +68,11 @@ def main():
                 else: g1 = g0
                 col = cv2.applyColorMap(g1, cv2.COLORMAP_INFERNO); col[g0 <= 5] = 0; col = cv2.imdecode(cv2.imencode(".jpg", col, [cv2.IMWRITE_JPEG_QUALITY, int(r.integers(80, 96))])[1], 1)
                 _, idx = _TREE.query(col.reshape(-1, 3).astype(np.float32)); gi = idx.reshape(g0.shape).astype(np.uint8); gi[col.sum(2) < 30] = 0; cv2.imwrite(str(link), gi, [cv2.IMWRITE_JPEG_QUALITY, 95])
+            elif a.three_channel:
+                from ir_channels import three_channel
+                cv2.imwrite(str(link), three_channel(cv2.imread(str(s.image_path), 0)), [cv2.IMWRITE_JPEG_QUALITY, 95])
+            elif a.clahe:
+                g0 = cv2.imread(str(s.image_path), 0); c0 = cv2.createCLAHE(clipLimit=a.clahe, tileGridSize=(8, 8)).apply(g0); c0[g0 <= 5] = 0; cv2.imwrite(str(link), c0, [cv2.IMWRITE_JPEG_QUALITY, 95])
             else: os.symlink(s.image_path.resolve(), link)
 
         if a.oversample_hotspot and "train" in splits and any(sh.label == "hotspot" for sh in s.shapes):

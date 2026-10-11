@@ -128,5 +128,55 @@
   "hotspot": 0.09014,
   "panel": 0.88718,
   "F1_TEXT": 0.69311
+ },
+ {
+  "#": 14,
+  "file": "final_official_A_grayv2_c0.5.json",
+  "change": "same A model as #7 (conf 0.5) but the 200 false-colour images inverted with 3x3 median + per-image p1-p99 -> 58-213 range mapping (656 hotspots); EO/text as #11",
+  "F1_TIoU": 0.66052,
+  "crack": 0.9036,
+  "hotspot": 0.18808,
+  "panel": 0.88988,
+  "F1_TEXT": 0.69311
+ },
+ {
+  "#": 15,
+  "file": "final_official_panel_set_dino_cosine_center_top286.json",
+  "change": "set-wise DINOv3 panel ranker (cosine_center embeddings, list-wise loss with a no-hotspot option, strict-CV F1 0.964); top-286 images by margin, one hotspot each; IR panels and EO as #11 (342 anomalies)",
+  "F1_TIoU": 0.60786,
+  "crack": 0.9036,
+  "hotspot": 0.03395,
+  "panel": 0.88602,
+  "F1_TEXT": 0.0
+ },
+ {
+  "#": 16,
+  "file": "final_official_consistency_ratematch_votes111.json",
+  "change": "#11 hotspots kept on the 496 grey test IR images (275); on the 200 false-colour images only the top 111 by (perturbation-consistency votes, conf) kept, matching the grey per-image rate (386 hotspots, 442 anomalies)",
+  "F1_TIoU": 0.64068,
+  "crack": 0.9036,
+  "hotspot": 0.13057,
+  "panel": 0.88787,
+  "F1_TEXT": 0.69311
+ },
+ {
+  "#": 17,
+  "file": "final_official_cross_modal_replace.json",
+  "change": "#16 with its 54 lowest-ranked IR hotspots (51 grey, 3 false-colour) replaced by the 54 IR panels mapped from EO crack predictions (count-preserving, 386 hotspots)",
+  "F1_TIoU": 0.63841,
+  "crack": 0.9036,
+  "hotspot": 0.12417,
+  "panel": 0.88745,
+  "F1_TEXT": 0.69311
+ },
+ {
+  "#": 18,
+  "file": "final_official_A_gray_c0.15.json",
+  "change": "same as #11 (A model on grey-converted test IR, EO/text unchanged) with IR hotspot confidence 0.25 -> 0.15 (856 -> 917 hotspots); NEW BEST",
+  "F1_TIoU": 0.67097,
+  "crack": 0.9036,
+  "hotspot": 0.21794,
+  "panel": 0.89136,
+  "F1_TEXT": 0.69311
  }
 ]

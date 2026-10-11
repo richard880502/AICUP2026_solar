@@ -1,0 +1,17 @@
+{
+  "3": {
+    "embedding": {
+      "positive_images": 50,
+      "top1_correct": 49,
+      "top1_accuracy": 0.98,
+      "decision_tp": 48,
+      "decision_fp": 1,
+      "decision_fn": 2,
+      "decision_precision": 0.9795918367346939,
+      "decision_recall": 0.96,
+      "decision_f1": 0.9696969696969697,
+      "panel_auc": 0.9958967173738992,
+      "panel_ap": 0.9647413048547995
+    }
+  }
+}
