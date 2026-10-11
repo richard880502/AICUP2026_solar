@@ -178,5 +178,15 @@
   "hotspot": 0.21794,
   "panel": 0.89136,
   "F1_TEXT": 0.69311
+ },
+ {
+  "#": 19,
+  "file": "final_official_A_gray_c0.1.json",
+  "change": "same as #11/#18 with IR hotspot confidence 0.10 (917 -> 949 hotspots); NEW BEST",
+  "F1_TIoU": 0.67134,
+  "crack": 0.9036,
+  "hotspot": 0.21904,
+  "panel": 0.89136,
+  "F1_TEXT": 0.69311
  }
 ]
