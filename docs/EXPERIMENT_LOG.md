@@ -162,3 +162,17 @@ EfficientNet 逐片分類器（離線 77/77）在 test 上的 118 個挑選，�
     的最終分數測試。
 - 這些仍是未上傳假設。優先上傳純 target-mix c0.1 以判斷新訓練方法本身，
   再依 hotspot 分數決定是否測聯集；最終保底仍是已量測最佳 #11。
+
+## 2026-10-11 上傳結果：門檻再降，連續兩次新高
+
+| # | 檔案 | hotspot 數 | hotspot | F1_TIoU | F1_TEXT |
+|---|---|---|---|---|---|
+| 11 | `final_official_A_gray_c0.25.json` | 856 | 0.21348 | 0.66948 | 0.69311 |
+| 18 | `final_official_A_gray_c0.15.json` | 917 | 0.21794 | 0.67097 | 0.69311 |
+| **19（最佳）** | `final_official_A_gray_c0.1.json` | 949 | **0.21904** | **0.67134** | 0.69311 |
+
+- 同一個 A 模型只降 hotspot 門檻，crack／panel／文字完全不變。每多 100 個 hotspot 的進步：0.5→0.25 約 +0.008，0.25→0.15 約 +0.007，0.15→0.10 約 +0.003，已接近轉折點；0.05（1017 個）未上傳。報告：`docs/METHOD_REPORT_v18.md`、`docs/METHOD_REPORT_v19.md`；分支 `best/v18-f1-0.6710`、`best/v19-f1-0.6713`。
+- 使用者回報的一筆「colour-only」成績（F1_TIoU 0.63841、hotspot 0.12417、panel 0.88745）和 #17 每一位小數都相同，疑似貼錯或傳錯檔，**未列入紀錄**；`final_official_A_gray_c025_colouronly_union.json` 是否已上傳待確認。
+- 未上傳、仍可測的候選：`final_official_A_gray_c025_colouronly_union.json`（#11 + 138 = 994）、`final_official_A_gray_c025_target_style_union.json`（#11 + 136 = 992）、`final_official_A_gray_c0.05.json`。比較對象改為 #19。
+- 下一步（未開始）：推論時翻轉增強（TTA）、用全部 1046 張重訓 A、兩個種子的 A 在 conf 0.1 取聯集。
+- **最終提交更新**：本日誌前面各處「最終重傳 `final_official_A_gray_c0.25.json`」已過時；比賽結束前最後一次上傳應原封不動重傳實測最佳檔，目前是 `outputs/submissions/uploaded/final_official_A_gray_c0.1.json`（#19）。
