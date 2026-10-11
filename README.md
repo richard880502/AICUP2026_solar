@@ -26,13 +26,14 @@
 | #16 | 0.6407 | 0.9036 | 0.1306 | 0.8879 | 0.6931 | 比率對齊：灰階圖同 #11，偽彩色圖 581 → 111 個（依擾動一致性票數）：hotspot 變差，被砍掉的偽彩色 hotspot 並非大多是誤報 |
 | #17 | 0.6384 | 0.9036 | 0.1242 | 0.8875 | 0.6931 | #16 的 54 個最低分 IR hotspot 換成 EO crack 映射到的 54 片 IR 面板：比 #16 再低，EO crack 映射面板不比 IR 尾端準 |
 | #18 | 0.6710 | 0.9036 | 0.2179 | 0.8914 | 0.6931 | 同 #11，hotspot 門檻 0.25 → 0.15（856 → 917 個）：hotspot +0.0045，見 [`docs/METHOD_REPORT_v18.md`](docs/METHOD_REPORT_v18.md) |
-| **#19（最佳）** | **0.6713** | 0.9036 | **0.2190** | 0.8914 | 0.6931 | **同 #18，hotspot 門檻 0.15 → 0.10（917 → 949 個）**：hotspot +0.0011，見 [`docs/METHOD_REPORT_v19.md`](docs/METHOD_REPORT_v19.md) |
+| #19 | 0.6713 | 0.9036 | 0.2190 | 0.8914 | 0.6931 | 同 #18，hotspot 門檻 0.15 → 0.10（917 → 949 個）：hotspot +0.0011，見 [`docs/METHOD_REPORT_v19.md`](docs/METHOD_REPORT_v19.md) |
+| **#20（最佳）** | **0.6724** | 0.9036 | **0.2215** | **0.8923** | 0.6931 | **新 IR 模型：A 設定 + 上下翻轉 + 面板自由交換增強**（打破「最下排 = hotspot」位置捷徑；1124 個 hotspot，與 #19 只重疊 332 個），見 [`docs/METHOD_REPORT_v20.md`](docs/METHOD_REPORT_v20.md) |
 
-**目前困境（2026-10-10 更新）**：#11 之後 6 份上傳（#12–#17）沒有一份超過 #11 的 hotspot 0.2135。10-10 三份全部失敗：set-wise DINOv3（strict CV F1 0.964）在 test 只有 0.034；把偽彩色圖 hotspot 從 581 砍到 111（比率對齊）掉到 0.131；再換入 EO crack 映射面板掉到 0.124。共同結論：(1) 離線分數（含 strict CV、壓力測試）完全無法預測 test；(2) 偽彩色圖上的 hotspot 並非大多是誤報，「偽彩色圖被誤報淹沒」的判斷錯誤；(3) 同一個 A 模型下，hotspot 分數隨預測數量上升（386 → 0.13、568 → 0.19、856 → 0.21），test 真 hotspot 數可能遠多於先前估計的 240–280；(4)「異常數 ≥338 文字就有分」的規則被 #15（342 個、F1_TEXT 0）推翻，文字分數歸零的原因不明，最終提交必須原封不動重傳實測最佳的檔案（目前 #19 `final_official_A_gray_c0.1.json`）。詳見 [`docs/EXPERIMENT_LOG.md`](docs/EXPERIMENT_LOG.md)。
+**目前困境（2026-10-10 更新）**：#11 之後 6 份上傳（#12–#17）沒有一份超過 #11 的 hotspot 0.2135。10-10 三份全部失敗：set-wise DINOv3（strict CV F1 0.964）在 test 只有 0.034；把偽彩色圖 hotspot 從 581 砍到 111（比率對齊）掉到 0.131；再換入 EO crack 映射面板掉到 0.124。共同結論：(1) 離線分數（含 strict CV、壓力測試）完全無法預測 test；(2) 偽彩色圖上的 hotspot 並非大多是誤報，「偽彩色圖被誤報淹沒」的判斷錯誤；(3) 同一個 A 模型下，hotspot 分數隨預測數量上升（386 → 0.13、568 → 0.19、856 → 0.21），test 真 hotspot 數可能遠多於先前估計的 240–280；(4)「異常數 ≥338 文字就有分」的規則被 #15（342 個、F1_TEXT 0）推翻，文字分數歸零的原因不明，最終提交必須原封不動重傳實測最佳的檔案（目前 #20 `final_official_IR_f1_640_shuffle_flipud_c0.1.json`）。詳見 [`docs/EXPERIMENT_LOG.md`](docs/EXPERIMENT_LOG.md)。
 
 **最重要的發現**：test 的 IR 影像有 200 / 696（28.7%）是 INFERNO 偽彩色，訓練集 0%，模型從沒見過；灰階還原後 panel +0.178、hotspot 從 0.007–0.035 升到 0.19。細節見 [`docs/DINO_REPORT.md`](docs/DINO_REPORT.md)（含 DINOv3 實驗與偽彩色發現），已移除的失敗方法見 [`docs/REMOVED_METHODS.md`](docs/REMOVED_METHODS.md)。
 
-**最佳版本（#19）= #11 的 hotspot 門檻降到 0.10：[`docs/METHOD_REPORT_v19.md`](docs/METHOD_REPORT_v19.md)；#18（0.15）：[`docs/METHOD_REPORT_v18.md`](docs/METHOD_REPORT_v18.md)；#11 = #7 + 門檻 0.25：[`docs/METHOD_REPORT_v11.md`](docs/METHOD_REPORT_v11.md)；完整流程見 [`docs/METHOD_REPORT_v7.md`](docs/METHOD_REPORT_v7.md)**；完整歷程與實驗見 [`outputs/experiments/`](outputs/experiments)、[`docs/METHOD_REPORT.md`](docs/METHOD_REPORT.md)、[`docs/progress_log.html`](docs/progress_log.html)。
+**最佳版本（#20）= 面板自由交換 + 上下翻轉訓練的 IR 模型：[`docs/METHOD_REPORT_v20.md`](docs/METHOD_REPORT_v20.md)；#19（A，門檻 0.10）：[`docs/METHOD_REPORT_v19.md`](docs/METHOD_REPORT_v19.md)；#18（0.15）：[`docs/METHOD_REPORT_v18.md`](docs/METHOD_REPORT_v18.md)；#11 = #7 + 門檻 0.25：[`docs/METHOD_REPORT_v11.md`](docs/METHOD_REPORT_v11.md)；完整流程見 [`docs/METHOD_REPORT_v7.md`](docs/METHOD_REPORT_v7.md)**；完整歷程與實驗見 [`outputs/experiments/`](outputs/experiments)、[`docs/METHOD_REPORT.md`](docs/METHOD_REPORT.md)、[`docs/progress_log.html`](docs/progress_log.html)。
 
 主要發現（細節與證據見報告）：
 - 驗證集不能代表 test：驗證 F1≈1.00，test 的 hotspot 只有 0.035。（更正：灰階還原後 test IR 面板並不比訓練小，45 px 對 39 px；先前「小一半」是偽彩色破碎碎片造成的假象。）

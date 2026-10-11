@@ -1,0 +1,23 @@
+stat                                   train                         test_grey                    test_converted
+                           median [p10, p90]                 median [p10, p90]                 median [p10, p90]
+mean            162.83 [ 126.4,  196.0]         153.25 [ 115.7,  186.3]         191.28 [ 183.2,  221.4]   
+p1               58.00 [  29.0,  127.0]          74.00 [  19.0,  107.5]          81.00 [  63.0,  141.1]   
+p50             169.00 [ 129.0,  198.0]         155.50 [ 121.0,  189.0]         203.00 [ 197.0,  221.0]   
+p99             213.50 [ 189.0,  238.0]         200.50 [ 160.5,  227.0]         255.00 [ 255.0,  255.0]   
+std              32.11 [  19.3,   41.3]          27.89 [  17.2,   41.7]          47.62 [  26.8,   53.8]   
+levels          238.00 [ 179.0,  244.0]         207.00 [ 154.5,  244.0]         241.00 [ 196.9,  250.0]   
+entropy           6.84 [   6.1,    7.2]           6.63 [   5.8,    7.1]           7.10 [   6.1,    7.2]   
+black             0.43 [   0.2,    0.8]           0.46 [   0.3,    0.8]           0.38 [   0.3,    0.7]   
+noise             7.30 [   5.5,   22.2]           6.78 [   4.4,   11.5]          14.82 [  13.3,   16.1]   
+kb               52.44 [  28.8,   65.2]          43.14 [  25.4,   61.1]          66.34 [  34.2,   77.5]   
+Loading weights:   0%|          | 0/211 [00:00<?, ?it/s]Loading weights:  37%|███▋      | 78/211 [00:00<00:00, 734.61it/s]Loading weights:  72%|███████▏  | 152/211 [00:00<00:00, 729.03it/s]Loading weights: 100%|██████████| 211/211 [00:00<00:00, 621.02it/s]
+/tmp2/richard/pv_defect/.venv/lib/python3.11/site-packages/umap/umap_.py:1952: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(
+
+領域分類器 AUC（0.5 = 分不開，1.0 = 輕易分開）
+  train vs test_grey / DINOv3 嵌入                     0.999
+  train vs test_grey / 低階統計                          0.812
+  train vs test_converted / DINOv3 嵌入                1.000
+  train vs test_converted / 低階統計                     1.000
+  test_grey vs test_converted / DINOv3 嵌入            1.000
+  test_grey vs test_converted / 低階統計                 1.000

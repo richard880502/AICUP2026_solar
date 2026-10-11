@@ -188,5 +188,15 @@
   "hotspot": 0.21904,
   "panel": 0.89136,
   "F1_TEXT": 0.69311
+ },
+ {
+  "#": 20,
+  "file": "final_official_IR_f1_640_shuffle_flipud_c0.1.json",
+  "change": "new IR model IR_f1_640_shuffle_flipud: A recipe (yolo11s-seg 640, scale 0.65, 40 ep, fold-1 train) + flipud 0.5 + 1272 panel-shuffle images (panel contents permuted inside each image so hotspots appear at any position); IR panel conf 0.5, hotspot conf 0.1 (1124 hotspots, only 332 shared with #19); EO/text as #19; NEW BEST",
+  "F1_TIoU": 0.67244,
+  "crack": 0.9036,
+  "hotspot": 0.22145,
+  "panel": 0.89226,
+  "F1_TEXT": 0.69311
  }
 ]

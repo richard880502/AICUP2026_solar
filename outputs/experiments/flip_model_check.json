@@ -1,0 +1,30 @@
+{
+ "IR_f1_640_scale065": {
+  "hotspots": 949,
+  "false_colour": 628,
+  "grey": 321,
+  "images_with_hotspot": 313,
+  "per_positive_image": 3.03,
+  "dense_vertical_p25_50_75": [
+   0.51,
+   0.83,
+   0.99
+  ],
+  "flip_retention": 0.282
+ },
+ "IR_f1_640_scale065_yolo11x": {
+  "hotspots": 662,
+  "false_colour": 494,
+  "grey": 168,
+  "images_with_hotspot": 254,
+  "per_positive_image": 2.61,
+  "dense_vertical_p25_50_75": [
+   0.42,
+   0.72,
+   0.99
+  ],
+  "flip_retention": 0.367,
+  "official_check_exit": 0,
+  "candidate": "outputs/submissions/candidates/final_official_IR_f1_640_scale065_yolo11x_c0.1.json"
+ }
+}

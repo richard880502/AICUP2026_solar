@@ -41,3 +41,6 @@ data/processed/test_ir_*/
 outputs/experiments/panel_hotspot_nearest_pairs*.jpg
 outputs/experiments/consistency_test_det.json
 outputs/experiments/peer_template_test_scores.json
+outputs/experiments/domain/test_shift_examples.jpg
+outputs/experiments/domain/test_shift_support.json
+outputs/experiments/test_ir_vis/
