@@ -28,6 +28,7 @@
 | #18 | 0.6710 | 0.9036 | 0.2179 | 0.8914 | 0.6931 | 同 #11，hotspot 門檻 0.25 → 0.15（856 → 917 個）：hotspot +0.0045，見 [`docs/METHOD_REPORT_v18.md`](docs/METHOD_REPORT_v18.md) |
 | #19 | 0.6713 | 0.9036 | 0.2190 | 0.8914 | 0.6931 | 同 #18，hotspot 門檻 0.15 → 0.10（917 → 949 個）：hotspot +0.0011，見 [`docs/METHOD_REPORT_v19.md`](docs/METHOD_REPORT_v19.md) |
 | **#20（最佳）** | **0.6724** | 0.9036 | **0.2215** | **0.8923** | 0.6931 | **新 IR 模型：A 設定 + 上下翻轉 + 面板自由交換增強**（打破「最下排 = hotspot」位置捷徑；1124 個 hotspot，與 #19 只重疊 332 個），見 [`docs/METHOD_REPORT_v20.md`](docs/METHOD_REPORT_v20.md) |
+| #21（定位最佳） | **0.7014** | 0.9036 | **0.3066** | **0.8940** | **0.0**（原因不明） | **跨圖移植 v2 + 上下翻轉訓練的 IR 模型**：hotspot +0.085；但文字歸零，總分（0.7×TIoU+0.3×TEXT）約 0.491 低於 #20 的 0.679，見 [`docs/METHOD_REPORT_v21.md`](docs/METHOD_REPORT_v21.md) |
 
 **目前困境（2026-10-10 更新）**：#11 之後 6 份上傳（#12–#17）沒有一份超過 #11 的 hotspot 0.2135。10-10 三份全部失敗：set-wise DINOv3（strict CV F1 0.964）在 test 只有 0.034；把偽彩色圖 hotspot 從 581 砍到 111（比率對齊）掉到 0.131；再換入 EO crack 映射面板掉到 0.124。共同結論：(1) 離線分數（含 strict CV、壓力測試）完全無法預測 test；(2) 偽彩色圖上的 hotspot 並非大多是誤報，「偽彩色圖被誤報淹沒」的判斷錯誤；(3) 同一個 A 模型下，hotspot 分數隨預測數量上升（386 → 0.13、568 → 0.19、856 → 0.21），test 真 hotspot 數可能遠多於先前估計的 240–280；(4)「異常數 ≥338 文字就有分」的規則被 #15（342 個、F1_TEXT 0）推翻，文字分數歸零的原因不明，最終提交必須原封不動重傳實測最佳的檔案（目前 #20 `final_official_IR_f1_640_shuffle_flipud_c0.1.json`）。詳見 [`docs/EXPERIMENT_LOG.md`](docs/EXPERIMENT_LOG.md)。
 

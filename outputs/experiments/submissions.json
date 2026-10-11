@@ -198,5 +198,15 @@
   "hotspot": 0.22145,
   "panel": 0.89226,
   "F1_TEXT": 0.69311
+ },
+ {
+  "#": 21,
+  "file": "final_official_IR_f1_640_transplantv2_flipud_c0.1.json",
+  "change": "new IR model IR_f1_640_transplantv2_flipud: A recipe + flipud 0.5 + transplant v2 (400 hotspot panels pasted onto random normal panels of other dense scenes, 200 original hotspots replaced by normal panels, 3 normal-over-normal decoys per synthetic image, JPEG 92); IR panel conf 0.5, hotspot conf 0.1 (1483 hotspots: 1389 on false-colour images, 94 on grey); EO/text as #19. NEW BEST localization (F1_TIoU, hotspot, panel) but F1_TEXT 0.0 (cause unknown)",
+  "F1_TIoU": 0.7014,
+  "crack": 0.9036,
+  "hotspot": 0.30663,
+  "panel": 0.89398,
+  "F1_TEXT": 0.0
  }
 ]
