@@ -44,3 +44,4 @@ outputs/experiments/peer_template_test_scores.json
 outputs/experiments/domain/test_shift_examples.jpg
 outputs/experiments/domain/test_shift_support.json
 outputs/experiments/test_ir_vis/
+outputs/experiments/test_ir_vis_*/

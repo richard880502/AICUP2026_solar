@@ -34,11 +34,22 @@ def region_median(gray, q):
     return (float(np.median(v)) if v.size else 0.0), m.astype(bool)
 
 
-def transplant(tgt_gray, tgt_q, src_gray, src_q):
+def transplant(tgt_gray, tgt_q, src_gray, src_q, gain=1.0):
     M = cv2.getPerspectiveTransform(src_q.astype(np.float32), tgt_q.astype(np.float32))
     warped = cv2.warpPerspective(src_gray, M, (tgt_gray.shape[1], tgt_gray.shape[0]), flags=cv2.INTER_LINEAR)
     med_t, mask = region_median(tgt_gray, tgt_q); med_s, _ = region_median(src_gray, src_q)
-    out = tgt_gray.copy(); out[mask] = np.clip(warped[mask] - med_s + med_t, 0, 255); return out
+    out = tgt_gray.copy(); out[mask] = np.clip((warped[mask] - med_s) * gain + med_t, 0, 255); return out
+
+
+def hotspot_type(gray, sheets_panels, hot_shape):
+    """point / spread / area for one hotspot panel (rough proxy): area = panel median above the image's other panels (z > 0.5);
+    spread = otherwise but >= 20% of the panel is clearly brighter than its own median (strip, many hot cells, large patch); point = the rest."""
+    def pix(sh):
+        m = np.zeros(gray.shape, np.uint8); cv2.fillPoly(m, [np.round(np.asarray(sh.points)).astype(np.int32)], 1); return gray[m.astype(bool)].astype(np.float32)
+    meds = np.array([np.median(pix(x)) for x in sheets_panels]); med = np.median(meds); sp = max(1.4826 * np.median(np.abs(meds - med)), 1.0)
+    v = pix(hot_shape); z = (np.median(v) - med) / sp; rng_ = max(np.percentile(gray[gray > 5], 95) - np.percentile(gray[gray > 5], 5), 1)
+    if z > 0.5: return "area"
+    return "spread" if (v > np.median(v) + 0.25 * rng_).mean() >= 0.2 else "point"
 
 
 def main():
@@ -48,10 +59,16 @@ def main():
     ap.add_argument("--decoys", type=int, default=0, help="extra NORMAL-over-NORMAL transplants per synthetic image (label unchanged) so that resampling artefacts carry no label information")
     ap.add_argument("--jpeg", type=int, default=0, help="re-encode synthetic images as JPEG with this quality (0 = PNG)")
     ap.add_argument("--suffix", default="", help="dataset folder suffix")
+    ap.add_argument("--balanced", action="store_true", help="balanced hotspot sources: bucket = scene group (all dense-scene hotspots are ONE physical panel -> one bucket); draw type by --mix, then bucket uniformly, then a source inside it")
+    ap.add_argument("--mix", type=float, nargs=3, default=[0.5, 0.2, 0.3], help="target share of hotspot source types: point (local bright dots), spread (strip / many hot cells / large patch), area (whole panel warmer than neighbours)")
+    ap.add_argument("--gain-jitter", type=float, default=0.0, help="random gain on the transplanted relative pattern (1 +- this), so a rare source is never pasted identically")
+    ap.add_argument("--splits-strict", default="data/processed/splits_strict.json")
+    ap.add_argument("--all-train", action="store_true", help="train on ALL labelled images (val = the --fold images, also in train; local val is not informative anyway)")
     ap.add_argument("--min-panels", type=int, default=30), ap.add_argument("--seed", type=int, default=0), ap.add_argument("--out-root", default="data/processed/yolo")
     a = ap.parse_args(); rng = np.random.default_rng(a.seed)
     sp = json.loads(Path(a.splits).read_text()); fold_of = dict(zip(sp["ids"], sp["fold"]))
-    tr = [s for s in load_train(a.train_root, "IR") if fold_of[s.sample_id] != a.fold]; va = [s for s in load_train(a.train_root, "IR") if fold_of[s.sample_id] == a.fold]
+    allit = load_train(a.train_root, "IR"); va = [s for s in allit if fold_of[s.sample_id] == a.fold]
+    tr = allit if a.all_train else [s for s in allit if fold_of[s.sample_id] != a.fold]
     out = Path(a.out_root).resolve() / f"IR_fold{a.fold}_transplant{a.suffix}"; cid = {"solar_panel": 0, "hotspot": 1}
     for sub in ("images/train", "images/val", "labels/train", "labels/val"): (out / sub).mkdir(parents=True, exist_ok=True)
 
@@ -67,6 +84,18 @@ def main():
     hot_src = [(s, quad_of(sh.points)) for s in tr for sh in s.shapes if sh.label == "hotspot"]
     nor_src = [(s, quad_of(sh.points)) for s in dense for sh in s.shapes if sh.label == "solar_panel"]
     print(f"train {len(tr)} | dense {len(dense)} (with hotspot {len(with_h)}, without {len(no_h)}) | hotspot sources {len(hot_src)} | normal sources {len(nor_src)}")
+    pick_hot = lambda: hot_src[int(rng.integers(len(hot_src)))]
+    if a.balanced:
+        gid = dict(zip(json.loads(Path(a.splits_strict).read_text())["ids"], json.loads(Path(a.splits_strict).read_text())["group"])); pools = {}; tcount = {}
+        for (S_, q_) in hot_src:
+            g_ = cv2.imread(str(S_.image_path), 0); pans = [x for x in S_.shapes if x.label in ("solar_panel", "hotspot") and cv2.contourArea(np.asarray(x.points, np.float32)) >= 150]
+            sh_ = min((x for x in S_.shapes if x.label == "hotspot"), key=lambda x: np.linalg.norm(quad_of(x.points).mean(0) - q_.mean(0)))
+            ty = hotspot_type(g_, pans, sh_); bucket = "dense" if len(S_.shapes) >= 60 else f"g{gid.get(S_.sample_id, S_.sample_id)}"
+            pools.setdefault(ty, {}).setdefault(bucket, []).append((S_, q_)); tcount[ty] = tcount.get(ty, 0) + 1
+        print("hotspot source types (panels):", tcount, "| buckets per type:", {t: len(b) for t, b in pools.items()})
+        types = [t for t in ("point", "spread", "area") if t in pools]; mix = dict(zip(("point", "spread", "area"), a.mix)); pr = np.array([mix[t] for t in types], float); pr /= pr.sum()
+        def pick_hot():
+            t = types[int(rng.choice(len(types), p=pr))]; b = list(pools[t]); pool = pools[t][b[int(rng.integers(len(b)))]]; return pool[int(rng.integers(len(pool)))]
     cache = {}
     def gray(s):
         if s.sample_id not in cache:
@@ -81,13 +110,13 @@ def main():
             if kind == "insert":
                 cands = [sh for sh in T.shapes if sh.label == "solar_panel" and cv2.contourArea(np.asarray(sh.points, np.float32)) > 150]
                 if not cands: continue
-                P = cands[int(rng.integers(len(cands)))]; Sx, sq = hot_src[int(rng.integers(len(hot_src)))]
+                P = cands[int(rng.integers(len(cands)))]; Sx, sq = pick_hot()
             else:
                 P = [sh for sh in T.shapes if sh.label == "hotspot"][0]; Sx, sq = nor_src[int(rng.integers(len(nor_src)))]
             if Sx.sample_id == T.sample_id: continue
             tq = quad_of(P.points)
             if abs(np.log(aspect(sq) / aspect(tq))) > 0.3: continue
-            img = transplant(tg, tq, gray(Sx), sq); name = f"tp_{kind}_{n_ok[kind]:04d}"
+            img = transplant(tg, tq, gray(Sx), sq, 1.0 + (float(rng.uniform(-a.gain_jitter, a.gain_jitter)) if a.gain_jitter else 0.0)); name = f"tp_{kind}_{n_ok[kind]:04d}"
             others = [sh for sh in T.shapes if sh.label == "solar_panel" and sh is not P and cv2.contourArea(np.asarray(sh.points, np.float32)) > 150]
             for _ in range(min(a.decoys, len(others))):  # decoys: a random normal panel replaced by another aspect-matched normal panel
                 D = others[int(rng.integers(len(others)))]; dq = quad_of(D.points)

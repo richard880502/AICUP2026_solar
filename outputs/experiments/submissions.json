@@ -207,6 +207,17 @@
   "crack": 0.9036,
   "hotspot": 0.30663,
   "panel": 0.89398,
-  "F1_TEXT": 0.0
+  "F1_TEXT": 0.0,
+  "note": "same file re-scored? F1_TEXT 0.0 at first upload (user: system issue); later scores of other files with identical text sentences got 0.69311"
+ },
+ {
+  "#": 22,
+  "file": "final_official_IR_f1_640_transplantv3big_flipud_c0.1.json",
+  "change": "IR model IR_f1_640_transplantv3big_flipud: transplant v3big (fold-1 train 813 images + 1000 insert + 300 remove synthetic images, 3 decoys, JPEG 92, seed 3) + flipud 0.5, A recipe otherwise; hotspot conf 0.1 (1433 hotspots: 1355 false-colour / 78 grey); EO/text as #19. NEW BEST overall",
+  "F1_TIoU": 0.70742,
+  "crack": 0.9036,
+  "hotspot": 0.32461,
+  "panel": 0.89406,
+  "F1_TEXT": 0.69311
  }
 ]

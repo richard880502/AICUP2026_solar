@@ -56,11 +56,12 @@ def sheet(paths, out, cols=2, width=900):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--device", default="0"); ap.add_argument("--per-sheet", type=int, default=12); a = ap.parse_args()
-    sub = json.load(open(SUB)); cols = set(json.load(open("outputs/experiments/test_IR_false_colour_images.json")))
+    ap = argparse.ArgumentParser(); ap.add_argument("--device", default="0"); ap.add_argument("--per-sheet", type=int, default=12)
+    ap.add_argument("--sub", default=SUB); ap.add_argument("--weights", default=WEIGHTS); ap.add_argument("--out", default=str(OUT)); a = ap.parse_args(); out_dir = Path(a.out)
+    sub = json.load(open(a.sub)); cols = set(json.load(open("outputs/experiments/test_IR_false_colour_images.json")))
     keys = sorted(k for k in sub if "/IR/" in k); grey = [f"data/processed/test_ir_gray/{k}" for k in keys]
-    det = dict(zip(keys, detect(YOLO(WEIGHTS), grey, 0.1, a.device)))
-    (OUT / "images").mkdir(parents=True, exist_ok=True); n_hot = {}; matched = total = 0
+    det = dict(zip(keys, detect(YOLO(a.weights), grey, 0.1, a.device)))
+    (out_dir / "images").mkdir(parents=True, exist_ok=True); n_hot = {}; matched = total = 0
     for k, g in zip(keys, grey):
         hs = [o for o in sub[k] if o["label"] == "hotspot"]; rh = [(Polygon(o["points"]).buffer(0), o["conf"]) for o in det[k] if o["label"] == "hotspot"]; confs = []
         for o in hs:
@@ -68,13 +69,13 @@ def main():
             confs.append(best[1] if best[0] >= 0.5 else None); total += 1; matched += best[0] >= 0.5
         raw = cv2.imread(f"data/raw/9_30_test_set/{k}"); gi = cv2.imread(g); kind = "false-colour" if k in cols else "grey"
         left = header(draw(raw, sub[k], confs), f"{Path(k).stem}  original ({kind})"); right = header(draw(gi, sub[k], confs), f"model input  hotspots {len(hs)}  panels {sum(o['label'] == 'solar_panel' for o in sub[k])}")
-        cv2.imwrite(str(OUT / "images" / f"{Path(k).stem}.jpg"), np.hstack([left, np.full((left.shape[0], 6, 3), 255, np.uint8), right]), [cv2.IMWRITE_JPEG_QUALITY, 90]); n_hot[k] = len(hs)
+        cv2.imwrite(str(out_dir / "images" / f"{Path(k).stem}.jpg"), np.hstack([left, np.full((left.shape[0], 6, 3), 255, np.uint8), right]), [cv2.IMWRITE_JPEG_QUALITY, 90]); n_hot[k] = len(hs)
     print(f"畫了 {len(keys)} 張；hotspot {total} 個，其中 {matched} 個對到重跑的信心值")
-    p = lambda k: OUT / "images" / f"{Path(k).stem}.jpg"; random.seed(0)
+    p = lambda k: out_dir / "images" / f"{Path(k).stem}.jpg"; random.seed(0)
     fc = sorted([k for k in keys if k in cols and n_hot[k]], key=lambda k: -n_hot[k]); gr = sorted([k for k in keys if k not in cols and n_hot[k]], key=lambda k: -n_hot[k])
-    sheet([p(k) for k in fc[:a.per_sheet]], OUT / "sheet_falsecolour.jpg"); sheet([p(k) for k in gr[:a.per_sheet]], OUT / "sheet_grey.jpg")
-    sheet([p(k) for k in random.sample([k for k in keys if n_hot[k]], a.per_sheet)], OUT / "sheet_random.jpg")
-    sheet([p(k) for k in random.sample([k for k in keys if not n_hot[k]], a.per_sheet)], OUT / "sheet_no_hotspot.jpg")
+    sheet([p(k) for k in fc[:a.per_sheet]], out_dir / "sheet_falsecolour.jpg"); sheet([p(k) for k in gr[:a.per_sheet]], out_dir / "sheet_grey.jpg")
+    sheet([p(k) for k in random.sample([k for k in keys if n_hot[k]], a.per_sheet)], out_dir / "sheet_random.jpg")
+    sheet([p(k) for k in random.sample([k for k in keys if not n_hot[k]], a.per_sheet)], out_dir / "sheet_no_hotspot.jpg")
     print("有 hotspot 的圖：偽彩色", len(fc), "/", sum(k in cols for k in keys), "；灰階", len(gr), "/", sum(k not in cols for k in keys))
 
 
