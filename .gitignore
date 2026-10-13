@@ -45,3 +45,8 @@ outputs/experiments/domain/test_shift_examples.jpg
 outputs/experiments/domain/test_shift_support.json
 outputs/experiments/test_ir_vis/
 outputs/experiments/test_ir_vis_*/
+outputs/experiments/crack_vis/
+outputs/experiments/test_ir_vis_compare/
+outputs/experiments/test_ir_vis_hybrid/
+outputs/experiments/test_ir_vis_v4/
+outputs/experiments/sam3_panel/

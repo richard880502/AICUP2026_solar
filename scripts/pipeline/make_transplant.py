@@ -34,11 +34,29 @@ def region_median(gray, q):
     return (float(np.median(v)) if v.size else 0.0), m.astype(bool)
 
 
-def transplant(tgt_gray, tgt_q, src_gray, src_q, gain=1.0):
+def transplant(tgt_gray, tgt_q, src_gray, src_q, gain=1.0, shift=0.0):
     M = cv2.getPerspectiveTransform(src_q.astype(np.float32), tgt_q.astype(np.float32))
     warped = cv2.warpPerspective(src_gray, M, (tgt_gray.shape[1], tgt_gray.shape[0]), flags=cv2.INTER_LINEAR)
     med_t, mask = region_median(tgt_gray, tgt_q); med_s, _ = region_median(src_gray, src_q)
-    out = tgt_gray.copy(); out[mask] = np.clip((warped[mask] - med_s) * gain + med_t, 0, 255); return out
+    out = tgt_gray.copy(); out[mask] = np.clip((warped[mask] - med_s) * gain + med_t + shift, 0, 255); return out
+
+
+def panel_median(gray, quad, min_pixels=200):
+    """Median grey level inside a panel quad, or None when there are too few usable (non-black) pixels."""
+    med, mask = region_median(gray, quad); v = gray[mask]; v = v[v > 5]
+    return float(np.median(v)) if v.size >= min_pixels else None
+
+
+def area_shift(gray, hot_quad, normal_quads, k=8, min_neighbours=3, max_delta=40.0):
+    """Brightness the source hotspot has ABOVE its own normal neighbours (robust median of the k nearest normal panels of the same image),
+    clipped to [0, max_delta].  None = neighbours not reliable (caller falls back to the plain median alignment and counts it).
+    Negative offsets (colder-than-neighbours anomalies) are deliberately not reproduced: the competition label definition is not known."""
+    hot = panel_median(gray, hot_quad)
+    if hot is None: return None
+    c = hot_quad.mean(0); near = sorted(normal_quads, key=lambda q: float(np.linalg.norm(q.mean(0) - c)))[:k]
+    meds = [m for m in (panel_median(gray, q) for q in near) if m is not None]
+    if len(meds) < min_neighbours: return None
+    base = float(np.median(meds)); return float(np.clip(hot - base, 0.0, max_delta))
 
 
 def hotspot_type(gray, sheets_panels, hot_shape):
@@ -62,6 +80,9 @@ def main():
     ap.add_argument("--balanced", action="store_true", help="balanced hotspot sources: bucket = scene group (all dense-scene hotspots are ONE physical panel -> one bucket); draw type by --mix, then bucket uniformly, then a source inside it")
     ap.add_argument("--mix", type=float, nargs=3, default=[0.5, 0.2, 0.3], help="target share of hotspot source types: point (local bright dots), spread (strip / many hot cells / large patch), area (whole panel warmer than neighbours)")
     ap.add_argument("--gain-jitter", type=float, default=0.0, help="random gain on the transplanted relative pattern (1 +- this), so a rare source is never pasted identically")
+    ap.add_argument("--area-preserve", action="store_true", help="v23: for AREA-type source hotspots keep their brightness advantage over the source image's normal neighbours instead of aligning to the target panel median (point/spread, remove and decoys unchanged)")
+    ap.add_argument("--area-max-delta", type=float, default=40.0, help="upper bound (grey levels) of the preserved area shift")
+    ap.add_argument("--area-gain-jitter", type=float, default=0.0, help="relative jitter (+-) of the area shift only")
     ap.add_argument("--splits-strict", default="data/processed/splits_strict.json")
     ap.add_argument("--all-train", action="store_true", help="train on ALL labelled images (val = the --fold images, also in train; local val is not informative anyway)")
     ap.add_argument("--min-panels", type=int, default=30), ap.add_argument("--seed", type=int, default=0), ap.add_argument("--out-root", default="data/processed/yolo")
@@ -102,6 +123,17 @@ def main():
             if len(cache) > 60: cache.clear()
             cache[s.sample_id] = cv2.imread(str(s.image_path), 0)
         return cache[s.sample_id]
+    stats = {"area": [], "point": 0, "spread": 0, "fallback": 0, "sat": []}; src_info = {}
+    def source_info(Sx, sq):
+        """(type, area shift or None) for one hotspot source; cached.  Only called with --area-preserve."""
+        key = (Sx.sample_id, tuple(np.round(sq.ravel(), 1)))
+        if key not in src_info:
+            g = gray(Sx); pans = [x for x in Sx.shapes if x.label in ("solar_panel", "hotspot") and cv2.contourArea(np.asarray(x.points, np.float32)) >= 150]
+            shp = min((x for x in Sx.shapes if x.label == "hotspot"), key=lambda x: np.linalg.norm(quad_of(x.points).mean(0) - sq.mean(0)))
+            ty = hotspot_type(g, pans, shp); sh = None
+            if ty == "area": sh = area_shift(g, sq, [quad_of(x.points) for x in Sx.shapes if x.label == "solar_panel" and cv2.contourArea(np.asarray(x.points, np.float32)) >= 150], max_delta=a.area_max_delta)
+            src_info[key] = (ty, sh)
+        return src_info[key]
     n_ok = {"insert": 0, "remove": 0}
     for kind, n, targets in (("insert", a.n_insert, no_h), ("remove", a.n_remove, with_h)):
         k = 0
@@ -116,7 +148,17 @@ def main():
             if Sx.sample_id == T.sample_id: continue
             tq = quad_of(P.points)
             if abs(np.log(aspect(sq) / aspect(tq))) > 0.3: continue
-            img = transplant(tg, tq, gray(Sx), sq, 1.0 + (float(rng.uniform(-a.gain_jitter, a.gain_jitter)) if a.gain_jitter else 0.0)); name = f"tp_{kind}_{n_ok[kind]:04d}"
+            shift = 0.0
+            if a.area_preserve and kind == "insert":
+                ty, sh = source_info(Sx, sq)
+                if ty != "area": stats[ty] += 1
+                else:
+                    if sh is None: stats["fallback"] += 1
+                    else:
+                        shift = sh * (1.0 + (float(rng.uniform(-a.area_gain_jitter, a.area_gain_jitter)) if a.area_gain_jitter else 0.0)); stats["area"].append(shift)
+            img = transplant(tg, tq, gray(Sx), sq, 1.0 + (float(rng.uniform(-a.gain_jitter, a.gain_jitter)) if a.gain_jitter else 0.0), shift); name = f"tp_{kind}_{n_ok[kind]:04d}"
+            if a.area_preserve and kind == "insert" and shift > 0:
+                m_ = region_median(tg, tq)[1]; stats["sat"].append(float((img[m_] >= 250).mean()))
             others = [sh for sh in T.shapes if sh.label == "solar_panel" and sh is not P and cv2.contourArea(np.asarray(sh.points, np.float32)) > 150]
             for _ in range(min(a.decoys, len(others))):  # decoys: a random normal panel replaced by another aspect-matched normal panel
                 D = others[int(rng.integers(len(others)))]; dq = quad_of(D.points)
@@ -129,6 +171,9 @@ def main():
             write_labels(out / "labels" / "train" / f"{name}.txt", shapes, T.width, T.height); n_ok[kind] += 1
     (out / "data.yaml").write_text(f"path: {out}\ntrain: images/train\nval: images/val\nnames:\n  0: solar_panel\n  1: hotspot\n")
     print(f"synthetic: insert {n_ok['insert']}, remove {n_ok['remove']} -> {out}/data.yaml")
+    if a.area_preserve:
+        ar = np.array(stats["area"]); print(f"area-preserve: inserts of type point {stats['point']}, spread {stats['spread']}, area {len(ar) + stats['fallback']} (shifted {len(ar)}, fallback to v22 alignment {stats['fallback']})")
+        if len(ar): print(f"  area shift (grey levels) p10/50/90/max = {np.percentile(ar, [10, 50, 90]).round(1).tolist()} / {ar.max():.1f}; shifted pastes with >= 250 saturation share: mean {np.mean(stats['sat']):.3f}, max {np.max(stats['sat']):.3f}")
 
 
 if __name__ == "__main__":

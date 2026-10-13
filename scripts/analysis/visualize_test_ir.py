@@ -57,10 +57,12 @@ def sheet(paths, out, cols=2, width=900):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--device", default="0"); ap.add_argument("--per-sheet", type=int, default=12)
-    ap.add_argument("--sub", default=SUB); ap.add_argument("--weights", default=WEIGHTS); ap.add_argument("--out", default=str(OUT)); a = ap.parse_args(); out_dir = Path(a.out)
+    ap.add_argument("--sub", default=SUB); ap.add_argument("--weights", default=WEIGHTS); ap.add_argument("--out", default=str(OUT)); ap.add_argument("--weights-grey", default=None, help="model whose confidences are shown on the originally grey images (hybrid submissions)"); a = ap.parse_args(); out_dir = Path(a.out)
     sub = json.load(open(a.sub)); cols = set(json.load(open("outputs/experiments/test_IR_false_colour_images.json")))
     keys = sorted(k for k in sub if "/IR/" in k); grey = [f"data/processed/test_ir_gray/{k}" for k in keys]
     det = dict(zip(keys, detect(YOLO(a.weights), grey, 0.1, a.device)))
+    if a.weights_grey:
+        gk = [k for k in keys if k not in cols]; det.update(dict(zip(gk, detect(YOLO(a.weights_grey), [f'data/processed/test_ir_gray/{k}' for k in gk], 0.1, a.device))))
     (out_dir / "images").mkdir(parents=True, exist_ok=True); n_hot = {}; matched = total = 0
     for k, g in zip(keys, grey):
         hs = [o for o in sub[k] if o["label"] == "hotspot"]; rh = [(Polygon(o["points"]).buffer(0), o["conf"]) for o in det[k] if o["label"] == "hotspot"]; confs = []

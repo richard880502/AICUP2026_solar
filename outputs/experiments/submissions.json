@@ -219,5 +219,25 @@
   "hotspot": 0.32461,
   "panel": 0.89406,
   "F1_TEXT": 0.69311
+ },
+ {
+  "#": 23,
+  "file": "final_official_IR_f1_640_transplantv4balall_flipud_c0.1.json",
+  "change": "IR model IR_f1_640_transplantv4balall_flipud: ALL 1046 train images + 750 transplant images (500 insert / 250 remove, decoys 3, JPEG 92, seed 2), balanced hotspot sources (point/spread/area 0.4/0.3/0.3, dense scenes = one bucket), gain jitter 0.15, flipud 0.5; hotspot conf 0.1 -> 3301 hotspots (3102 false-colour / 199 grey); EO/text as #22. NOT better than #22 (hotspot -0.048)",
+  "F1_TIoU": 0.69019,
+  "crack": 0.9036,
+  "hotspot": 0.27628,
+  "panel": 0.89067,
+  "F1_TEXT": 0.69311
+ },
+ {
+  "#": 24,
+  "file": "final_official_IR_f1_640_transplantv5area_flipud_c0.1.json",
+  "change": "IR model IR_f1_640_transplantv5area_flipud (v5 = v4 concept + Area-preserving transplant): all 1046 train images + 750 transplant images (500 insert / 250 remove, decoys 3, JPEG 92, seed 2), balanced hotspot sources (point/spread/area 0.4/0.3/0.3), gain jitter 0.15, --area-preserve (max delta 40, area-gain-jitter 0.1; 145 of 500 inserts are area-type and shifted), flipud 0.5; hotspot conf 0.1 -> 1550 hotspots (1477 false-colour / 73 grey); EO/text as #22. NEW BEST",
+  "F1_TIoU": 0.70909,
+  "crack": 0.9036,
+  "hotspot": 0.33177,
+  "panel": 0.89189,
+  "F1_TEXT": 0.69311
  }
 ]

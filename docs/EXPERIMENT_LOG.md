@@ -229,3 +229,33 @@ EfficientNet 逐片分類器（離線 77/77）在 test 上的 118 個挑選，�
 ## 2026-10-12 上傳 #22（v3big）新高
 
 #22 `final_official_IR_f1_640_transplantv3big_flipud_c0.1.json`：F1_TIoU 0.70742、hotspot 0.32461、panel 0.89406、F1_TEXT 0.69311（總分約 0.703）。與 #21（只差合成量與種子）相比 hotspot +0.018，亦即「合成圖加倍」有幫助；文字分數也回到 0.69311。待上傳：v3all（599 個，偏保守）、v4 平衡移植（全部資料、平衡素材；訓練中）、三份混合候選（偽彩色用移植模型、灰階用 A／#20）。報告：`docs/METHOD_REPORT_v22.md`。
+
+## 2026-10-12 v4 平衡移植（全部資料 + 平衡素材 + 增益抖動）的 test 端結果（未上傳）
+
+- v4 `IR_f1_640_transplantv4balall_flipud`：hotspot **3301**（偽彩色 3102＝每張 15.5／灰階 199），翻轉保留率 **76%**（全部模型最高），垂直位置 p25/50/75 = 0.17/0.49/0.74。與 v3all（599）相比只多了「平衡抽樣＋增益抖動」，預測數卻多 5.5 倍。
+- 灰階圖：在 test_595/432/667 三張同場景圖上，v4 在白色亮帶面板上給 0.92–0.94，並不再標 v3big 的下方陣列最右端那片；灰階預測比 v3big 的更「對準亮帶」【目視】。
+- 偽彩色圖：爆量（test_293 26 個、test_065 15 個），常整欄面板一起標，疑為大量誤報；信心排序是否有效未知。
+- 候選：`final_official_IR_f1_640_transplantv4balall_top1433.json`（與 #22 同數量，信心下限 0.64）、`..._top2000.json`、`final_official_hybrid_v3bigcolour_v4grey.json`（偽彩色用 v3big、灰階用 v4）。
+
+## 2026-10-12 EO 原尺寸（imgsz 1920）訓練結果（未上傳）
+
+- `yolo11s_EO_f1_1920`：與現行 EO（960）同設定（YOLO11s-seg、30 輪、scale 0.5、813 張）只改輸入 1920（batch 4→2）。本地驗證飽和（mAP50 0.995），無法區分。
+- test 預測（conf 0.5）：EO 面板 36222（960 為 36215，互相 IoU≥0.5 對上 35710＝98.6%），**crack 只有 22 個（960 為 56 個）**；與 960 的 crack 重疊 17、只有新的 5、只有舊的 39；crack 叢集 10 個（最大 8）對 21 個（最大 22）。
+- 推論：crack 0.9036 若是 F1 型指標，56 個預測中誤報至多約 9 個（2t/(56+t) ≥ 0.9036 → t ≥ 47）；因此 960 模型的 22 張同一片面板的最大叢集**幾乎必然是真 crack**，1920 模型漏掉其中約 14 張，換上去 crack 分數上限約 0.64（−0.26）。候選 `final_official_EO1920_swap_IRv22.json` 通過官方檢查，但**不建議上傳**。
+
+## 2026-10-12 Issue #1：Area-preserving Transplant（v23）與 v5（v4 概念 + area-preserve）
+
+- 實作（分支 `experiments/cross-image-transplant-v23`，未 commit）：`make_transplant.py --area-preserve [--area-max-delta 40] [--area-gain-jitter]`。僅對 insert 且來源為 Area 型的 hotspot，把它高出來源影像「最近 8 片正常面板」的穩健中位亮度（clip 到 [0, max_delta]，不重現負偏移）加回；鄰居 < 3 片或有效像素不足時回退 v22 對齊並記錄。Point/Spread、remove、decoys 不變。單元測試 `tests/test_make_transplant_area.py` 6 項通過；**關閉時產出的 1300 張合成圖與 v22（`_v3big`）位元組完全相同、標註一致**。
+- A1（`_v23_area`，fold 1、1000/300、seed 3，只比 v22 多 area-preserve）：1000 個 insert 中只有 **48 個是 Area 型**（point 479、spread 473），全部有位移（p10/50/90/max = 4.5/6.0/25.5/40.0，無回退）；位移後飽和（≥250）像素比例平均 0.114、最大 0.321。fold-1 訓練只有約 14 個 Area 來源，所以 A1 與 v22 只差約 5% 的合成圖，預期差異小。
+- v5（`_v5area`，全部 1046 張 + 500/250 合成、`--balanced --mix 0.4 0.3 0.3 --gain-jitter 0.15 --area-preserve --area-gain-jitter 0.1`、seed 2）：500 個 insert 中 Area 145、point 201、spread 154，全部有位移（4.4/9.1/35.1/42.3）；飽和 ≥250 的比例平均 0.099、最大 0.571（少數貼在偏亮目標上的合成圖大片飽和）。目視審核 8 張（`test_ir_vis_compare/v5area_synthetic_audit.jpg`）：貼上位置與接縫自然，未見明顯異常。
+- 兩個訓練 `IR_f1_640_transplantv23_area_flipud`、`IR_f1_640_transplantv5area_flipud`（flipud 0.5，其餘同 A，seed 0）進行中；完成後自動跑 test 端檢查與同一組 10 張圖對比（含 v22、v4）。
+- 同日：SAM 3（零樣本 "solar panel"）面板比較：IR 灰階召回僅 3–6%（YOLO A 1.00）；EO 彩色與 YOLO 接近（IoU≥0.5 F1 0.98、IoU≥0.9 矩形 F1 0.95，YOLO 0.99）。YOLO26s（v3big 資料）灰階圖預測 0、偽彩色多為 0.1–0.4 低信心整欄標記，不採用。EO 1920：crack 22 個（960 為 56），不採用。
+
+## 2026-10-13 上傳 #23：v4 完整預測（3301 個）— 低於 #22
+
+- `final_official_IR_f1_640_transplantv4balall_flipud_c0.1.json`：F1_TIoU **0.69019**、hotspot **0.27628**、panel 0.89067、crack 0.9036、F1_TEXT 0.69311。#22（0.70742／0.32461）仍是最佳。
+- 以 F1 = 2TP/(P+G) 反推：F1 不可能超過 2·min(P,G)/(P+G)，由 #23（P=3301、F1=0.27628）得 **test 真 hotspot 數 G ≥ 529**（#22 只給出 G ≥ 278）。若 G=800：#22 隱含 TP≈362（召回 45%、精確率 25%），#23 隱含 TP≈566（召回 71%、精確率 17%）——v4 找到的真 hotspot 比 #22 多約 200 個，但誤報也多很多；所以「預測越多分數越高」在 3301 個處已越過轉折點，最佳預測量落在 1400–3300 之間（待 top-N 候選驗證）。
+
+## 2026-10-13 上傳 #24：v5（v4 概念 + Area-preserving）新高
+
+#24 `final_official_IR_f1_640_transplantv5area_flipud_c0.1.json`：F1_TIoU **0.70909**、hotspot **0.33177**、panel 0.89189、F1_TEXT 0.69311（總分約 0.704）。相對 #23（v4 完整，hotspot 0.27628）預測數 3301 → 1550、hotspot +0.0555；相對 #22 +0.0072。四個改動（全部資料、平衡素材、亮度抖動、area-preserve）同時進來，尚未拆開驗證；A1（只加 area-preserve，fold 1）test 端行為與 v22 接近且灰階抓不到亮帶，未上傳。報告：`docs/METHOD_REPORT_v24.md`；分支 `best/v24-f1-0.7091`。

@@ -1,0 +1,8 @@
+train 813 | dense 648 (with hotspot 318, without 330) | hotspot sources 330 | normal sources 23374
+synthetic: insert 1000, remove 300 -> /tmp2/richard/pv_defect/data/processed/yolo/IR_fold1_transplant_v23_repro/data.yaml
+--- area-preserve
+train 813 | dense 648 (with hotspot 318, without 330) | hotspot sources 330 | normal sources 23374
+synthetic: insert 1000, remove 300 -> /tmp2/richard/pv_defect/data/processed/yolo/IR_fold1_transplant_v23_area/data.yaml
+area-preserve: inserts of type point 479, spread 473, area 48 (shifted 48, fallback to v22 alignment 0)
+  area shift (grey levels) p10/50/90/max = [4.5, 6.0, 25.5] / 40.0; shifted pastes with >= 250 saturation share: mean 0.114, max 0.321
+MK_DONE
