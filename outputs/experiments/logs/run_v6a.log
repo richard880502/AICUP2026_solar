@@ -1,0 +1,7 @@
+train 1046 | dense 831 (with hotspot 427, without 404) | hotspot sources 444 | normal sources 25288
+hotspot source types (panels): {'spread': 127, 'area': 106, 'point': 211} | buckets per type: {'spread': 10, 'area': 10, 'point': 12}
+synthetic: insert 1000, remove 500 -> /tmp2/richard/pv_defect/data/processed/yolo/IR_fold1_transplant_v6a/data.yaml
+area-preserve: inserts of type point 401, spread 309, area 290 (shifted 290, fallback to v22 alignment 0)
+  area shift (grey levels) p10/50/90/max = [4.5, 9.8, 37.2] / 43.9; shifted pastes with >= 250 saturation share: mean 0.118, max 0.614
+GEN_DONE
+TRAIN_DONE

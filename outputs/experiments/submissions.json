@@ -239,5 +239,15 @@
   "hotspot": 0.33177,
   "panel": 0.89189,
   "F1_TEXT": 0.69311
+ },
+ {
+  "#": 25,
+  "file": "final_official_IR_f1_640_transplantv6a_flipud_c0.1.json",
+  "change": "IR model IR_f1_640_transplantv6a_flipud (v6a = v5 recipe with 2x synthetic quantity): all 1046 train images + 1500 transplant images (1000 insert / 500 remove, decoys 3, JPEG 92, seed 2), balanced sources 0.4/0.3/0.3, gain jitter 0.15, --area-preserve (max delta 40, area-gain-jitter 0.1; 290 of 1000 inserts area-type, all shifted), flipud 0.5; hotspot conf 0.1 -> 1702 hotspots (1581 false-colour / 121 grey); EO/text as #22. NEW BEST",
+  "F1_TIoU": 0.71485,
+  "crack": 0.9036,
+  "hotspot": 0.34915,
+  "panel": 0.89178,
+  "F1_TEXT": 0.69311
  }
 ]
