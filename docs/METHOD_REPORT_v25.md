@@ -79,4 +79,7 @@ python scripts/analysis/flip_model_check.py --models IR_f1_640_transplantv6a_fli
 - 差異來源是轉灰階後的對比度：整張圖亮度範圍（p5–p95）train 89、test 灰階 86、test 偽彩色 **155**；面板內峰值比中位數高 15／15／**28**；面板內標準差 9.6／9.1／**14.5**。test 灰階與 train 幾乎一致。偽彩色反轉用滿 0–255，在模型眼中每片面板都「亮點更亮」。
 - 面板方向也不同：寬高比中位數 train 1.36（橫放）、test 約 0.6（直放）；目前增強只有 ±5° 旋轉。（canonical crop 一律拉成直的 64×96，灰階 AUC 0.964 有一部分來自這個變形。）
 - 離 train 最遠的 test 面板多半是切割問題（被斜線切到、圖邊緣半片、斜放陣列）。
+- 圖：![UMAP DINOv3](figures/panel_space_umap_dino.png)
+  ![UMAP 手工特徵](figures/panel_space_umap_hand.png)
+  （左：域；中：train 標籤；右：#25 預測的熱點。縮圖地圖與「離 train 最遠的 test 面板」含比賽影像裁切，只留在本地 `outputs/experiments/panel_space/`。）
 - 下一步候選【推測】：(A) 推論時把偽彩色轉出的灰階拉到 train 的亮度範圍（中位數約 180、範圍約 89），並固定預測數；(B) 訓練時加對比度縮放（0.8–2 倍）與 90° 旋轉增強。注意 #16 直接砍偽彩色熱點數會大跌，所以 A 必須保持預測數。
