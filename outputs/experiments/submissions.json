@@ -249,5 +249,15 @@
   "hotspot": 0.34915,
   "panel": 0.89178,
   "F1_TEXT": 0.69311
+ },
+ {
+  "#": 26,
+  "file": "final_official_IR_f1_640_transplantv7p_flipud_c0.1.json",
+  "change": "IR model IR_f1_640_transplantv7p_flipud best.pt (epoch 21 snapshot; v7p = v6b recipe 3000 transplant images + 1500 PROCEDURAL hotspot images: soft blob / cell block / strip drawn on normal panels, extra images generated after the transplant loop with own RNG): hotspot conf 0.1 -> 3874 hotspots (3661 false-colour / 213 grey), flip retention 70%; EO/text as #22. NOT a new best",
+  "F1_TIoU": 0.69087,
+  "crack": 0.9036,
+  "hotspot": 0.28276,
+  "panel": 0.88625,
+  "F1_TEXT": 0.69311
  }
 ]

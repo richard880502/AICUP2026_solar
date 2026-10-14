@@ -27,7 +27,7 @@ BASE = "outputs/submissions/uploaded/final_official_A_gray_c0.1.json"
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--models", nargs="+", required=True); ap.add_argument("--device", default="0"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--models", nargs="+", required=True); ap.add_argument("--device", default="0"); ap.add_argument("--conf", type=float, default=0.1, help="hotspot confidence floor (file names carry it: _c0.1 is the default)"); a = ap.parse_args(); ctag = f"c{a.conf:g}"
     base = json.load(open(BASE)); cols = set(json.load(open("outputs/experiments/test_IR_false_colour_images.json")))
     keys = sorted(k for k in base if "/IR/" in k); grey = [f"data/processed/test_ir_gray/{k}" for k in keys]
     tmp = Path("data/cache/flip_check"); tmp.mkdir(parents=True, exist_ok=True); flipped = []; H = {}
@@ -37,7 +37,7 @@ def main():
     iou = lambda x, y: x.intersection(y).area / max(x.union(y).area, 1e-9); res = {}
     for name in ["IR_f1_640_scale065"] + a.models:
         m = YOLO(f"outputs/checkpoints/{name}/weights/best.pt")
-        det = dict(zip(keys, detect(m, grey, 0.1, a.device))); fdet = dict(zip(keys, detect(m, flipped, 0.1, a.device)))
+        det = dict(zip(keys, detect(m, grey, a.conf, a.device))); fdet = dict(zip(keys, detect(m, flipped, a.conf, a.device)))
         out = {k: v for k, v in base.items() if "/IR/" not in k}; ys = []; kept = tot = 0
         for k in keys:
             objs = [o for o in det[k] if o["label"] == "hotspot" or o["conf"] >= 0.5]
@@ -52,7 +52,7 @@ def main():
         r = {"hotspots": tot, "false_colour": nc, "grey": tot - nc, "images_with_hotspot": imgs, "per_positive_image": round(tot / max(imgs, 1), 2),
              "dense_vertical_p25_50_75": np.percentile(ys, [25, 50, 75]).round(2).tolist() if ys else None, "flip_retention": round(kept / max(tot, 1), 3)}
         if name != "IR_f1_640_scale065":
-            src = f"outputs/predictions/det_{name}_c0.1.json"; json.dump(out, open(src, "w"), ensure_ascii=False); cand = f"outputs/submissions/candidates/final_official_{name}_c0.1.json"
+            src = f"outputs/predictions/det_{name}_{ctag}.json"; json.dump(out, open(src, "w"), ensure_ascii=False); cand = f"outputs/submissions/candidates/final_official_{name}_{ctag}.json"
             r["official_check_exit"] = subprocess.run([sys.executable, "scripts/pipeline/finalize_submission.py", "--src", src, "--out", cand], capture_output=True).returncode; r["candidate"] = cand
         res[name] = r; print(name, json.dumps(r, ensure_ascii=False), flush=True)
     shutil.rmtree(tmp); json.dump(res, open("outputs/experiments/flip_model_check.json", "w"), indent=1, ensure_ascii=False)

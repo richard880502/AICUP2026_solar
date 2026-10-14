@@ -12,19 +12,34 @@
   ],
   "flip_retention": 0.282
  },
- "IR_f1_640_transplantv6a_flipud": {
-  "hotspots": 1702,
-  "false_colour": 1581,
-  "grey": 121,
-  "images_with_hotspot": 283,
-  "per_positive_image": 6.01,
+ "IR_f1_640_transplantv8pv_flipud": {
+  "hotspots": 449,
+  "false_colour": 369,
+  "grey": 80,
+  "images_with_hotspot": 223,
+  "per_positive_image": 2.01,
   "dense_vertical_p25_50_75": [
-   0.32,
-   0.65,
-   0.84
+   0.29,
+   0.5,
+   0.79
   ],
-  "flip_retention": 0.626,
+  "flip_retention": 0.434,
   "official_check_exit": 0,
-  "candidate": "outputs/submissions/candidates/final_official_IR_f1_640_transplantv6a_flipud_c0.1.json"
+  "candidate": "outputs/submissions/candidates/final_official_IR_f1_640_transplantv8pv_flipud_c0.1.json"
+ },
+ "IR_f1_640_transplantv8pv_flipud_last": {
+  "hotspots": 606,
+  "false_colour": 517,
+  "grey": 89,
+  "images_with_hotspot": 234,
+  "per_positive_image": 2.59,
+  "dense_vertical_p25_50_75": [
+   0.29,
+   0.51,
+   0.82
+  ],
+  "flip_retention": 0.47,
+  "official_check_exit": 0,
+  "candidate": "outputs/submissions/candidates/final_official_IR_f1_640_transplantv8pv_flipud_last_c0.1.json"
  }
 }

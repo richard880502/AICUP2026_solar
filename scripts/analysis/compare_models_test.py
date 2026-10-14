@@ -25,12 +25,15 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--models", nargs="+", required=True, help="checkpoint_name=label"); ap.add_argument("--tag", required=True)
     ap.add_argument("--images", nargs="+", default=list(DEFAULT)); ap.add_argument("--device", default="0"); ap.add_argument("--out", default="outputs/experiments/test_ir_vis_compare"); a = ap.parse_args()
     cols = set(json.load(open("outputs/experiments/test_IR_false_colour_images.json"))); pick = [f"test/IR/image/test_{i}.jpg" for i in a.images]
-    ms = [m.split("=") for m in a.models]; dets = {lab: dict(zip(pick, detect(YOLO(f"outputs/checkpoints/{ck}/weights/best.pt"), [f"data/processed/test_ir_gray/{k}" for k in pick], 0.1, a.device))) for ck, lab in ms}
+    ms = [m.split("=") for m in a.models]; thr = {}
+    for m in ms:  # optional per-model hotspot confidence floor: ckpt=label@0.648
+        if "@" in m[1]: m[1], t = m[1].split("@"); thr[m[1]] = float(t)
+    dets = {lab: dict(zip(pick, detect(YOLO(f"outputs/checkpoints/{ck}/weights/best.pt"), [f"data/processed/test_ir_gray/{k}" for k in pick], 0.1, a.device))) for ck, lab in ms}
     rows, table = [], []
     for k in pick:
         g = cv2.imread(f"data/processed/test_ir_gray/{k}"); kind = "false-colour" if k in cols else "grey"; cells, cnt = [], []
         for _, lab in ms:
-            objs = [o for o in dets[lab][k] if o["label"] == "hotspot" or o["conf"] >= 0.5]; hs = [o for o in objs if o["label"] == "hotspot"]; cnt.append(len(hs))
+            objs = [o for o in dets[lab][k] if (o["label"] == "hotspot" and o["conf"] >= thr.get(lab, 0.0)) or (o["label"] != "hotspot" and o["conf"] >= 0.5)]; hs = [o for o in objs if o["label"] == "hotspot"]; cnt.append(len(hs))
             t = f"{Path(k).stem} ({kind}) {lab}: {len(hs)}" if lab == ms[0][1] else f"{lab}: {len(hs)}"
             cells.append(header(draw(g, [{"label": o["label"], "points": o["points"]} for o in objs], [o["conf"] for o in hs]), t))
         rows.append(np.hstack([c if i == 0 else np.hstack([np.full((c.shape[0], 6, 3), 255, np.uint8), c]) for i, c in enumerate(cells)])); table.append((Path(k).stem, kind, cnt))

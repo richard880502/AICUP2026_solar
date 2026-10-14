@@ -70,6 +70,33 @@ def hotspot_type(gray, sheets_panels, hot_shape):
     return "spread" if (v > np.median(v) + 0.25 * rng_).mean() >= 0.2 else "point"
 
 
+def procedural_hotspot(gray, quad, rng, mix=(0.5, 0.3, 0.2)):
+    """Draw a NEW synthetic hotspot on a normal panel (appearances the training set does not contain; no source panel needed).
+    blob  = soft round / elliptical bright spot with a faint speckled halo (the test_075 type);
+    block = 1-3 sharp-edged rectangles on a 6x10 cell grid (substring / cell-block patches);
+    strip = vertical strip of the panel, sometimes only its lower part.
+    The pattern is drawn on a panel-shaped canvas (additive grey levels), perspective-warped onto the quad and added inside the quad only.
+    Returns (image, kind, peak added grey level)."""
+    Wc = 160; Hc = max(int(round(Wc / max(aspect(quad), 0.2))), 40); kind = ("blob", "block", "strip")[int(rng.choice(3, p=np.asarray(mix, float) / np.sum(mix)))]
+    yy, xx = np.mgrid[0:Hc, 0:Wc].astype(np.float32); pat = np.zeros((Hc, Wc), np.float32)
+    if kind == "blob":
+        cx, cy = rng.uniform(0.15, 0.85) * Wc, rng.uniform(0.12, 0.88) * Hc; rx = rng.uniform(0.03, 0.12) * Wc; ry = rx * rng.uniform(0.6, 1.6); th = rng.uniform(0, np.pi)
+        dx, dy = xx - cx, yy - cy; d2 = ((dx * np.cos(th) + dy * np.sin(th)) / rx) ** 2 + ((-dx * np.sin(th) + dy * np.cos(th)) / ry) ** 2; peak = rng.uniform(40, 140)
+        halo = np.exp(-d2 / (2 * 2.5 ** 2)); pat = peak * np.exp(-d2 ** 1.5) + 0.18 * peak * halo + halo * cv2.GaussianBlur(rng.normal(0, 14, (Hc, Wc)).astype(np.float32), (0, 0), 1.0)
+    elif kind == "block":
+        peak = rng.uniform(15, 55)
+        for _ in range(1 + int(rng.random() < 0.3) + int(rng.random() < 0.1)):
+            kw, kh = int(rng.integers(1, 4)), int(rng.integers(1, 5)); c0, r0 = int(rng.integers(0, 6 - kw + 1)), int(rng.integers(0, 10 - kh + 1))
+            pat[int(r0 * Hc / 10):int((r0 + kh) * Hc / 10), int(c0 * Wc / 6):int((c0 + kw) * Wc / 6)] = peak * rng.uniform(0.7, 1.0)
+        pat = cv2.GaussianBlur(pat, (0, 0), 1.2)
+    else:
+        peak = rng.uniform(15, 45); w = rng.uniform(0.2, 0.5); x0 = rng.uniform(0, 1 - w); y0 = rng.uniform(0.0, 0.4) if rng.random() < 0.3 else 0.0
+        pat[int(y0 * Hc):, int(x0 * Wc):int((x0 + w) * Wc)] = peak; pat = cv2.GaussianBlur(pat, (0, 0), 1.0)
+    M = cv2.getPerspectiveTransform(np.array([[0, 0], [Wc - 1, 0], [Wc - 1, Hc - 1], [0, Hc - 1]], np.float32), quad.astype(np.float32))
+    warped = cv2.warpPerspective(pat, M, (gray.shape[1], gray.shape[0]), flags=cv2.INTER_LINEAR); mask = region_median(gray, quad)[1]
+    out = gray.copy(); out[mask] = np.clip(gray[mask].astype(np.float32) + warped[mask], 0, 255); return out, kind, float(warped[mask].max())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--train-root", default="data/raw/9_16_train_set/train"), ap.add_argument("--splits", default="data/processed/splits.json")
@@ -83,6 +110,8 @@ def main():
     ap.add_argument("--area-preserve", action="store_true", help="v23: for AREA-type source hotspots keep their brightness advantage over the source image's normal neighbours instead of aligning to the target panel median (point/spread, remove and decoys unchanged)")
     ap.add_argument("--area-max-delta", type=float, default=40.0, help="upper bound (grey levels) of the preserved area shift")
     ap.add_argument("--area-gain-jitter", type=float, default=0.0, help="relative jitter (+-) of the area shift only")
+    ap.add_argument("--n-procedural", type=int, default=0, help="v7: EXTRA insert images (after the transplant loop, own RNG -> the other synthetic images are unchanged) whose hotspot is drawn procedurally (soft blob / cell block / strip) instead of pasted")
+    ap.add_argument("--proc-mix", type=float, nargs=3, default=[0.5, 0.3, 0.2], help="share of procedural kinds: blob block strip")
     ap.add_argument("--splits-strict", default="data/processed/splits_strict.json")
     ap.add_argument("--all-train", action="store_true", help="train on ALL labelled images (val = the --fold images, also in train; local val is not informative anyway)")
     ap.add_argument("--min-panels", type=int, default=30), ap.add_argument("--seed", type=int, default=0), ap.add_argument("--out-root", default="data/processed/yolo")
@@ -169,6 +198,21 @@ def main():
             cv2.imwrite(str(out / "images" / "train" / f"{name}.{ext}"), img, [cv2.IMWRITE_JPEG_QUALITY, a.jpeg] if a.jpeg else [])
             shapes = [{"label": ("hotspot" if (kind == "insert" and sh is P) else "solar_panel" if (kind == "remove" and sh is P) else sh.label), "points": sh.points} for sh in T.shapes]
             write_labels(out / "labels" / "train" / f"{name}.txt", shapes, T.width, T.height); n_ok[kind] += 1
+    if a.n_procedural:
+        prng = np.random.default_rng(a.seed + 7919); n_p = 0; k = 0; kinds = {}; peaks = []
+        while n_p < a.n_procedural and k < a.n_procedural * 20:
+            k += 1; T = no_h[int(prng.integers(len(no_h)))]; tg = gray(T); cands = [sh for sh in T.shapes if sh.label == "solar_panel" and cv2.contourArea(np.asarray(sh.points, np.float32)) > 150]
+            if not cands: continue
+            P = cands[int(prng.integers(len(cands)))]; img, kd, pk = procedural_hotspot(tg, quad_of(P.points), prng, a.proc_mix); kinds[kd] = kinds.get(kd, 0) + 1; peaks.append(pk); name = f"tp_proc_{n_p:04d}"
+            others = [sh for sh in T.shapes if sh.label == "solar_panel" and sh is not P and cv2.contourArea(np.asarray(sh.points, np.float32)) > 150]
+            for _ in range(min(a.decoys, len(others))):
+                D = others[int(prng.integers(len(others)))]; dq = quad_of(D.points)
+                for _try in range(20):
+                    Sd, sdq = nor_src[int(prng.integers(len(nor_src)))]
+                    if Sd.sample_id != T.sample_id and abs(np.log(aspect(sdq) / aspect(dq))) <= 0.3: img = transplant(img, dq, gray(Sd), sdq); break
+            ext = "jpg" if a.jpeg else "png"; cv2.imwrite(str(out / "images" / "train" / f"{name}.{ext}"), img, [cv2.IMWRITE_JPEG_QUALITY, a.jpeg] if a.jpeg else [])
+            write_labels(out / "labels" / "train" / f"{name}.txt", [{"label": ("hotspot" if sh is P else sh.label), "points": sh.points} for sh in T.shapes], T.width, T.height); n_p += 1
+        print(f"procedural: {n_p} images, kinds {kinds}, peak added grey level p10/50/90 = {np.percentile(peaks, [10, 50, 90]).round(1).tolist()}")
     (out / "data.yaml").write_text(f"path: {out}\ntrain: images/train\nval: images/val\nnames:\n  0: solar_panel\n  1: hotspot\n")
     print(f"synthetic: insert {n_ok['insert']}, remove {n_ok['remove']} -> {out}/data.yaml")
     if a.area_preserve:
