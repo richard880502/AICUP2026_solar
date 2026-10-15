@@ -30,6 +30,7 @@ def main():
     ap.add_argument("--close-mosaic", type=int, default=10, help="Ultralytics: last N epochs without mosaic (0 = mosaic until the end)")
     ap.add_argument("--mixup", type=float, default=0.0)
     ap.add_argument("--flipud", type=float, default=0.0, help="vertical flip probability; train hotspots in dense scenes are all in the bottom row, flipping breaks that position shortcut")
+    ap.add_argument("--save-period", type=int, default=-1, help="save a checkpoint every N epochs (1 = every epoch; the hotspot count differs a lot between snapshots)")
     ap.add_argument("--resume", default=None, help="path to last.pt; continues that run (batch/device/workers may change)")
     a = ap.parse_args()
 
@@ -44,7 +45,7 @@ def main():
     model.train(
         data=str(data), imgsz=imgsz, epochs=a.epochs, batch=a.batch, device=a.device,
         workers=a.workers, project=str(Path("outputs/checkpoints").resolve()), name=name,
-        seed=a.seed, exist_ok=False, cache=(False if a.cache == "false" else a.cache), patience=30, plots=True,
+        seed=a.seed, exist_ok=False, cache=(False if a.cache == "false" else a.cache), patience=30, plots=True, save_period=a.save_period,
         # panels are viewed from many angles but never mirrored/vertical-flipped meaningfully; keep geometry mild
         flipud=a.flipud, fliplr=0.5, degrees=5.0, mosaic=1.0, scale=a.scale, translate=a.translate, copy_paste=a.copy_paste, close_mosaic=a.close_mosaic, mixup=a.mixup,
     )

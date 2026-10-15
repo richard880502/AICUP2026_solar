@@ -54,3 +54,6 @@ outputs/experiments/sam3_panel/
 # competition-image crops of the panel feature-space analysis; external dataset (5.2 GB, own licence)
 outputs/experiments/panel_space/
 data/external/
+
+# judgments / pool derived from test images
+outputs/experiments/vlm/

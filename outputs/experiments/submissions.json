@@ -259,5 +259,35 @@
   "hotspot": 0.28276,
   "panel": 0.88625,
   "F1_TEXT": 0.69311
+ },
+ {
+  "#": 27,
+  "file": "final_official_IR_f1_640_v9geo_ep32_c0.1.json",
+  "change": "IR model IR_f1_640_transplantv9geo_flipud, epoch32.pt snapshot (chosen because its test count 1714 matches #25's 1702): v6a data (all train + 1500 transplant) + geometric augmentation (2x2 / 3x3 shrunk mosaics 30 % / 10 %, 90/270 rotation of dense scenes 60 % and others 15 %, false-colour round trip 15 %, make_geo_aug.py); hotspot conf 0.1 -> 1714 hotspots (1569 false-colour / 145 grey). Same count as #25, so this tests the geometric augmentation. NOT a new best (assumed file = the c0.1 version recommended to the user)",
+  "F1_TIoU": 0.69788,
+  "crack": 0.9036,
+  "hotspot": 0.29997,
+  "panel": 0.89007,
+  "F1_TEXT": 0.69311
+ },
+ {
+  "#": 28,
+  "file": "final_official_fuse_v6a_v9ep32_union.json",
+  "change": "UNION of #25 (v6a ep35, 1702 hotspots) and #27 (v9geo ep32, 1714): matched 754, union 2662 hotspots (2462 false-colour / 200 grey); panels = #25 panels minus the 960 that became v9-only hotspots (scripts/analysis/fuse_hotspots.py). NOT a new best (assumed file = the union opened in the IDE)",
+  "F1_TIoU": 0.69879,
+  "crack": 0.9036,
+  "hotspot": 0.31532,
+  "panel": 0.87745,
+  "F1_TEXT": 0.69311
+ },
+ {
+  "#": 29,
+  "file": "final_official_claude_judged_s2.json",
+  "change": "HOTSPOTS JUDGED BY CLAUDE (visual): panel geometry = #25 polygons; candidate pool = 3879 panels with >=2 votes (10 earlier models/submissions + panel classifier pc_v1/pc_v2); I looked at tiles [context window | rectified panel | panel minus neighbour median] (contrast-normalised), scored 0-3, and kept score >=2 -> 746 hotspots (662 false-colour / 84 grey), 449 shared with #25. Viewed: first 240 pool tiles + all votes>=4 tiles (1445); 2194 pool tiles with 2-3 votes were NOT viewed (counted as non-hotspot). Blind train quiz: precision 0.90 recall 0.95. NEW BEST",
+  "F1_TIoU": 0.73941,
+  "crack": 0.9036,
+  "hotspot": 0.42953,
+  "panel": 0.8851,
+  "F1_TEXT": 0.69311
  }
 ]
