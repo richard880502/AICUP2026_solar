@@ -78,7 +78,17 @@ def main():
         order = rng.permutation(len(picks)); truth = {}; tiles = []
         for q, o in enumerate(order):
             it, j = picks[o]; tiles.append(tile(it["g"], it["Q"][j], (it["C"][j], it["X"][j]), q)); truth[q] = {"label": it["lab"][j], "type": it["type"][j], "img": it["img"]}
-        json.dump(truth, open(OUT / "quiz_truth.json", "w"))
+        json.dump(truth, open(OUT / "quiz_truth.json", "w")); (OUT / "quiz_tiles").mkdir(exist_ok=True)
+        for q, t in enumerate(tiles): cv2.imwrite(str(OUT / "quiz_tiles" / f"{q:03d}.png"), t)
+        used = {v["img"] for v in truth.values()}; refs = []
+        for ty in ("point", "spread", "area"):  # few-shot references from train images that are NOT in the quiz
+            c = [(it, j) for it in items if it["img"] not in used for j in range(len(it["lab"])) if it["type"][j] == ty]; gs = sorted({it["group"] for it, _ in c}); rng.shuffle(gs)
+            for g in gs[:2]:
+                cc = [(it, j) for it, j in c if it["group"] == g]; it, j = cc[int(rng.integers(len(cc)))]; refs.append((1, ty, tile(it["g"], it["Q"][j], (it["C"][j], it["X"][j]), f"hot {ty}")))
+        nn = [(it, j) for it in items if it["img"] not in used for j in range(len(it["lab"])) if it["lab"][j] == 0]
+        for _ in range(6): it, j = nn[int(rng.integers(len(nn)))]; refs.append((0, "normal", tile(it["g"], it["Q"][j], (it["C"][j], it["X"][j]), "normal")))
+        (OUT / "ref_tiles").mkdir(exist_ok=True)
+        for i, (lab, ty, t) in enumerate(refs): cv2.imwrite(str(OUT / "ref_tiles" / f"{i:02d}_{lab}_{ty}.png"), t)
         for m in range(0, len(tiles), a.per): cv2.imwrite(str(OUT / "montages" / f"quiz_{m // a.per:02d}.jpg"), montage(tiles[m:m + a.per], a.cols), [cv2.IMWRITE_JPEG_QUALITY, 90])
         print(f"quiz: {len(tiles)} tiles in {(len(tiles) + a.per - 1) // a.per} montages")
     else:

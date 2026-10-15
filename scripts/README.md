@@ -34,6 +34,8 @@
 | `compare_models_test.py`、`visualize_test_ir.py` | 固定 10 張 test 圖的多欄預測對照圖／全部 test 圖 | 主線 |
 | `vlm_pool.py`、`vlm_tiles.py`、`vlm_assemble.py`、`vlm_repeat.py` | Claude 目視判斷流程：候選池 → 小圖拼貼 → 組裝提交檔 | 主線（#29） |
 | `vlm_retest.py`、`vlm_distill.py` | #29 的可複現性：重判一致性、規則提煉 | 實驗 |
+| `rule_features_train.py`、`rule_test_eval.py`、`rule_candidate.py` | 零參數的「局部異常」規則（面板減鄰居中位數、再減大範圍低頻）：在 train 全部面板上評估、在 test 上對照 #29、與模型共識相乘產生確定性候選檔 | 實驗（無標籤、可複現；候選待上傳驗證） |
+| `vlm_auto.py` | 用開源 VLM（本地 Qwen2.5-VL 3B；vLLM 容器 Qwen3-VL-30B）自動判斷面板小圖 | 實驗（3B 零樣本 AUROC 0.81，不足；30B 因顯卡被佔用尚未能測） |
 | `fuse_hotspots.py` | 兩個模型的熱點聯集／合議 | 實驗（#28，無益） |
 | `panel_cls_candidates.py`、`panel_cls_candidate.py` | 用面板分類器分數重新標籤 #25 的面板（兩個檔案內容相近，後者非本次對話所寫，已保留） | 實驗 |
 | `det_relabel_candidate.py` | detection 偵測框對應回 #25 面板 → 候選檔 | 實驗（待驗證） |
