@@ -2,7 +2,7 @@
 
     python scripts/pipeline/train_yolo.py --modality IR --fold 1 --device 1 --imgsz 640
 
-Run scripts/pipeline/to_yolo.py first. Weights default to yolo11s-seg.pt (downloaded by Ultralytics).
+Run scripts/pipeline/to_yolo.py first. Weights default to weights/yolo11s-seg.pt (downloaded by Ultralytics).
 """
 import argparse
 from pathlib import Path
@@ -14,7 +14,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--modality", required=True, choices=["EO", "IR"])
     ap.add_argument("--fold", type=int, default=1)
-    ap.add_argument("--weights", default="yolo11s-seg.pt")
+    ap.add_argument("--weights", default="weights/yolo11s-seg.pt", help="pretrained checkpoint; pretrained files live in weights/ (yolo11s.pt = detection variant)")
     ap.add_argument("--imgsz", type=int, default=None, help="default: 1024 for EO, 640 for IR")
     ap.add_argument("--epochs", type=int, default=100)
     ap.add_argument("--batch", type=int, default=8)
