@@ -289,5 +289,15 @@
   "hotspot": 0.42953,
   "panel": 0.8851,
   "F1_TEXT": 0.69311
+ },
+ {
+  "#": 30,
+  "file": "final_official_claude_judged_plus_blind_s3.json",
+  "change": "#29 (746 hotspots judged by Claude) + 85 blind-spot panels (0-1 model votes, local-anomaly rule score >30, my score 3; 16 false-colour / 69 grey) = 831 hotspots (678 false-colour / 153 grey). NOT a new best",
+  "F1_TIoU": 0.73695,
+  "crack": 0.9036,
+  "hotspot": 0.42223,
+  "panel": 0.88501,
+  "F1_TEXT": 0.69311
  }
 ]
