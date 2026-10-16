@@ -331,3 +331,10 @@ EfficientNet 逐片分類器（離線 77/77）在 test 上的 118 個挑選，�
 - **diffusion**（`scripts/analysis/diffusion_probe.py`、`diffusion_umap.py`）：SD 1.5 inpainting 在 40 個無熱點大場景上各畫一片「熱點」與一片「正常誘餌」（只貼回遮罩內像素）。修補後的面板和原本幾乎一樣，沒有畫出熱點；DINOv3 最近鄰：生成熱點 61% train 正常、3% train 熱點，與誘餌分布相同。推測主因是面板只有 29–45 px（潛在空間 4–6 格）＋模型沒看過熱像。不拿來訓練。
 - **AdaBN**（`scripts/analysis/adabn.py`）：用 test 影像（無標籤）分域重估 #25 模型的 BatchNorm 統計。熱點 1702 → 479、面板少 4500 片、涵蓋 #29 由 73% 降到 15%，官方格式檢查失敗。排除。
 - **外部熱像模型**（avinashreddy09/solar-defect-models 的 thermal_yolov8n_best.pt，ThermoSolar-PV 訓練，MIT；`scripts/analysis/external_thermal_model.py`）：train 面板 AUROC 0.968（沒看過我們的資料），但 test 上 68% 的前 746 落在灰階、與 #29 重疊僅 19%、對判斷 AUROC 0.70；它的熱點定義和官方標註不同（灰階局部亮點）。不採用。
+
+## 2026-10-16 外部模型微調、v10 同儕相對性增強、JEFFNet — 皆不採用（未上傳）
+
+- **外部熱像 YOLOv8n 微調**（起點 thermal_yolov8n_best.pt，凍結前 5 層、lr 5e-4、20 輪，v6a 資料轉面板方框）：取前 1700 個時落在 #29 22%、涵蓋 #29 51%，比 #25（32%／73%）與從 COCO 權重訓練的同款偵測模型（30%／64%）都差。圖上灰階接線盒誤報消失，但偽彩色與 #29 只約一半一致。
+- **v10 同儕相對性增強**（`make_peer_aug.py`：827 張大場景複本，整欄／整列加亮度偏移或陣列漸層，標籤不變）：第 35 輪取前 1700 個 32%／73%，與 #25 相同；第 40 輪 26%／59%。各輪預測數 295–2125 擺盪。沒有可見改善。
+- **JEFFNet**（azimi2kht/JEFFNet，ViT-B JEPA＋EfficientNetV2-S，InfraredSolarModules 12 類；`scripts/analysis/jeffnet_probe.py`）：train 面板 1−P(正常) AUROC 0.936／AP 0.13（熱點類機率 0.77）；test 偽彩色面板 91.6% 被判為非正常（標準化後 73.5%），域差異過大。
+- 資料夾整理：刪除已放棄實驗的逐輪權重、可重建的資料集與快取（約 18 GB）；保留 #27 用的 v9geo 第 32 輪、v10 第 30／35 輪與所有上傳過的檔案。
