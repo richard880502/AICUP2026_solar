@@ -50,7 +50,7 @@ def train_panels(seed=0):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("mode", choices=["ref", "quiz", "pool"]); ap.add_argument("--n", type=int, default=120); ap.add_argument("--per", type=int, default=30); ap.add_argument("--cols", type=int, default=5); ap.add_argument("--seed", type=int, default=0); ap.add_argument("--min-votes", type=int, default=0); ap.add_argument("--from-n", type=int, default=0); ap.add_argument("--prefix", default="pool"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("mode", choices=["ref", "quiz", "pool"]); ap.add_argument("--n", type=int, default=120); ap.add_argument("--per", type=int, default=30); ap.add_argument("--cols", type=int, default=5); ap.add_argument("--seed", type=int, default=0); ap.add_argument("--min-votes", type=int, default=0); ap.add_argument("--from-n", type=int, default=0); ap.add_argument("--prefix", default="pool"); ap.add_argument("--pool-file", default="pool.json"); a = ap.parse_args()
     (OUT / "montages").mkdir(parents=True, exist_ok=True); rng = np.random.default_rng(a.seed)
     if a.mode in ("ref", "quiz"):
         items = train_panels(); by_group = {}
@@ -92,7 +92,7 @@ def main():
         for m in range(0, len(tiles), a.per): cv2.imwrite(str(OUT / "montages" / f"quiz_{m // a.per:02d}.jpg"), montage(tiles[m:m + a.per], a.cols), [cv2.IMWRITE_JPEG_QUALITY, 90])
         print(f"quiz: {len(tiles)} tiles in {(len(tiles) + a.per - 1) // a.per} montages")
     else:
-        pool = json.load(open(OUT / "pool.json")); base = json.load(open("outputs/submissions/uploaded/final_official_IR_f1_640_transplantv6a_flipud_c0.1.json")); pool.sort(key=lambda p: (p["key"], p["obj"])); cur = None; tiles = []; order = []
+        pool = json.load(open(OUT / a.pool_file)); base = json.load(open("outputs/submissions/uploaded/final_official_IR_f1_640_transplantv6a_flipud_c0.1.json")); pool.sort(key=lambda p: (p["key"], p["obj"])); cur = None; tiles = []; order = []
         for n, p in enumerate(pool):
             if p["votes"] < a.min_votes or n < a.from_n: continue
             if p["key"] != cur:
