@@ -299,5 +299,15 @@
   "hotspot": 0.42223,
   "panel": 0.88501,
   "F1_TEXT": 0.69311
+ },
+ {
+  "#": 31,
+  "file": "final_official_claude_judged_fc_only.json",
+  "change": "#29 with its 84 GREY-image hotspots relabelled solar_panel (662 false-colour hotspots kept). F1_TEXT not reported in the paste. NOT a new best: the 84 grey hotspots of #29 are worth keeping (precision above break-even)",
+  "F1_TIoU": 0.73675,
+  "crack": 0.9036,
+  "hotspot": 0.42159,
+  "panel": 0.88506,
+  "F1_TEXT": null
  }
 ]

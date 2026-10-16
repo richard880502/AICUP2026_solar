@@ -339,3 +339,7 @@ EfficientNet 逐片分類器（離線 77/77）在 test 上的 118 個挑選，�
 - **JEFFNet**（azimi2kht/JEFFNet，ViT-B JEPA＋EfficientNetV2-S，InfraredSolarModules 12 類；`scripts/analysis/jeffnet_probe.py`）：train 面板 1−P(正常) AUROC 0.936／AP 0.13（熱點類機率 0.77）；test 偽彩色面板 91.6% 被判為非正常（標準化後 73.5%），域差異過大。
 - 資料夾整理：刪除已放棄實驗的逐輪權重、可重建的資料集與快取（約 18 GB）；保留 #27 用的 v9geo 第 32 輪、v10 第 30／35 輪與所有上傳過的檔案。
 - **JEFFNet 二元微調**（`scripts/pipeline/panel_cls_jeff.py`，換成 1 維輸出、先凍結 ViT 500 步再全網路微調、沿用 panel_cls2 的抽樣與增強，只用 train 標籤）：訓練損失降到接近 0；test 上對判斷的 AUROC 0.494（等於隨機）、前 746 與 #29 重疊 23%。換成在紅外線上預訓練的大骨幹，仍是「記住 train、test 失效」。不採用。
+
+## 2026-10-16 上傳 #31：#29 拿掉 84 個灰階熱點（fc_only）— 低於 #29
+
+`final_official_claude_judged_fc_only.json`：F1_TIoU **0.73675**、hotspot **0.42159**、panel 0.88506（F1_TEXT 未提供）。#29（0.73941／0.42953）仍是最佳。反推（`infer_added_precision.py`，真熱點 500–1500）：#29 的 84 個灰階熱點精確率約 27–32%，高於損益兩平的約 21%，所以應保留；偽彩色 662 個的精確率約 37–53%。對照 #30：盲區新增的灰階面板精確率只有 11–16%。結論：灰階熱點裡，**有至少 2 個模型投票者**（#29 的那批）有價值，**模型沒投票、只靠局部亮點規則挑出的**（盲區）多半不是官方熱點。#29 目前的組成在這兩個方向上都已接近最佳。
