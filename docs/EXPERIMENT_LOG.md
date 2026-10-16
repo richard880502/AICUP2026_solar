@@ -343,3 +343,4 @@ EfficientNet 逐片分類器（離線 77/77）在 test 上的 118 個挑選，�
 ## 2026-10-16 上傳 #31：#29 拿掉 84 個灰階熱點（fc_only）— 低於 #29
 
 `final_official_claude_judged_fc_only.json`：F1_TIoU **0.73675**、hotspot **0.42159**、panel 0.88506（F1_TEXT 未提供）。#29（0.73941／0.42953）仍是最佳。反推（`infer_added_precision.py`，真熱點 500–1500）：#29 的 84 個灰階熱點精確率約 27–32%，高於損益兩平的約 21%，所以應保留；偽彩色 662 個的精確率約 37–53%。對照 #30：盲區新增的灰階面板精確率只有 11–16%。結論：灰階熱點裡，**有至少 2 個模型投票者**（#29 的那批）有價值，**模型沒投票、只靠局部亮點規則挑出的**（盲區）多半不是官方熱點。#29 目前的組成在這兩個方向上都已接近最佳。
+- **AnyThermal**（theairlabcmu/AnyThermal，DINOv2 ViT-B/14 熱像蒸餾，凍結特徵＋線性分類器；`scripts/analysis/anythermal_probe.py`）：域 AUC train vs test 灰階 0.941、偽彩色 0.999；train 熱點分組 CV AUROC 0.993／AP 0.959（目前最佳特徵）；test 上對判斷 AUROC 0.702、前 746 與 #29 重疊 30%、灰階 14%。train 近乎完美、test 失效，與其他方法同。不採用。
