@@ -358,3 +358,74 @@ EfficientNet 逐片分類器（離線 77/77）在 test 上的 118 個挑選，�
 | ＋熵最小化 | 1.000 | 0.944／0.999 | 36 | 0.658 | 21% | 55% |
 
 域對抗完全沒有對齊偽彩色（0.999 不變），加了一致性與熵最小化後模型在 test 上幾乎不判熱點、且排序變差。凍結特徵上的小網路沒有能力消除這個域差異。
+
+## 2026-10-17 外部 Afroz 混合訓練官方回報 — 不採用
+
+使用者回報推薦候選 `final_official_strict40_afroz_mix_coco_raw_top746.json` 的官方結果；未提供提交編號。
+
+| 指標 | #29 最佳 | 外部混合候選 | 差異 |
+|---|---:|---:|---:|
+| F1_TIoU | 0.73941 | 0.67794 | −0.06147 |
+| hotspot | 0.42953 | 0.24852 | −0.18101 |
+| solar_panel | 0.88510 | 0.88171 | −0.00339 |
+| crack | 0.90360 | 0.90360 | 0 |
+| F1_TEXT | 0.69311 | 0.69311 | 0 |
+
+YOLO11s 從 COCO 起點，834 張官方訓練圖加入 294 張 Afroz 外部訓練圖，場景分群保留 212 張官方驗證圖，30 輪。保留集灰階面板 AUROC 1.0、合成 INFERNO 0.9961；官方單來源模型對應 0.99999／0.4945。混合模型雖改善合成色盤適應，未改善實際 test。
+
+候選以 #29 固定 EO／幾何，IR 依模型分數重選 746 片（偽彩色 687／灰階 59，與 #29 重疊 314）。幾何及數量相同仍明顯退步，這次不能歸因於預測總量不同。panel 分數受熱點與正常面板改標影響，固定框線不保證 panel 分數不變。
+
+撤回此候選推薦，最佳仍為 #29；不再以此合成壓力測試高分作為送件的充分依據。東海完整資料尚未取得、未訓練，此次結果不能直接判定東海無效。詳見 `docs/EXTERNAL_DATA_RESEARCH_20261017.md`。
+
+## 2026-10-17 v6a + Solar + CSD 官方結果（使用者回報）
+
+候選 `final_official_v6a_solar_csd_hotspot_allmapped_c001_dedup.json`，未提供提交編號。
+YOLO conf 0.01 後映射既有整片面板，不再截取 top746；IR hotspot IoU≥0.9 去重後 1464 筆。
+
+| 指標 | 本次 | 舊 v6a #25 | 最佳 #29 |
+|---|---:|---:|---:|
+| F1_TEXT | 0.69311 | 0.69311 | 0.69311 |
+| F1_TIoU | 0.72189 | 0.71485 | 0.73941 |
+| TIoU_crack | 0.90360 | 0.90360 | 0.90360 |
+| TIoU_hotspot | 0.38140 | 0.34915 | 0.42953 |
+| TIoU_solar_panel | 0.88067 | 0.89178 | 0.88510 |
+
+Hotspot 較 #25 +0.03225，較 #29 −0.04813；最佳仍保留 #29。
+資料、模型與提交後處理同時變動，不能將提升單獨歸因於 CSD、Solar 或取消 top-N。
+沒有灰階／偽彩色分項官方分數，不能據此判定哪個域改善。
+這份提交來自 YOLO，並非 AnyThermal；結果不能當作 AnyThermal 效果。
+完整分數與候選 SHA256 記於 `outputs/experiments/v6a_solar_csd_allmapped_official_result.json`。
+
+## 2026-10-17 三來源整圖 UMAP（完成）
+
+`outputs/experiments/mixed_source_umap/umap.png`：使用 frozen AnyThermal
+DINOv2 ViT-B/14，RGB整圖224×224，CLS＋mean patch、L2 normalization；
+cosine UMAP，neighbors30、min_dist0.1、seed0、預設spectral init。
+共3625張：官方1046、v6a合成1500、Solar178、CSD205、test灰階496／偽彩色200。
+外部train和valid均納入展示，未用test標註，未把valid加回訓練。
+
+圖上Solar/CSD與test主要群分離；v6a合成圖大多跟隨原始train分布，
+偽彩色test明顯成群。高維最近鄰cosine距離中位數：灰階test→官方
+0.138、合成0.166、Solar0.442、CSD0.440；偽彩色test對應
+0.201／0.208／0.485／0.569。各來源樣本數不同，這是描述性比較。
+整圖含場景、色盤及版面差異，不能據此否定外部局部熱點監督的價值，
+也不能當作訓練分數提升的因果證據。局部熱點裁切分布尚未完成。
+
+保留features.npy、coordinates.npy、manifest.json、distances.json與README。
+原始run日誌`outputs/experiments/logs/mixed_source_umap.log`末尾UMAP_DONE。
+後續診斷重跑已停止，圖檔是原始完整run產出，非重跑的random-init版本。
+程式`scripts/analysis/mixed_source_umap.py`可重現同一設定。
+
+## 2026-10-17 同類重複物件 → 新最佳 F1_TIoU 0.74779
+
+#25/#29 的 IR 面板幾何有大量幾乎完全重疊（IoU≥0.9）的物件，分布在 242/696 張 IR 圖：
+#25 有 1262 對「hotspot＋solar_panel」雙胞胎（分割模型對同一片同時輸出兩類）；#29 重標後變成 962 對 panel-panel、66 對 hotspot-hotspot、234 對 hotspot-panel。
+一對一匹配下，同類重複的第二個永遠是誤報；hotspot-panel 雙胞胎則有避險效果（真值是哪一類都能對上一個），保留。
+v6a+Solar+CSD 候選（hotspot 0.38140）有 858 對 panel-panel、沒有雙胞胎，panel 比 #25 低 0.011 可能就是失去避險。
+
+`scripts/analysis/dedup_same_label.py` → `final_official_claude_judged_s2_dedup_same.json`：#29 只刪同類重複（hotspot 746→680、IR panel 28606→27644），其他不變；官方格式檢查通過，異常 736。
+若 TP 不變，F1 = 2TP/(P+G) 反推 hotspot 約 +0.013～+0.024（真值 1500～500），panel 小幅上升，F1_TIoU 約 +0.005～+0.010。前提是官方一對一匹配（舊報告已推測重複會被懲罰）。
+
+**官方結果（使用者回報，編號未提供）**：F1_TIoU **0.74779**（#29 0.73941，+0.00838）、hotspot **0.44627**（+0.01674）、panel **0.89350**（+0.00840）、crack 0.90360、F1_TEXT 0.69311。**新最佳。**
+hotspot 與 panel 都落在預估範圍內，證實官方是一對一匹配，同類重複只會增加誤報。hotspot +0.0167 對應真值熱點約 1000 片（F1 = 2TP/(P+G)，TP 不變）。
+後續：(1) 所有候選先做同類去重；(2) 熱點／面板雙胞胎（234 對）是否保留尚未驗證；(3) EO 面板也有少量重複，未處理。
