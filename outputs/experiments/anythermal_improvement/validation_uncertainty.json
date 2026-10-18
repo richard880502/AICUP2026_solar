@@ -1,0 +1,29 @@
+{
+  "seed": 0,
+  "replicates": 1000,
+  "zero_positive_replicates": 107,
+  "scene_groups": 11,
+  "positive_groups": {
+    "2": 0,
+    "6": 0,
+    "11": 0,
+    "15": 9,
+    "26": 0,
+    "35": 77,
+    "37": 0,
+    "41": 0,
+    "43": 0,
+    "47": 0,
+    "59": 0
+  },
+  "delta_ap_95_percentile": [
+    -0.0210839577797839,
+    0.12204672790541497
+  ],
+  "delta_f1_95_percentile": [
+    0.0,
+    0.287085546681508
+  ],
+  "scope": "Development scene bootstrap; zero-positive draws retained as zero delta; not hidden-test uncertainty",
+  "interpretation": "Few positive scene groups limit generalization conclusions."
+}

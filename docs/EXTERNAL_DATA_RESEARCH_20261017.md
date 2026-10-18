@@ -309,3 +309,50 @@
 
 - https://huggingface.co/datasets/Manishsahu53/Solar-Panel-Thermal-Drone-UAV-Images ：約 19.1 GB、22810 張影像、Apache-2.0；公開檔案為三個原始 ZIP，資料卡沒有對應缺陷標註。尚未下載整套，避免把大量未標註航次誤當可直接監督訓練資料。
 - Kaggle multimodal-infrared-solar-pv-fault-dataset 明確表示衍生自 InfraredSolarModules；它是同資料的新表徵，不是額外獨立場址，暫不重複下載。
+
+### 2026-10-18 新外部來源查核
+
+- sUAS Infrared Image Dataset for Photovoltaic Module Fault Classification:
+  https://zenodo.org/records/20860870 。原發布者單片面板8-bit灰階裁切，
+  Cell249、Multi-Cell96、其他電氣故障495、Normal2835，共3675張。
+  API授權CC BY4.0，ZIP3980731bytes已下載至data/external/suas_pv_faults/，
+  MD5 9f8a4dc88a5e1474cdd30697079286bf一致，CRC通過、資料夾數量核對一致。
+  尚未訓練、未完成內容去重或尺寸檢查。適合AnyThermal面板分類，
+  不含整景定位框，且不能直接把全部電氣故障當官方hotspot。
+- PV_Thermal_Defects_Dataset: https://zenodo.org/records/14644158 ，
+  作者repo稱超過23000張，Zenodo顯示五來源合輯、ZIP1.4GB。
+  目前未下載，標註格式、影像來源重複、授權仍需核對；不能當23000張獨立新增資料。
+- Thermal PV Panel Detection Dataset: https://zenodo.org/records/16420123 ，
+  可下載ZIP15.2MB；表格353張26678面板，文字351張，發布者數字有不一致。
+  是面板定位候選，不宣稱已確認有hotspot類別；尚未下載或訓練。
+- Mendeley https://data.mendeley.com/datasets/zn4gr8vyx3/1 ：
+  Dhaka屋頂熱像融合與可見光影像，CC BY4.0；頁面未明示標註格式與數量，
+  先保留待查，不當已可用定位資料。
+
+- sUAS進一步audit：3675張解碼灰階影像SHA256唯一3675，無完全重複／跨類
+  完全重複；常見尺寸36×60、35×60等，不是高解析度整景。
+  來源為同一正射影像，無獨立場址資訊，不能隨機切分後宣稱跨場址泛化。
+  保存data/external/suas_pv_faults/audit.json，尚未納入任何訓練。
+
+### 2026-10-18 重新搜尋外部真實資料（使用者提出）
+
+- 新增候選 MHHS： https://github.com/zss313/MHHS-Dataset 。作者稱約9148張
+  640×512熱影像，涵蓋28/35/47/60m四高度，含正常與缺陷圖，LabelImg標註。
+  頁面部分高度張數敘述與表格不一致，未取得原始檔，數量不能作已審核事實。
+  取得需手簽申請、機構email寄作者；本次未寄信、未下載、未訓練。
+  優先價值是拍攝尺度與真實熱點標註，尚無與test的實際特徵距離證據。
+- 重新核對 Manishsahu53/Solar-Panel-Thermal-Drone-UAV-Images：
+  https://huggingface.co/datasets/Manishsahu53/Solar-Panel-Thermal-Drone-UAV-Images 。
+  原作者說明為印度DJI太陽能場熱影像，附溫度解析與hotspot分析程式連結。
+  完整人工hotspot標註仍未確認。其Hlimaaa副本明示由此複製，不能算新增來源。
+  適合先取真實樣本、去重、以AnyThermal檢查與test分布接近度，再人工標註
+  小批量；不將自動hotspot分析輸出直接當人工GT。
+- PV_Thermal_Defects_Dataset（Zenodo14644158）仍為1.4GB、五來源合輯，
+  不能當作全新場址，需先與Solar/CSD/既有外部圖去重及核對標註。
+- sUAS3675張已下載且完成基本audit，尚未訓練；單片低解析裁切及同一正射
+  場景限制仍在。希臘Zenodo16420123表格353/文字351，面板定位標註不代表
+  已確認hotspot標註。Dhaka新資料文章說5000張來自50張原圖、兩個場址，
+  不當成5000獨立場景；先前Mendeley來源仍需原始檔審核。
+- 本次僅線上來源查核及文件更新，未新增訓練、未下載大型ZIP、未修改Python。
+  決策方向：先找真實新場景，以AnyThermal選訓練資料，再做保留標註的擴增；
+  embedding相似度不是分類標籤或泛化保證，推論仍保留已驗分0.74356基準。

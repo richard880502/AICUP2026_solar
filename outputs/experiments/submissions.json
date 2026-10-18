@@ -309,5 +309,35 @@
   "hotspot": 0.42159,
   "panel": 0.88506,
   "F1_TEXT": null
+ },
+ {
+  "#": null,
+  "file": "final_official_v6a_solar_csd_hotspot_allmapped_c001_dedup.json",
+  "change": "YOLO11s detector on v6a + Solar thermal defects + CSD hotspot boxes, conf 0.01 mapped to #25 panels, hotspot-hotspot dedup (1464 hotspots). Submission number not given. Best pure-model result (+0.032 hotspot vs #25) but below #29",
+  "F1_TIoU": 0.72189,
+  "crack": 0.9036,
+  "hotspot": 0.3814,
+  "panel": 0.88067,
+  "F1_TEXT": 0.69311
+ },
+ {
+  "#": null,
+  "file": "final_official_claude_judged_s2_dedup_same.json",
+  "change": "#29 with same-label near-identical IR objects removed (IoU>=0.9: 66 hotspot-hotspot, 962 panel-panel; 234 hotspot-panel twins kept). Submission number not given. NEW BEST: confirms one-to-one matching, duplicates are false positives",
+  "F1_TIoU": 0.74779,
+  "crack": 0.9036,
+  "hotspot": 0.44627,
+  "panel": 0.8935,
+  "F1_TEXT": 0.69311
+ },
+ {
+  "#": null,
+  "file": "final_official_anythermal_local448_panel_judge_dedup_same.json",
+  "change": "User-reported official score, attributed from conversation to primary AnyThermal local448 panel-judge candidate. AnyThermal + Faster R-CNN trained on Solar/CSD local hotspots; logistic regression panel judge trained on official train annotations; no language-model anomaly judgments. Existing #29 panel geometry reused. 2126 hotspots, same-label IR dedup. Submission number not provided. Below current best 0.74779; improves over prior external-data YOLO 0.72189.",
+  "F1_TEXT": 0.69311,
+  "F1_TIoU": 0.74356,
+  "crack": 0.9036,
+  "hotspot": 0.43993,
+  "panel": 0.88715
  }
 ]

@@ -1,0 +1,9 @@
+{
+  "data": "data/processed/yolo/solar_csd_local_hotspots",
+  "output": "outputs/checkpoints/anythermal_solar_csd_local_roi14_b8",
+  "checkpoint": "data/external/anythermal",
+  "device": "cuda:0",
+  "epochs": 15,
+  "batch": 8,
+  "smoke_steps": 0
+}

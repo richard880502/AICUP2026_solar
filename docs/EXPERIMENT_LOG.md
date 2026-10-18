@@ -429,3 +429,293 @@ v6a+Solar+CSD 候選（hotspot 0.38140）有 858 對 panel-panel、沒有雙胞�
 **官方結果（使用者回報，編號未提供）**：F1_TIoU **0.74779**（#29 0.73941，+0.00838）、hotspot **0.44627**（+0.01674）、panel **0.89350**（+0.00840）、crack 0.90360、F1_TEXT 0.69311。**新最佳。**
 hotspot 與 panel 都落在預估範圍內，證實官方是一對一匹配，同類重複只會增加誤報。hotspot +0.0167 對應真值熱點約 1000 片（F1 = 2TP/(P+G)，TP 不變）。
 後續：(1) 所有候選先做同類去重；(2) 熱點／面板雙胞胎（234 對）是否保留尚未驗證；(3) EO 面板也有少量重複，未處理。
+
+## 2026-10-18 AnyThermal stride-14 RoIAlign 修正對照
+
+新增ThermalRoIAlign，以torchvision.ops.roi_align固定spatial_scale=1/14；
+保留aligned=False及sampling_ratio2，其他訓練設定不變。
+執行時合成座標回歸確認舊版scales=[0.0625]，修正版與直接1/14取樣一致。
+相同舊權重外部110張驗證：legacy macro AP50 0.02352848（重現），
+只改推論pool降為0.00029856。這不證明修正重訓無效，舊權重已在錯位取樣下
+訓練；亦不能將舊模型低AP全部歸因尺度。完整JSON：
+outputs/experiments/anythermal_roi14_same_weights.json。
+
+已啟動15epoch、batch8、GPU1固定設定重訓，輸出獨立目錄
+outputs/checkpoints/anythermal_v6a_solar_csd_roi14_b8；未加入新外部資料，
+尚未取得重訓結果。日誌outputs/experiments/logs/train_anythermal_roi14_b8.log。
+檢查pylint --max-line-length=80 --ignored-modules=torch,torchvision,transformers
+scripts/pipeline/train_anythermal_detector.py 為10/10；
+mypy --ignore-missing-imports同檔成功。第三方缺stubs仍屬型別驗證限制。
+
+### AnyThermal 局部熱點專用對照（2026-10-18）
+
+新增資料manifest `data/processed/yolo/solar_csd_local_hotspots`，只排除v6a
+整片面板框，保留Solar109＋CSD164＝273訓練圖，外部valid110張完全相同。
+GPU0啟動 `anythermal_solar_csd_local_roi14_b8`，15epoch、batch8、seed0、
+同一固定stride14池化與原始AnyThermal起點。此對照同時改變樣本數與每來源
+抽樣占比，不能單獨證明差異全由標註語意造成；作為局部偵測方案比較。
+
+框尺寸分析（按min_size448/max_size640等比例縮放估計，未計整數rounding）
+保留在outputs/experiments/anythermal_target_sizes.json：v6a訓練框短邊
+中位114.62px，Solar7.7px、CSD11.9px；外部valid短邊<14px比例
+Solar93.58%、CSD92.91%。單層patch14對小熱點的解析度是值得後續測試的限制。
+
+### 高解析度與候選框診斷準備
+
+train_anythermal_detector.py 新增 --min-size/--max-size，預設448/640維持原行為。
+高解析度896/1280、batch2兩步forward/backward smoke已通過：
+outputs/experiments/logs/anythermal_local_roi14_896_smoke.log，TRAINING_SMOKE_PASS。
+已安排原local15輪結束且metrics恰有15行後，執行local高解析度15輪；
+高解析度batch2與原batch8不同，不能單獨將結果差異歸因解析度。
+腳本scripts/tools/finish_anythermal_local_then_highres.sh，bash -n通過。
+
+新增scripts/analysis/anythermal_detection_recall.py，分開計算RPN proposals與
+最終box的GT覆蓋率（IoU .3/.5，另看confidence≥.05）；不把此召回率當AP。
+目前先針對原始legacy best.pt執行，供定位候選生成或ROI頭瓶頸。
+
+### 舊偵測器 RPN／RoI 召回診斷
+
+outputs/experiments/anythermal_legacy_recall.json：使用原legacy best.pt與
+legacy pooling，同一110張外部valid。IoU≥.5的RPN覆蓋率Solar98/187
+(52.41%)、CSD99/141(70.21%)；最終300框且conf≥.01覆蓋率
+Solar62/187(33.16%)、CSD64/141(45.39%)；conf≥.05後為24.06%／31.21%。
+此為允許多GT共享覆蓋框的recall診斷，不是AP或one-to-one官方匹配。
+RPN與後段都存在瓶頸；AP遠低於召回也顯示需檢查誤報排序，不能只靠降門檻。
+局部來源模型第7輪macro AP50 .03480929，超過舊15輪 .02352848，但訓練
+步數、資料占比與pool均不同，不歸因單一因素；尚未有官方test改善證據。
+
+## 2026-10-18 AnyThermal 局部專用15輪完成與test抽查
+
+anythermal_solar_csd_local_roi14_b8完成15輪，best第14輪：Solar AP50
+0.03925693、CSD0.08804906、macro0.06365300；最後第15輪macro0.05758261。
+舊mixed legacy best macro0.02352848，局部專用最佳約2.71倍。
+此為既有110張外部驗證集，非新場址或官方test，不作泛化已改善的結論。
+高解析度896/1280、batch2已接續實際訓練（step0及step100確認），尚未完成。
+原三來源corrected pool模型仍在訓練，不提前結案。
+
+YOLO用相同match_boxes及101-point AP重評相同110張328框：
+Solar0.29059630、CSD0.63072232、macro0.46065931，保留
+outputs/experiments/yolo_same_protocol_ap50.json。YOLO輸入640與AnyThermal
+448/640縮放不同，這是各實際配置的比較，不是只比較backbone。
+AnyThermal尚遠落後YOLO，不將相對舊AnyThermal進步說成已超過YOLO。
+
+新增scripts/pipeline/infer_anythermal_detector.py，讀checkpoint旁args.json
+恢復訓練解析度，可明確指定--legacy-pool；輸出normalized class0 YOLO框
+與confidence，manifest記錄實際載入checkpoint metrics。
+六張test實際推論完成，outputs/predictions/anythermal_local_roi14_samples，
+loaded metrics確認第14輪。全部輸出列已檢查6欄及0..1範圍。
+raw boxes conf≥.01：013174、07565、259194、280192、309300、40028。
+這些不是獨立異常面板數；映射既有多邊形後IoU≥.9去重為
+01322、07510、25918、28017、30929、4001。
+075/400有目視亮點回應，先前YOLO此兩圖0框；不能據此證明官方TP。
+
+圖與報表在outputs/experiments/anythermal_improvement/：learning_curves.png、
+report.json（當時mixed仍未完成）、test_samples.png、sample_confidence_counts.json、
+sample_panel_counts.json。cyan框≥.01、orange≥.1只是視覺標示，沒有產新提交。
+新infer檔pylint --max-line-length=80 --ignored-modules=torch,torchvision,transformers
+10/10；mypy --ignore-missing-imports成功。前述train與recall診斷兩檔同樣通過。
+
+## 2026-10-18 NMS 對照與灰階輸入實驗
+
+anythermal_postprocess.py保存NMS前conf≥.01候選，在相同110圖上比較
+NMS IoU .1/.2/.3/.5/.7，macro AP50依序.04365561/.04830707/
+.05222661/.06365300/.05011827；原.5最好，強化NMS不採用。
+cache重跑outputs/experiments/anythermal_local_nms_verified/report.json確認
+baseline_error=0.0，原checkpoint分數精確重現。原始prediction cache保留。
+程式pylint（PYTHONPATH設project root）10/10、mypy成功，未加code disable。
+
+高解析度局部模型第7輪macro .17506607（Solar .05479474、CSD .29533740），
+仍在訓練，未宣稱官方test改善。改善主要在CSD，不能歸納Solar同等受益。
+
+外部色盤audit：178張Solar全最接近INFERNO，205張CSD低彩度/灰階；
+outputs/experiments/anythermal_palette_audit.json保留逐圖各色盤殘差。
+新資料data/processed/yolo/solar_csd_local_gray：Solar近似反查INFERNO索引，
+不是校準溫度；CSD影像不動，所有labels symlink原轉換標註、尺寸不變。
+逐張audit確認train273圖468框、valid110圖328框、標註逐位元相同。
+原cv2版產圖，後續程式改用PIL及matplotlib標準INFERNO色表以移除cv2靜態
+分析誤報；256-entry色表與OpenCV完全相同、合成palette roundtrip通過。
+目前輸出圖尺寸及標註已全量驗證；新實作的JPEG解碼等價仍需抽查。
+
+灰階局部模型anythermal_solar_csd_gray_roi14_b8已啟動，GPU1、15輪、
+448/640、batch8、相同seed/初始化/optimizer。只改Solar輸入，CSD保留；
+與原局部資料相同影像和標註，尚無訓練結果。新增prepare_anythermal_gray.py
+pylint未加忽略選項10/10、mypy --ignore-missing-imports成功。
+
+- 灰階資料產生程式改用PIL後，從train/valid各取首、中、末共六張重建，
+  與既有cv2轉換PNG逐像素一致；outputs/experiments/anythermal_gray_implementation_parity.json。
+  灰階模型step0 loss1.37481582，forward/backward正常。
+  檢查為PYTHONPATH=/tmp2/richard/pv_defect pylint --max-line-length=80
+  prepare_anythermal_gray.py 10/10，mypy --ignore-missing-imports成功。
+- 高解析度第8輪macro .15904867，最佳仍第7輪.17506607；不以最後輪取代best。
+- current_benchmarks.json保存當時各組已完成輪數與最佳分數快照，非即時狀態。
+
+## 2026-10-18 Patch 中心取樣對照
+
+新 --roi-aligned 選項（預設False保持既有實驗），ThermalRoIAlign可選擇
+aligned=True。synthetic線性特徵場的token值為實際patch中心x座標，
+ROI140..154的中心147：False取樣均值154，True均值147；True梯度有限且非零。
+證據outputs/experiments/anythermal_patch_alignment_test.json；這只證明該
+座標慣例下的差異，不代表AP已提升或舊模型全部錯誤都來自此處。
+
+同local第14輪舊權重，僅推論切True：Solar .00325236、CSD .00564104、
+macro .00444670，低於原.06365300。保留
+outputs/experiments/anythermal_aligned_same_weights.json，不採推論直接切換。
+已排程原highres15輪結束後GPU0重訓local448/640 batch8 15輪，
+唯一訓練設定差異roi_aligned=True。腳本
+scripts/tools/finish_anythermal_highres_then_aligned.sh，bash -n通過。
+
+為避免診斷誤用448尺寸評估highres權重，集中load_detector與
+make_validation_loader於train模組，infer/recall/postprocess共用。
+會從args.json恢復min_size/max_size/roi_aligned；舊args缺欄位採448/640/False。
+四檔pylint（project-root PYTHONPATH與第三方ignored-modules）10/10、
+mypy --ignore-missing-imports四檔成功，後續僅呼叫排版調整再驗證中。
+新的shared-loader local recall實際執行驗證中，未覆蓋舊診斷報告。
+
+高解析度第11輪macro .18772545（Solar .08583613、CSD .28961477），
+仍未完成，灰階第6輪macro .04207724，尚不足判定灰階輸入是否改善。
+
+## 2026-10-18 AnyThermal完整研究候選與目標面板驗證
+
+詳見docs/ANYTHERMAL_IMPROVEMENT_20261018.md，所有15輪訓練已完成。
+單改stride14尺度的mixed對照macro AP50由.02352848升為.07751891；
+local高解析度最佳.21233846、aligned local最佳.09054226、灰階local最佳.06596655。
+但官方212圖的整片面板分類AP：local448 .13641418、highres .12913876、
+灰階 .12091423、aligned .26573517，不能把外部定位AP提升當作目標分類提升。
+
+新增外部熱點偵測器固定＋官方834圖面板判斷層，49個train群與11個valid群互斥。
+判斷門檻只從train五折GroupKFold OOF決定，不依212圖調門檻。
+主local448判斷層validation AP .24895062、F1 .42519685，最大框信心基準為
+AP .13641418、F1 .18831169；合成INFERNO壓力集AP .33424315、F1 .44502618。
+aligned判斷層AP .42059930但F1 .26890756，OOF F1也低於主判斷層，故保留備選。
+
+212圖異常只落在2個場景群（9及77片），bootstrap不支持強跨場址結論。
+所有新候選尚無官方score，專案已驗分最佳.74779/.44627維持不變。
+三候選均追加既有官方驗證過的IR同類去重：主2126熱點、全框8174、aligned備選2855；
+熱點數不變、EO/座標來源/固定文字核對，官方格式exit0。
+最終候選以_dedup_same.json結尾，原中間檔與原始輸出均保留。
+
+最後10個Python目標pylint --max-line-length=80（project PYTHONPATH，第三方動態
+modules例外）10/10，mypy --ignore-missing-imports十檔成功；CLI必要Path選項共用
+pvdefect/cli.py消除重複宣告，未新增任何code-level disable。
+
+
+## 2026-10-18 AnyThermal 主候選官方回報
+
+使用者回報新版主候選的官方成績，依對話對應
+`final_official_anythermal_local448_panel_judge_dedup_same.json`；
+使用者未再次提供檔名或提交編號，檔案對應依對話脈絡記錄。
+F1_TEXT 0.69311，F1_TIoU 0.74356，crack 0.90360，
+hotspot 0.43993，solar_panel 0.88715。
+相比既有官方最佳 0.74779，總分低 0.00423，hotspot 低 0.00634，
+solar_panel 低 0.00635；相比外部增量 YOLO，總分升 0.02167，
+hotspot 升 0.05853。原官方最佳仍保留。
+這證實整體新版流程在隱藏測試的表現，不能單獨歸因於 backbone、
+外部資料或判斷層；目前沒有相同條件消融。無語言模型異常判斷，
+但面板幾何沿用既有候選。aligned／allmapped 尚無已確認官方分數。
+分數來源為使用者回報，非本代理上傳或直接查詢。
+機器紀錄：outputs/experiments/anythermal_improvement/official_result.json。
+本次只修改資料與文件，未修改 Python 程式，故未重跑 pylint/mypy。
+
+## 2026-10-18 AnyThermal 面板影像及鄰居差異實作
+
+新增凍結 encoder 面板特徵擷取、場景 OOF 三組消融、獨立測試候選產生程式。
+設計與重現命令見 docs/ANYTHERMAL_APPEARANCE_20261018.md。
+固定局部偵測器；原9特徵、加面板768維特徵、再加近鄰中位數差異。
+影像特徵的 PCA16 和 scaler 在每折內擬合，只以訓練OOF F1選型及門檻。
+未改動既有官方最高分候選。
+
+新增面板影像＋鄰居差異完成：OOF F1 .36441→.72315；固定validation
+AP .24895→.94202、F1 .42520→.84817。TP81/FN5不變，FP214→24。
+按訓練OOF選context，不使用validation選型；官方test待另行驗分。
+
+固定context色彩擴增完成：混合OOF F1 .72963、原始視圖 .72035、
+偽彩色視圖 .73864。原始valid F1 .79621、合成INFERNO .88889；
+原始valid TP84/FN2/FP41。未擴增版則.84817/.80226、TP81/FN5/FP24。
+擴增版選174個真實test面板，候選正在完成格式與幾何核對；尚無官方成績。
+
+兩份最終候選官方格式均exit0，EO、幾何來源及固定文字核對完成；
+未擴增118／擴增174 hotspot。詳見ANYTHERMAL_APPEARANCE_20261018.md。
+三新增Python檔pylint10/10、mypy成功；第三方動態模組／缺少stubs限制
+及完整命令均記錄於報告。沒有commit。
+
+## 面板尺寸偏移核對
+
+已依實際448/640輸入及stride14計算面板短邊特徵格數。
+全體train中位數1.42格、valid2.06格、test2.19格；test整體並非較小。
+但train異常面板中位數8.65格，與train全體有類別／尺寸關聯；
+valid異常中位數2.06格，在此尺寸新模型仍有高驗證召回。
+舊9特徵test選2126，新擴增context選174，共有140、舊獨有1986、新獨有34。
+舊版入選面板在新模型的保留率：2–4格約6.2%、>=4格約6.9%、1–2格約7.9%；
+小於1格只有9個舊預測，不足支持該尺寸的強結論。
+因此單純尺寸變小不足解釋收縮，不能宣稱提高解析度已是解法。
+下一輪優先測固定尺寸面板裁切encoder特徵＋鄰居比較，檢驗全圖風格／位置
+依賴的假說；沿用場景OOF，原始GT訓練，不以既有test預測作標籤。
+本輪尚未開始裁切訓練。
+完整資料：outputs/experiments/anythermal_improvement/panel_scale_shift_audit.json。
+本輪僅新增分析JSON與文件，未修改Python程式，未重跑pylint/mypy。
+
+## 2026-10-18 固定尺寸面板裁切實作
+
+新增anythermal_panel_crops：多邊形遮罩、長邊方向統一、112方形輸入、
+64 patch平均；原9特徵與近鄰比較保留，編碼器固定。
+fitter／candidate新增representation guard，避免形狀相同的不同語意快取混用；
+舊快取預設whole-image-roi相容。三修改檔pylint10/10、mypy成功，
+第三方動態模組／stubs忽略選項詳docs/ANYTHERMAL_PANEL_CROPS_20261018.md。
+遮罩外像素不變、平移不變、不可見多邊形拒絕、真實encoder2x768有限
+與相同裁切嵌入一致皆通過。已啟動GPU0官方／GPU1 test擷取，
+尚無裁切OOF結果，未宣稱改善；原候選與官方最佳保留。
+
+## 執行狀態更新
+
+已確認官方擷取PID1808696、test PID1808697仍存活，日誌分別完成
+150/1046及50/696張。已啟動固定context OOF的相依程序PID1809314，
+等官方metadata完整可讀後才執行，持續核對來源PID、等待上限1200秒；
+等待逾時不代表來源工作結束，後續應繼續核對原handle，不重啟擷取。
+候選輸入介面的真實快取回歸通過：舊whole-image快取可讀，將其標示為
+crop卻配舊分類器會明確拒絕。紀錄crop_representation_checks.json。
+尚無裁切OOF分數。本輪未修改Python原始碼，未重跑靜態檢查。
+
+## 相依流程已啟動
+
+原擷取PID均確認存活，進度350/1046及200/696。官方快取完成後，
+GPU0接同一212圖的合成INFERNO裁切壓力測試，沒有追加訓練或調門檻。
+固定context OOF與test快取完成後接候選產生，再做同類去重及官方格式檢查。
+各程序核對上游PID、完整可讀JSON，並設有等待上限；具體handles及logs
+保存於crop_experiment_status.json。當前仍無裁切分數或最終候選。
+本輪只啟動／核對既有程式與更新狀態文件，未修改Python原始碼。
+
+## 原始裁切對照完成
+
+官方26701面板、test28090面板裁切特徵均完成。固定context的
+train場景OOF AP .61799、F1 .58029，門檻 .9904967707026794。
+固定valid AP .57751、precision .58228、recall .53488、F1 .55758。
+場景群與validation索引逐項核對與全圖版一致。
+低於全圖context的OOF .72315／valid .84817，裁切版作研究對照，
+不作全圖版已被改善的證據。偽彩色評估與候選框圖尚在完成中。
+數據：outputs/experiments/anythermal_improvement/crop_initial_evaluation.json。
+
+## 完成結論
+
+所有裁切擷取、固定context OOF、test候選與官方格式檢查均已終止成功，
+無剩餘裁切訓練工作。原始valid F1 .55758，合成INFERNO valid AP .66688、
+precision .83333、recall .17442、F1 .28846（TP15/FN71/FP3）。
+兩視圖的面板ID及人工標籤完全相同；門檻始終 .9904967707026794，
+未依驗證集重新調整。全圖context的原始／合成F1為.84817/.80226，
+成對色彩擴增全圖context為.79621/.88889。此裁切設定沒有提升。
+這不證明所有裁切方法無用，也不證明全圖特徵沒有來源捷徑；
+只否定本次112方形遮罩＋patch均值設定是改善的證據。
+
+研究對照檔：
+`outputs/submissions/candidates/final_official_anythermal_crops_context_dedup_same.json`
+120 hotspot（彩色50、灰階70）、56 crack、1392 keys，官方格式exit0。
+EO逐物件一致、幾何為原來源多重集合子集、固定文字及hotspot列表未變。
+SHA256 `8fb8632d78a8ed7a8d8a38162eed1ed950382c97946c16576f29c768045dc40c`。
+預覽crop_comparison_samples.jpg已檢視；309／075／280仍有局部亮點未入選，
+不當作人工新GT，裁切版不列優先驗分候選。
+
+新全圖影像／鄰居候選尚無官方回報，已詢問174個hotspot的成對色彩擴增
+候選分數。既有AnyThermal官方基準仍為F1_TIoU .74356／hotspot .43993，
+全專案官方最佳.74779/.44627保留。需要新的官方結果，才能確認隱藏test
+是否改善；當前沒有AIdea上傳／評分工具。目標未宣稱完成。
+本輪未修改Python原始碼，沒有重跑pylint/mypy；原三檔10/10與mypy成功
+紀錄仍在anythermal_crop_checks_final.log，第三方分析限制如前述。

@@ -1,0 +1,133 @@
+{
+  "geometry_source": "outputs/submissions/uploaded/final_official_claude_judged_s2.json",
+  "uploaded": true,
+  "candidates": {
+    "panel_judge": {
+      "path": "outputs/submissions/candidates/final_official_anythermal_local448_panel_judge_dedup_same.json",
+      "sha256": "49b4c3377322654288270ca9ddd8c559b1f3f7b176d52a5acab395077dca9c57",
+      "counts": {
+        "solar_panel": 62179,
+        "hotspot": 2126,
+        "pseudocolor_hotspot": 1410,
+        "gray_hotspot": 716,
+        "crack": 56
+      },
+      "image_keys": 1392,
+      "eo_unchanged": true,
+      "geometry_is_subset_of_baseline": true,
+      "fixed_hotspot_reason": true,
+      "official_format_check": "passed exit 0",
+      "samples": {
+        "309": 11,
+        "280": 9,
+        "075": 1,
+        "013": 8,
+        "259": 8,
+        "400": 0
+      },
+      "official_result": {
+        "candidate": "final_official_anythermal_local448_panel_judge_dedup_same.json",
+        "candidate_attribution": "Conversation context; user did not repeat filename",
+        "reported_by": "user",
+        "reported_date": "2026-10-18",
+        "submission_number": null,
+        "scores": {
+          "F1_TEXT": 0.69311,
+          "F1_TIoU": 0.74356,
+          "crack": 0.9036,
+          "hotspot": 0.43993,
+          "panel": 0.88715
+        },
+        "delta_vs_current_best": {
+          "F1_TIoU": -0.00423,
+          "hotspot": -0.00634,
+          "panel": -0.00635
+        },
+        "delta_vs_external_yolo": {
+          "F1_TIoU": 0.02167,
+          "hotspot": 0.05853
+        }
+      }
+    },
+    "aligned_judge": {
+      "path": "outputs/submissions/candidates/final_official_anythermal_aligned_panel_judge_dedup_same.json",
+      "sha256": "93afbeeaad58a3720f8d9da5dfc393d66aad16964bf14e31e714066f235cda47",
+      "counts": {
+        "solar_panel": 61450,
+        "hotspot": 2855,
+        "pseudocolor_hotspot": 1764,
+        "gray_hotspot": 1091,
+        "crack": 56
+      },
+      "image_keys": 1392,
+      "eo_unchanged": true,
+      "geometry_is_subset_of_baseline": true,
+      "fixed_hotspot_reason": true,
+      "official_format_check": "passed exit 0",
+      "samples": {
+        "309": 12,
+        "280": 7,
+        "075": 2,
+        "013": 13,
+        "259": 10,
+        "400": 0
+      },
+      "upload_status": "not confirmed"
+    },
+    "allmapped": {
+      "path": "outputs/submissions/candidates/final_official_anythermal_local448_allmapped_c001_dedup_same.json",
+      "sha256": "9043da10a39d7bf7b144dce14209f568c00e4389f55de17c3818a32d9235d4f5",
+      "counts": {
+        "solar_panel": 56133,
+        "hotspot": 8174,
+        "pseudocolor_hotspot": 3604,
+        "gray_hotspot": 4570,
+        "crack": 56
+      },
+      "image_keys": 1392,
+      "eo_unchanged": true,
+      "geometry_is_subset_of_baseline": true,
+      "fixed_hotspot_reason": true,
+      "official_format_check": "passed exit 0",
+      "samples": {
+        "309": 29,
+        "280": 17,
+        "075": 10,
+        "013": 22,
+        "259": 18,
+        "400": 1
+      },
+      "upload_status": "not confirmed"
+    }
+  },
+  "development_uncertainty": {
+    "seed": 0,
+    "replicates": 1000,
+    "zero_positive_replicates": 107,
+    "scene_groups": 11,
+    "positive_groups": {
+      "2": 0,
+      "6": 0,
+      "11": 0,
+      "15": 9,
+      "26": 0,
+      "35": 77,
+      "37": 0,
+      "41": 0,
+      "43": 0,
+      "47": 0,
+      "59": 0
+    },
+    "delta_ap_95_percentile": [
+      -0.0210839577797839,
+      0.12204672790541497
+    ],
+    "delta_f1_95_percentile": [
+      0.0,
+      0.287085546681508
+    ],
+    "scope": "Development scene bootstrap; zero-positive draws retained as zero delta; not hidden-test uncertainty",
+    "interpretation": "Few positive scene groups limit generalization conclusions."
+  },
+  "upload_evidence": "User reported official scores for primary candidate; no upload performed by agent. Alternate candidate upload status unknown."
+}
