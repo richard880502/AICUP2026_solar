@@ -25,6 +25,8 @@ import torchvision.models.detection.anchor_utils
 import torchvision.ops
 from transformers.models.dinov2 import modeling_dinov2
 
+from pvdefect.models import batch_resolution
+
 
 class ThermalBackbone(torch.nn.Module):
     """Adapts local AnyThermal patch tokens to a detector feature map.
@@ -395,10 +397,13 @@ def train_epoch(
     loader: Any,
     optimizer: Any,
     arguments: argparse.Namespace,
+    resolution_generator: torch.Generator | None = None,
 ) -> float:
     """Runs supervised optimization, optionally stopping after smoke steps."""
     model.train()
     total = 0.0
+    if resolution_generator is not None:
+        arguments.resolution_counts = {}
     for step, (images, targets, _) in enumerate(loader):
         images = [image.to(arguments.device) for image in images]
         device_targets = []
@@ -407,7 +412,16 @@ def train_epoch(
                 {key: value.to(arguments.device) for key, value in row.items()},
             )
         optimizer.zero_grad(set_to_none=True)
-        losses = model(images, device_targets)
+        losses, selected_size = batch_resolution.training_forward(
+            model,
+            images,
+            device_targets,
+            resolution_generator,
+        )
+        if selected_size is not None:
+            arguments.resolution_counts[selected_size] = (
+                arguments.resolution_counts.get(selected_size, 0) + 1
+            )
         loss = sum(losses.values())
         if not torch.isfinite(loss):
             raise ValueError("Nonfinite supervised training loss")

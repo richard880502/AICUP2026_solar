@@ -146,8 +146,10 @@ def train(arguments: Any) -> None:
         "encoder_frozen": True,
     })
     model.backbone.encoder.requires_grad_(False)
-    initial_digest = encoder_digest(model)
-    initial_neck = model.backbone.neck.weight.detach().cpu().clone()
+    initial = {
+        "encoder": encoder_digest(model),
+        "neck": model.backbone.neck.weight.detach().cpu().clone(),
+    }
     optimizer = train_anythermal_detector.make_optimizer(
         model,
         arguments.learning_rate_scale,
@@ -158,9 +160,12 @@ def train(arguments: Any) -> None:
             validation,
             arguments.device,
         ),
-        "encoder_sha256": initial_digest,
+        "encoder_sha256": initial["encoder"],
     })
     best = -1.0
+    resolution_generator = None
+    if arguments.batch_resolution:
+        resolution_generator = torch.Generator().manual_seed(arguments.seed + 1)
     for epoch in range(1, arguments.epochs + 1):
         started = time.monotonic()
         loss = train_anythermal_detector.train_epoch(
@@ -168,12 +173,13 @@ def train(arguments: Any) -> None:
             loader=loader,
             optimizer=optimizer,
             arguments=arguments,
+            resolution_generator=resolution_generator,
         )
         if arguments.smoke_steps:
-            if encoder_digest(model) != initial_digest:
+            if encoder_digest(model) != initial["encoder"]:
                 raise ValueError("Frozen encoder changed during smoke")
             if torch.equal(
-                initial_neck,
+                initial["neck"],
                 model.backbone.neck.weight.detach().cpu(),
             ):
                 raise ValueError("Detector neck did not update during smoke")
@@ -181,13 +187,14 @@ def train(arguments: Any) -> None:
                 "loss": loss,
                 "encoder_unchanged": True,
                 "neck_updated": True,
+                "training_sizes": getattr(arguments, "resolution_counts", {}),
                 "peak_memory_bytes": torch.cuda.max_memory_allocated(
                     arguments.device,
                 ),
             })
             print("MANUAL_LOCAL_SMOKE_PASS", flush=True)
             return
-        report = evaluate(
+        report: dict[str, Any] = evaluate(
             model,
             validation,
             arguments.device,
@@ -198,7 +205,8 @@ def train(arguments: Any) -> None:
             "seconds": time.monotonic() - started,
             "steps_per_epoch": len(loader),
             "old_source_macro_ap50": (report["external"] + report["csd"]) / 2,
-            "encoder_unchanged": encoder_digest(model) == initial_digest,
+            "encoder_unchanged": encoder_digest(model) == initial["encoder"],
+            "training_sizes": getattr(arguments, "resolution_counts", {}),
         })
         if not report["encoder_unchanged"]:
             raise ValueError("Frozen encoder parameters changed")
@@ -229,6 +237,7 @@ def main() -> None:
     parser.add_argument("--min-size", type=int)
     parser.add_argument("--max-size", type=int)
     parser.add_argument("--train-min-sizes", type=int, nargs="+")
+    parser.add_argument("--batch-resolution", action="store_true")
     parser.add_argument(
         "--content-scales",
         type=float,

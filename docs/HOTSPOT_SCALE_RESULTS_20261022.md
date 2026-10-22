@@ -108,6 +108,41 @@ uses `scripts/tools/sync_resolution_training_20261023.sh` to copy metadata
 and only immutable completed checkpoints, with SHA256 verification.
 Original user GPU services and GPU1 are untouched.
 
+### Separating per-image resize from batch padding
+
+Inspection of the installed torchvision source on both hosts confirms that
+`forward` calls `resize` for each image, each training `resize` samples a
+min_size, then `batch_images` pads to the largest dimensions in that batch.
+Consequently the existing `mixed` arm samples **per image**. A small image
+can be padded to the token grid needed by a larger peer, whereas batch1
+inference does not have that peer. This is a possible confound, not proof of
+the cause of any result. Existing control/mixed runs remain unchanged.
+
+An additional `batch_mixed` arm uses the same sizes448/672/896 but chooses
+one min_size for the entire batch. `pvdefect/models/batch_resolution.py`
+temporarily fixes that size for the supervised forward and restores the
+original tuple in a finally block. A dedicated CPU generator seeded with
+training seed+1 isolates the resolution draw from augmentation RNG. Native
+behavior is preserved when no generator is passed. This still allows the
+ordinary padding caused by differing image aspect ratios.
+
+`--batch-resolution` enables this path. Each training epoch records its
+actual size histogram, and evaluation remains fixed448. Runtime checks with
+real torchvision transforms verified uniform sizes within batches, all
+three sizes across repeated draws, RNG isolation, exception restoration and
+default passthrough. The GPU smoke passed three updates, unchanged encoder
+and updated neck, with sizes896once/672twice and peak allocated2,060,752,896
+bytes. Full epoch histograms will audit exposure beyond this short smoke.
+
+It runs on78 GPU0 as `pv-batch-resolution-training-20261023.service` via
+`scripts/tools/run_batch_resolution_20261023.sh`. The independent local
+`pv-batch-resolution-sync-20261023.service` uses the backward-compatible
+optional arm/unit/held arguments of `sync_highres_position_20261023.sh`,
+waiting for the final held-view report before hashing/copying last.pt.
+All three training arms have the same dataset, parent, update budget and
+fixed native evaluation recipe. This extra arm tests the padding confound;
+it is not yet evidence of improvement.
+
 ## Candidate text, replay and implementation checks
 
 High-resolution research control is separately available as
