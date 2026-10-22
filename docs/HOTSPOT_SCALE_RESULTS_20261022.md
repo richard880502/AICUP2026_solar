@@ -166,8 +166,16 @@ local shape/scale diagnostic through units
 `pv-resolution-mixed-scale-20261023.service`. This provides local target
 matching and normal-source counts alongside panel classification, rather
 than treating any box inside an abnormal panel as a correct heat detection.
-The batch-synchronized arm is still training, with actual per-epoch
-resolution counts saved; epoch4 used896/672/448 for31/38/27batches.
+The batch-synchronized arm subsequently completed all15epochs, with actual
+per-epoch resolution counts saved; epoch4 used896/672/448 for31/38/27batches.
+Its OOF F1 is.68344 and historical AP/F1 is.38551/.51389. Batch1 paired-view
+F1 is.51389/.15385 for native/half gray, and.58519/.18987 for INFERNO.
+Synchronization did not produce a better general model and was not promoted.
+
+The next frozen-detector investigation, including exact heat-mask panel
+ownership, scene-excluded stress tests, fresh synthetic judge-training views
+and source-weight controls, is recorded in
+[SYNTHETIC_PANEL_JUDGE_20261022.md](SYNTHETIC_PANEL_JUDGE_20261022.md).
 
 ## Candidate text, replay and implementation checks
 

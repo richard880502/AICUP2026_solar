@@ -5,8 +5,8 @@ Example:
 
 The frozen detector supplies all evidence. Synthetic fit backgrounds share
 official scene folds. Calibration scenes never contribute synthetic fit rows
-or threshold selection. Each source receives half the native sample mass,
-with the native class prior preserved separately within both sources.
+or threshold selection. The native class prior is preserved within each
+source; an explicit synthetic mass controls its contribution.
 """
 
 import argparse
@@ -23,8 +23,14 @@ from scripts.analysis import hotspot_improvement_common
 from scripts.analysis import synthetic_panel_stress
 
 
-def source_weights(truth: np.ndarray, source: np.ndarray) -> np.ndarray:
-    """Preserves native class mass while sharing it equally across sources."""
+def source_weights(
+    truth: np.ndarray,
+    source: np.ndarray,
+    synthetic_mass: float = 0.5,
+) -> np.ndarray:
+    """Preserves native class mass with an explicit synthetic contribution."""
+    if not 0 < synthetic_mass < 1:
+        raise ValueError("Synthetic mass must be strictly between zero and one")
     weights = np.zeros(len(truth), dtype=float)
     for label in (0, 1):
         native_count = int(np.sum((truth == label) & (source == 0)))
@@ -34,15 +40,16 @@ def source_weights(truth: np.ndarray, source: np.ndarray) -> np.ndarray:
             selected = (truth == label) & (source == origin)
             if not selected.any():
                 raise ValueError("Each source must contain both classes")
-            weights[selected] = native_count / (2 * selected.sum())
+            fraction = synthetic_mass if origin else 1 - synthetic_mass
+            weights[selected] = fraction * native_count / selected.sum()
     return weights
 
 
 def fit_classifier(data: dict[str, Any], selected: np.ndarray) -> Any:
-    """Keeps effective C0.1 and equal source/class loss contributions."""
+    """Keeps effective C0.1 and balanced class loss within each source."""
     truth = data["y"][selected]
     source = data["source"][selected]
-    weights = source_weights(truth, source)
+    weights = source_weights(truth, source, data["synthetic_mass"])
     native = truth[source == 0]
     loss = weights.copy()
     for label in (0, 1):
@@ -156,7 +163,9 @@ def result_report(inputs: Any, data: Any, fitted: Any) -> dict[str, Any]:
         inputs[1], calibration,
     )
     threshold = fit_anythermal_panel_judge.choose_threshold(
-        data["y"], oof, source_weights(data["y"], data["source"]),
+        data["y"],
+        oof,
+        source_weights(data["y"], data["source"], data["synthetic_mass"]),
     )
     report: dict[str, Any] = {
         "threshold": threshold,
@@ -176,7 +185,8 @@ def result_report(inputs: Any, data: Any, fitted: Any) -> dict[str, Any]:
         "training_oof": {},
         "synthetic_fit_panels": len(inputs[2]),
         "synthetic_calibration_panels": len(calibration),
-        "weight_policy": "half mass/source; native prior; balanced loss",
+        "weight_policy": "explicit source mass; native prior; balanced loss",
+        "synthetic_mass": data["synthetic_mass"],
         "geometry_policy": "generator vertex order; original coordinates",
         "scope": "Research; classifier OOF, detector ancestry is shared",
         "inputs": {},
@@ -197,7 +207,7 @@ def provenance(options: Any) -> dict[str, str]:
     """Pins every feature and protocol input used in this fit."""
     result = {}
     for key, path in vars(options).items():
-        if key == "output":
+        if key == "output" or not isinstance(path, pathlib.Path):
             continue
         if path.is_dir():
             path /= (
@@ -212,6 +222,7 @@ def run(options: Any) -> None:
     """Saves a research classifier without modifying scored submissions."""
     inputs = load_rows(options)
     data = matrices(*inputs[1:])
+    data["synthetic_mass"] = options.synthetic_mass
     fitted = fit_folds(data)
     report = result_report(inputs, data, fitted)
     expected = hotspot_improvement_common.read(
@@ -238,6 +249,7 @@ def main() -> None:
     """Requires explicit independent fit/calibration inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
     torch.set_num_threads(1)
+    parser.add_argument("--synthetic-mass", type=float, default=0.5)
     cli.add_required_paths(
         parser,
         (
