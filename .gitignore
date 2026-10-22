@@ -57,3 +57,9 @@ data/external/
 
 # judgments / pool derived from test images
 outputs/experiments/vlm/
+
+# external-source inspection paired with competition test images
+outputs/experiments/external_domain_probe_20261018/nearest_pairs.jpg
+
+# local image-derived manual-hotspot artifacts; publish metadata separately
+outputs/experiments/manual_local_hotspots_20261022/

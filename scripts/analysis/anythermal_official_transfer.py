@@ -42,7 +42,12 @@ def official_samples(
         ),
     )
     if any(
-        row["source"] not in ("external", "csd") for row in manifest["train"]
+        row["source"] not in (
+            "external",
+            "csd",
+            "india_color",
+            "india_gray",
+        ) for row in manifest["train"]
     ):
         raise ValueError("Transfer proxy requires external-only training")
     identifiers = set()

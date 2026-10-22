@@ -1,0 +1,19 @@
+{
+  "scripts/analysis/analyse_manual_colour_stress.py": "8a2cb51147543fa12dc30d9c12f967af645c430455aac9222dcbd35d1aac7975",
+  "scripts/analysis/anythermal_official_transfer.py": "ec2117531add9a43698ecad21b3dd4be300f1d83d18f1542c0af80ceca1bb0b3",
+  "scripts/analysis/evaluate_manual_held_judge.py": "93e0785941e9b0b051a16bc57f489fbf5233926878a4e91246d179557a010199",
+  "scripts/analysis/evaluate_manual_local_hotspots.py": "d7623de52829f5c229b801497620365e4b6f048e722d5238e475c759275132da",
+  "scripts/analysis/evaluate_shared_update_ablation.py": "b2572db6407bd3fa0ffebf395fa410ddc1fb3da86604e858523b14323c0cdf73",
+  "scripts/analysis/fit_anythermal_panel_judge.py": "a30b9687c16d28c0f47d809278641a09e310592bee8ed15f1321c096a412cd9a",
+  "scripts/analysis/fit_joint_panel_judge.py": "40a94404247ba15307679f2365b2887ab5eeb1666d58dcf2dd1c6d162c486b14",
+  "scripts/analysis/fit_manual_paired_judge.py": "59fa262d3118a5653dec262188d4853aa49c4ca023953b8bc59fda3336aa6b5a",
+  "scripts/analysis/hotspot_improvement_common.py": "869e0f9fddd0c6e00d58ae32f6a3e982cf4abbc09c5eb14c49861b21b571adc0",
+  "scripts/analysis/review_india_mil_submission.py": "da30e9c5be3428f9db8128960fe2379c9cb283c8e5259f1d75c198f2f5c2703a",
+  "scripts/pipeline/cache_hotspot_improvement.py": "7497a3a13af46d400489e78a3e0a682ec56dc214269c2a0f490405e19ef4d1b5",
+  "scripts/pipeline/hotspot_mil_candidate.py": "a0c8c4c5310b2710bede6841389d98f1149d6ffa3f3c2c42d69223eeabdebada",
+  "scripts/pipeline/prepare_manual_local_hotspots.py": "6318edb2fb14c2e735c89b167ae07a3bbe13ceca3ef956e94a6c3add0fdb855f",
+  "scripts/pipeline/train_anythermal_detector.py": "f8d5b676344ef98728e4baea98f727ebfd2010e4fda4e3a05b676192df354d47",
+  "scripts/pipeline/train_anythermal_segmentation.py": "07475960b02fa6007cc7b8036fc229e9411fa8b79f2920faa3de07dbbdb67b83",
+  "scripts/pipeline/train_manual_local_hotspots.py": "8d769dbbe68a1c7d4df78bd049f0e5fa0711c8e9d2207dc79a4dd45a3b5f486a",
+  "scripts/text/replay_cached_text.py": "99519661765ad3e15263b5b4e18d17850ca26ed8aa48a1fe6e5ebb8e7e6c72e1"
+}

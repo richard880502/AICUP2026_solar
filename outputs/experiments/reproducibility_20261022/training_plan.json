@@ -1,0 +1,35 @@
+{
+  "parent": "outputs/checkpoints/anythermal_solar_csd_local_roi14_b8/best.pt",
+  "parent_sha256": "2253e4a1a7e881f935490b197fd2a6e58092630afe8a0b113f558128f7baaabd",
+  "arms": [
+    "augmented",
+    "control"
+  ],
+  "epochs": 15,
+  "batch": 8,
+  "steps_per_epoch": 96,
+  "updates_per_arm": 1440,
+  "head_learning_rate": 2.5e-05,
+  "encoder_frozen": true,
+  "train_real_originals": 273,
+  "train_real_repeated_views_augmented": 384,
+  "train_manual_views_augmented": 384,
+  "manual_unique_geometries_train": 192,
+  "manual_gray_views_train": 192,
+  "manual_colour_views_train": 192,
+  "manual_positive_views_train": 288,
+  "manual_negative_views_train": 96,
+  "classifier": "Old nine-feature balanced logistic C0.1; official834 grouped5fold OOF threshold; historical final212 diagnostic",
+  "primary_checkpoint": "fixed epoch15 last.pt",
+  "source_sha256": {
+    "scripts/pipeline/prepare_manual_local_hotspots.py": "6318edb2fb14c2e735c89b167ae07a3bbe13ceca3ef956e94a6c3add0fdb855f",
+    "scripts/pipeline/train_manual_local_hotspots.py": "693c3150d21a7ebf06f3a0836708ade04c0ba5fa55542d78c0541eab4e59730f",
+    "scripts/analysis/evaluate_manual_local_hotspots.py": "9629c6131bfacd905eaa460d6de47ff52c1d5cfcbc6ba228316c2fea2fc24cc8",
+    "scripts/tools/run_manual_local_hotspots_20261022.sh": "5e0824c6a82e2df0846fef0ace1f47afa28feae34ce24411519e3bd9c37fb2d9",
+    "scripts/analysis/evaluate_manual_held_judge.py": "39bb7b54f074c4c39afd53431b609d1dd187d7f9349568a32d541cf913378e00",
+    "scripts/tools/run_manual_held_judge_20261022.sh": "e23ed9e7f7932326c0439a5243c7b60022f0b3aa0fb3be4a0486bd81eaeeb4de",
+    "scripts/tools/finish_manual_local_hotspots_20261022.sh": "51eabfed20938164d3b9cbc7a8e5e4ff7eb112ad12107ef3d4c7d9d0424fb073",
+    "scripts/analysis/fit_manual_paired_judge.py": "2d09678ac82e73c14bd4998f23a2267d8b37ae24709735e572f2986a50f341e2",
+    "scripts/tools/run_manual_paired_judge_20261022.sh": "334739ac30781f94649cd5e6d9962e8b32798913acc71edcec931a8c7b15e6e7"
+  }
+}

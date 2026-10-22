@@ -2,7 +2,11 @@
 
 用法：從專案根目錄執行（`python scripts/<資料夾>/<檔名>.py`，需要時設 `PYTHONPATH=.:scripts/pipeline:scripts/analysis`）。
 狀態：**主線** = 產生目前最佳提交所需；**實驗** = 做過、結果有記錄（成功或失敗）；**封存** = 早期方法，已證實無效，只留作紀錄（結論見 `docs/REMOVED_METHODS.md`、`docs/EXPERIMENT_LOG.md`）。
-目前最佳 = #29（hotspot 由 Claude 目視判斷，見 `docs/METHOD_REPORT_v29.md`）；可程式化重現的最佳 = #25（見 `docs/METHOD_REPORT_v25.md`）。
+目前最佳 = manual_local15_text8287.json（2026-10-22，hotspot .46318、
+TIoU .75184、TEXT .99035）。定位為純模型，VLM只選成因。
+主流程：prepare_manual_local_hotspots → train_manual_local_hotspots →
+evaluate_manual_local_hotspots；已凍結文字可用scripts/text/replay_cached_text.py
+精確重播。前置資料、命令與限制見docs/MANUAL_LOCAL_REPRODUCIBILITY_20261022.md。
 
 ## pipeline/（資料、訓練、推論）
 
@@ -38,6 +42,9 @@
 | `rule_features_train.py`、`rule_test_eval.py`、`rule_candidate.py` | 零參數的「局部異常」規則（面板減鄰居中位數、再減大範圍低頻）：在 train 全部面板上評估、在 test 上對照 #29、與模型共識相乘產生確定性候選檔 | 實驗（無標籤、可複現；候選待上傳驗證） |
 | `vlm_auto.py` | 用開源 VLM（本地 Qwen2.5-VL 3B；vLLM 容器 Qwen3-VL-30B）自動判斷面板小圖 | 實驗（3B 零樣本 AUROC 0.81，不足；30B 因顯卡被佔用尚未能測） |
 | `fuse_hotspots.py` | 兩個模型的熱點聯集／合議 | 實驗（#28，無益） |
+| `dedup_same_label.py` | 刪除同類幾乎完全重疊（IoU≥0.9）的 IR 物件，保留熱點／面板雙胞胎 | **主線**（+0.008 F1_TIoU，官方一對一配對） |
+| `vlm_pool_newmodel.py` | 新模型抓到、但 #29 沒看過的面板 → 判斷池 | 實驗（741 片已判斷，未組成候選） |
+| `polygon_fit_eval.py` | 保留集上面板多邊形與 GT 的 IoU（多種形狀） | 實驗（IoU 已 0.97，無改進空間） |
 | `panel_cls_candidates.py`、`panel_cls_candidate.py` | 用面板分類器分數重新標籤 #25 的面板（兩個檔案內容相近，後者非本次對話所寫，已保留） | 實驗 |
 | `det_relabel_candidate.py` | detection 偵測框對應回 #25 面板 → 候選檔 | 實驗（待驗證） |
 | `panel_feature_space.py` | 面板 DINOv3／手工特徵 + UMAP（train vs test 域差異） | 實驗（發現偽彩色是另一個域） |
@@ -46,7 +53,17 @@
 | `collect_results.py`、`eda.py`、`domain_shift.py`、`panel_embedding_shift.py`、`test_shift_examples.py`、`dino_test_compare.py`、`crack_to_hotspot_val.py`、`roi_hotspot_eval.py`、`fp_inspect.py`、`quad_fit_check.py` | 早期 EDA／診斷 | 封存 |
 
 ## text/、tools/
-`text/`：F1_TEXT 的原因說明（`text_baseline.py`、`text_knn_choice.py`、`text_taxonomy.py`、`make_text_choice.py`）；`tools/hf_download.py`：下載外部資料／權重。
+`text/`：F1_TEXT 的原因說明。
+
+| 檔案 | 用途 | 狀態 |
+|---|---|---|
+| `vlm_zeroshot_eval.py` | 視覺語言模型零樣本看圖選成因群組；訓練集代理評估 | **主線**（總分最佳的文字方法，F1_TEXT 0.8795） |
+| `text_candidate.py` | 只改提交檔的 `reason`（`--mode vlm`／`rule_hot`／`rule_all`／`gbm`），框逐物件不變並跑官方檢查 | **主線** |
+| `fewshot_eval.py` | 選句策略離線比較（固定句／規則／梯度提升／few-shot），官方 F1_TEXT 規則的代理分數；`features()` 被 `text_candidate.py` 共用 | 實驗 |
+| `crossmodal_rule_eval.py` | 跨模態規則的早期代理估算（`--rescale` 為官方設定） | 封存 |
+| `text_baseline.py`、`text_knn_choice.py`、`text_taxonomy.py`、`make_text_choice.py` | 早期固定句、CLIP kNN、分群與 VLM 選句 | 封存 |
+
+`tools/hf_download.py`：下載外部資料／權重。
 
 ## 目錄約定（不在 git）
 `data/raw`（比賽原始資料）、`data/processed`（YOLO 資料集、灰階 test）、`data/cache`（可重建的快取）、`data/external`（PV-HSD）、`weights/`（預訓練權重）、`outputs/checkpoints`（訓練結果）、`outputs/submissions/{uploaded,candidates}`（上傳過／候選提交檔）、`outputs/predictions`（偵測原始輸出）。

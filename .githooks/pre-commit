@@ -12,6 +12,7 @@ if [[ ${#python_targets[@]} -eq 0 ]]; then
 fi
 
 export PYTHONPATH="$project_root${PYTHONPATH:+:$PYTHONPATH}"
+# Dynamic OpenCV bindings lack introspection stubs; runtime data audits cover them.
 .venv/bin/pylint --max-line-length=80 \
-    --ignored-modules=torch,torchvision,transformers "${python_targets[@]}"
+    --ignored-modules=torch,torchvision,transformers,cv2 "${python_targets[@]}"
 .venv/bin/mypy --ignore-missing-imports "${python_targets[@]}"

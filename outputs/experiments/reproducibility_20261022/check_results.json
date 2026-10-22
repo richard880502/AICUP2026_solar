@@ -1,0 +1,22 @@
+{
+  "pylint": {
+    "result": "10/10",
+    "targets": 17,
+    "arguments": "--max-line-length=80 --ignored-modules=torch,torchvision,transformers,cv2"
+  },
+  "mypy": {
+    "result": "Success",
+    "targets": 17,
+    "arguments": "--ignore-missing-imports"
+  },
+  "pre_commit_hook": "enabled .githooks; previous user-authorized alternative to unavailable Redmine infra",
+  "geometry_replay": "all candidate objects/fields identical after classifier refit",
+  "scored_text_replay": "1937 frozen VLM answers restore exact submitted JSON SHA256",
+  "scored_sha256": "6dc9354bfcea786d194161fb5c60a0d2881130cd6b5a1924015e029a3503cee9",
+  "submission_reorganisation": {
+    "files": 172,
+    "deleted": 0,
+    "all_original_hashes_unchanged": true
+  },
+  "scope": "No new15epoch training was repeated; no cross-hardware bitwise training claim"
+}

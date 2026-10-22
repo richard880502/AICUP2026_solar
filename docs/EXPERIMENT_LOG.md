@@ -606,8 +606,8 @@ pvdefect/cli.py消除重複宣告，未新增任何code-level disable。
 使用者未再次提供檔名或提交編號，檔案對應依對話脈絡記錄。
 F1_TEXT 0.69311，F1_TIoU 0.74356，crack 0.90360，
 hotspot 0.43993，solar_panel 0.88715。
-相比既有官方最佳 0.74779，總分低 0.00423，hotspot 低 0.00634，
-solar_panel 低 0.00635；相比外部增量 YOLO，總分升 0.02167，
+相比既有官方最佳 F1_TIoU 0.74779，F1_TIoU 低 0.00423，hotspot 低 0.00634，
+solar_panel 低 0.00635；相比外部增量 YOLO，F1_TIoU 升 0.02167，
 hotspot 升 0.05853。原官方最佳仍保留。
 這證實整體新版流程在隱藏測試的表現，不能單獨歸因於 backbone、
 外部資料或判斷層；目前沒有相同條件消融。無語言模型異常判斷，
@@ -719,3 +719,880 @@ SHA256 `8fb8632d78a8ed7a8d8a38162eed1ed950382c97946c16576f29c768045dc40c`。
 是否改善；當前沒有AIdea上傳／評分工具。目標未宣稱完成。
 本輪未修改Python原始碼，沒有重跑pylint/mypy；原三檔10/10與mypy成功
 紀錄仍在anythermal_crop_checks_final.log，第三方分析限制如前述。
+
+## 2026-10-18 外部來源與原始熱訊號研究
+
+使用者指示繼續研究；保留已驗分0.74356純模型，不採用未驗分的新影像
+判斷頭。方向改為新增可追溯的局部熱點監督與保留框的熱訊號重渲染。
+完整證據見docs/EXTERNAL_THERMAL_DOMAIN_20261018.md。
+
+印度三份ZIP以Range讀取72張原圖，並在目錄找到1353份JSON。
+抽查9份LabelMe內嵌PNG與15個F1矩形；作者轉換程式將F1映射class0。
+967份JSON有同路徑非空JPEG候選，尚未全量核對。
+一例已確認原JPEG與內嵌PNG解碼像素完全相同，抽出640×512 uint16
+原始熱像，再渲染灰階並保持原有兩個F1框。沒有作攝氏溫度校正。
+9張與Solar／CSD無完全相同的解碼像素，但未排除其他變形或場址重複。
+
+希臘353張僅252張解碼內容唯一；只有class0面板框，共26678框。
+背景實驗跳過2張缺少標註的圖，351張各生成灰階黑底、INFERNO黑底，
+共702張，框內灰階像素與已存在PNG均核對一致。
+正式配平距離改用解碼像素去重，避免浮點批次差異使重複圖片被多算。
+
+本輪尚未用新來源訓練偵測器，也沒有新的官方TIoU或候選提交。
+
+## 2026-10-18 India 增量與場景平衡
+
+前節「尚未訓練」為較早研究階段狀態。兩組15輪增量訓練與完整測試
+推論現已完成，詳見 outputs/experiments/india_transfer_20261018/README.md。
+
+使用者回報 paired 未平衡版（2808 hotspot）的正式成績：
+- 檔案：outputs/submissions/candidates/final_official_anythermal_india_paired_20261018_dedup_same.json
+- SHA256：d3c4ee1a10dce52f1d963a694a06742fe88592a11c34d6a72334bd7c35210128
+- F1_TEXT 0.69311；F1_TIoU 0.72857。
+- TIoU_crack 0.90360；TIoU_hotspot 0.39952；TIoU_solar_panel 0.88258。
+- 比舊純模型 F1_TIoU 0.74356、hotspot 0.43993 退步；不替換已得分基準。
+- 此成績不屬於 color_control 或 scene_balanced 版本。
+
+場景平衡判定器已由訓練分組 nested CV 選出（未使用上述正式分數選擇），
+paired nested F1 0.16627→0.29202，固定驗證 F1 0.33400→0.47293。
+候選 final_official_anythermal_india_paired_scene_balanced_20261018_dedup_same.json
+共2175 hotspot，主辦方格式檢查1392/1392通過，EO預測核對完全相同。
+SHA256 b0641eff18e3d7a55e936342a265012567403d6df9985921f7c090201219174e。
+尚無正式成績，不將本地驗證提升解讀為比賽提升。
+
+## 2026-10-18 視覺判定與保留舊版補檢
+
+3x3 token attention完成statistics/spatial/context三組，固定10輪、5-fold
+scene OOF。詳見 outputs/experiments/anythermal_spatial_20261018/README.md。
+Context固定驗證F1 .94318、偽彩色壓力F1 .94798，但實際test只156個hotspot；
+spatial只有38個。未採用直接替換。打亂同圖面板特徵使context驗證F1降至
+.01342，證實依賴對應影像；±10%框邊界擾動F1 .93785，不能解釋主要落差。
+
+改作原純模型OR視覺補檢，門檻不變。訓練OOF優先選spatial：.36441→.42322，
+固定驗證 .42520→.43229。產出original_plus_visual_spatial_20261018候選，
+2152 hotspots（舊2126全保留，新增26）。Context對照2200（新增74）。
+均沿用舊幾何、異常成因與EO不變，主辦方格式1392/1392通過，未上傳、未得分。
+
+## 2026-10-18 追加15輪偵測器完整提交鏈完成
+
+兩組feature→scene-balanced judge→696張test→submission→official check
+均exit0，詳見 outputs/experiments/india_restart_transfer_20261018/summary.json。
+彩色組1940 hotspot，paired1911，均保留EO與56crack，1392/1392格式通過。
+匹配scene-balanced判定器後，彩色組OOF F1 .24796→.34409、valid
+.45970→.50625；paired OOF .31894→.21680、valid .47293→.49848。
+本輪優先彩色組，不能只依paired驗證增加就採用。正式成績尚未回報。
+此兩份不是2152-hotspot視覺補檢候選，registry已分別記錄路徑與SHA256。
+
+追加偵測器nested訓練場景確認：同5outer/4inner、相同scene-balanced judge，
+舊權重F1 .27824（重現先前audit），paired restart .22274，color restart
+.34483。未使用固定212驗證圖。支持優先測試1940-hotspot候選，尚無正式分數。
+
+relative視覺版完整鏈exit0：OOF F1 .63539、gray valid .87629、偽彩色
+.94972，但actual test僅132 hotspot。1392/1392格式通過，未正式提交；
+不採直接替換，不根據test數量降低門檻。共同特徵偏移不變性不足以解決
+真實test落差。現階段仍優先1940-hotspot彩色restart候選與舊版視覺補檢。
+
+## 2026-10-18 India新資料多樣性對照啟動
+
+新增Plot16/17各64張，共128張，完整F1與JPEG/annotation/raw TIFF對齊驗證，
+與既有train/valid exact-pixel去重後保留128。expanded192張India unique，
+repeat_control64張重複，兩組657 train exposures、相同174 valid。
+已啟動GPU0/1訓練程序，各15輪，同color-restart best起始權重；完整自動鏈
+接official transfer/judge/test/submission/format。不是已完成的成績提升。
+
+## 2026-10-19 狀態補記：純模型基準、YOLO 依賴與新資料對照
+
+目前已取得正式成績的純模型最佳候選仍為
+`outputs/submissions/candidates/final_official_anythermal_local448_panel_judge_dedup_same.json`。
+共2126個hotspot，F1_TIoU .74356、hotspot .43993、crack .90360、
+solar_panel .88715、F1_TEXT .69311。這是純模型最佳，不是所有方法最佳。
+
+流程依賴需區分：AnyThermal偵測器與面板判斷模型決定IR熱點，
+不使用新版YOLO熱點預測，也不使用語言模型判定熱點；但提交的既有
+面板位置與多邊形沿用先前YOLO流程，基底為
+`outputs/submissions/uploaded/final_official_claude_judged_s2_dedup_same.json`，
+IR標籤重新判斷，EO沿用。因此面板漏框或邊界偏移仍會影響結果，
+不能稱為完全移除YOLO。重新訓練YOLO不會自動修改已產出的候選JSON。
+
+India新資料多樣性對照已完成：expanded與repeat_control各15輪，
+完整推論、judge與1392/1392提交格式檢查均成功，兩組程序exit0。
+實驗根目錄：`outputs/experiments/india_expansion_20261018/`。
+
+| 方法 | 外部驗證macro AP50 | 訓練分組OOF F1 | 固定驗證F1 |
+| --- | ---: | ---: | ---: |
+| 新增128張India圖片 expanded | .05064 | .33598 | .43200 |
+| 重複原有India圖片 repeat_control | .05383 | .38535 | .49840 |
+
+起始權重的相同外部驗證macro AP50為 .05669。上述均為本地指標，
+不是正式TIoU；現階段不支持單純增加這批外部資料就能提升。
+新候選尚無正式成績，不取代已得分基準。
+
+縮放拼接擴增目前只有4張試作圖，未用於模型訓練。
+`outputs/experiments/anythermal_mosaic_pilot_20261018/audit.json`
+記錄284個正常面板與12個熱點，熱點短邊中位數50.54px；
+所有父影像均屬fold0訓練組，座標有效，未混入該fold保留組或固定驗證組。
+尺度差異是待驗證假設，尚不能說拼接有效；歷史YOLO幾何擴增曾退步，
+後續必須保留對照與分組隔離。
+
+本次僅更新Markdown紀錄，未修改Python，未重跑pylint/mypy；未commit或push。
+
+## 2026-10-19 原生patch相對分數與XGBoost對照
+
+使用者建議同圖patch最近鄰分數、等數量排序診斷及多尺度偵測器。
+本輪先完成前兩項，隨後完成雙尺度對照（結果見本節後段）。
+896版既有官方特徵只有7514個驗證面板與max score，缺乏完整訓練統計，
+本輪另行提取完整資料，未直接拿舊驗證報告訓練。
+實驗根目錄：`outputs/experiments/anythermal_patch_20261019/`。
+
+原生patch提取完成：官方1046張26701面板、test696張28090面板。
+沿用凍結local448 encoder，在原生stride14特徵上計算，未使用ROI3x3插值。
+面板bbox相交patch作為query；同圖面板patch聯集扣除所有query patch
+作為memory，包含排除重疊面板共享patch，避免自匹配距離為零。
+memory不依標籤篩選，並非保證正常。L2正規化後取cosine最近鄰距離的
+最大值，再計算同圖排名，共新增2特徵。官方缺少memory為0，test為2。
+此為PatchCore啟發的方法，非完整PatchCore，也不保證跨域不變。
+
+固定4組配置，scene/class weights皆僅由各fit組計算，5 outer scene folds，
+每個outer的門檻由4 inner folds選出。固定212驗證圖不參與選模型或門檻。
+四組均不設detector-hit gate，9特徵對照也採相同規則，不能將gate差異
+誤算成新增patch特徵的效果。XGBoost固定150棵depth2樹、lr .03、
+min_child_weight20、lambda10、alpha1，未依驗證或test調參。
+
+| 分類器 | 特徵數 | nested訓練F1 | 固定驗證F1 | 固定驗證AP |
+| --- | ---: | ---: | ---: | ---: |
+| Logistic Regression | 9 | .27824 | .39899 | .34679 |
+| Logistic Regression | 11 | .15657 | .26514 | .36550 |
+| XGBoost | 9 | .39750 | .41910 | .30410 |
+| XGBoost | 11 | .38367 | .36937 | .29922 |
+
+本輪優先XGBoost9，新增patch未帶來更高nested F1，不採11特徵為主候選。
+XGBoost9的驗證AP低於匹配LR，且未超過舊已得分版驗證F1 .42520；
+所以本地nested進步不能視為已提升正式TIoU。
+完整模型、threshold與fold群組名單見 `judges/report.json`。
+
+等數量診斷固定每組test選2126片：原版1410彩色/716灰階；
+spatial為1359/767、與原版重疊915；context為1221/905、重疊785；
+relative為1119/1007、重疊675。這些僅證明排序選擇不同，無test真值，
+不能從重疊低推論排序差，也不能證明只壞在機率門檻。
+此top2126僅診斷，未用作新候選選片門檻。
+精確對應早期118/174預測的appearance版本亦已補查：各取2126片，
+appearance重疊952（1127彩色/999灰階），augmented重疊982
+（1072彩色/1054灰階）。沿用已保存機率，包含當時detector-hit gate。
+先驗證舊未去重baseline SHA256，再以真實幾何對照；未混用object索引。
+
+新增3支Python程式分別執行pylint與mypy，最終均為10/10與無型別問題；
+指令使用 `--max-line-length=80 --ignored-modules=torch,torchvision,transformers`
+及 `mypy --ignore-missing-imports`。未新增disable。原生patch自匹配排除、
+共享patch、無memory及邊界合成檢查通過。初次提取遇未定義變數，
+修正後重跑兩組並成功；attempt logs保留。未正式提交、未commit/push。
+
+候選已完成：
+`outputs/submissions/candidates/final_official_anythermal_xgboost9_20261019_dedup_same.json`。
+SHA256 `ecb0410cf8d46ae4cc15516f116b8c07bf80eb220a7b751e7d63b2f086c73fcc`。
+共2540個hotspot（彩色1921、灰階619），與舊純模型重疊1897，
+新增643、移除229；門檻 .8565600514411926，由訓練OOF固定。
+56個crack與所有EO物件完全不變，幾何是既有baseline的多重集合子集。
+主辦方make_submission.py --check驗證1392/1392，exit0。
+獨立核對見 `candidate_independent_audit.json`，原始全機率見
+`xgboost9_candidate_audit.json`。test309舊11/新10、test003舊1/新0，
+抽樣圖 `xgboost9_vs_scored_reference.jpg` 已檢視；無真值，不判定刪除正確。
+
+### 同日續作：完整雙尺度對照完成
+
+896模型 `anythermal_solar_csd_local_roi14_896_b2/best.pt` 已完成1046張
+官方圖（26701面板）與696張test推論，兩組exit0。官方26701面板依
+image/object唯一識別碼與標籤完整對齊448資料，再串接各9統計特徵。
+兩個偵測器各自訓練、batch與epoch亦不同，結果屬融合實驗，
+不能解讀為單獨改解析度的因果效果。
+與舊896驗證報告7514面板核對：標籤差異0、max score最大絕對差
+7.15256e-7。舊報告無其他統計，回歸核對不涵蓋該等缺失欄位。
+
+固定3組新增配置，沿用相同5 outer/4 inner、weights及模型超參數：
+
+| 方法 | nested訓練F1 | nested訓練AP | 固定驗證F1 | 固定驗證AP |
+| --- | ---: | ---: | ---: | ---: |
+| Logistic18（448+896） | .22528 | .23118 | .55714 | .46865 |
+| XGBoost18（448+896） | .36141 | .28921 | .44086 | .58721 |
+| XGBoost20（雙尺度+patch） | .34917 | .27613 | .46591 | .46298 |
+
+相對XGBoost9（nested F1 .39750、AP .21768），雙尺度的排序AP增加，
+但訓練組內選門檻後的跨場景F1較差。不能簡化成額外特徵毫無資訊，
+也不能只看固定驗證F1 .55714便改推薦。依既定nested F1規則，
+本輪7組配置仍以XGBoost9作候選，未為另外三組產出提交檔。
+完整結果 `multiscale_judges/report.json`，程序exit0。
+新增 `compare_anythermal_multiscale.py` 最終pylint10/10、mypy通過，
+未新增disable。此次4支新增Python均完成必要檢查。
+本輪研究、對照與可提交候選已完成；正式分數仍待使用者提交後回報，
+已評分純模型最佳仍為hotspot .43993的舊local448版。
+
+## 2026-10-19 XGBoost9 正式成績回報：退步，不採用
+
+使用者於預測圖討論後回報XGBoost成績；依對話對應
+`outputs/submissions/candidates/final_official_anythermal_xgboost9_20261019_dedup_same.json`，
+未另提供提交編號或重述檔名。
+F1_TIoU .73292、TIoU_crack .90360、TIoU_hotspot .41145、
+TIoU_solar_panel .88371。此次未提供F1_TEXT，不補填或推算。
+相較已評分純模型基準：F1_TIoU -.01064、hotspot -.02848、
+solar_panel -.00344、crack不變。撤下XGBoost9優先推薦，保留舊local448版。
+
+本地matched nested F1 .27824→.39750未轉化成隱藏測試改善。
+這證實現有分組驗證仍不足以可靠挑選跨域候選；不能僅憑本地較高F1
+認定正式測試較好。本次同時更換分類器、scene weighting與gate政策，
+不能把相對已得分舊版的變化全部歸因於XGBoost演算法本身。
+候選相對舊版新增643、移除229面板，總量多414，但無test逐片真值，
+不能單從預測數斷定哪些新增是誤報、哪些移除是漏檢，亦不能拆出灰階分數。
+新patch與雙尺度尚無正式成績，不能據此把它們判為有效或無效。
+後續避免僅替換分類器並依相同本地分數追高；優先研究域外保留驗證與
+新增/移除樣本的外觀、尺度及偵測證據差異。此為研究方向，尚未完成分析。
+本次只更新紀錄與JSON，未修改Python程式，未重跑pylint/mypy。
+
+## 2026-10-19 完成變動分析、殘差模型與域外保留驗證
+
+完整紀錄：[ANYTHERMAL_RESIDUAL_20261019.md](ANYTHERMAL_RESIDUAL_20261019.md)。
+實驗根目錄 `outputs/experiments/anythermal_residual_20261019/`。
+
+XGBoost新增643／移除229的逐片描述與分層抽樣完成：新增526彩色/117灰階，
+移除15彩色/214灰階。固定有標籤驗證新增TP2/FP57、移除TP4/FP59；
+test無逐片真值，未把影像觀察當成偽標籤或錯誤真值。
+
+新增原生patch異常占比與鄰近面板同ROI位置差異，共6個低維影像分數。
+原版9特徵LR凍結；比較線性offset與32維RBF隨機特徵offset，不使用XGBoost。
+校準全程OOF，頭部不使用基準在自身訓練資料上的擬合分數。
+5個scene外層＋3外觀域＋3尺度域，原圖／INFERNO held-out視圖各自評估。
+域定義只用訓練無標籤描述；分類器變換、擬合與門檻皆在各fit內。
+原尺寸RGB確認834訓練圖無偽彩色，不能聲稱已有真實彩色來源驗證。
+
+匹配本輪協定的原版scene/appearance/scale pooled F1為
+.21672/.25000/.23506；線性直接修正 .31402/.16311/.47589；
+RBF直接修正 .55556/.25641/.36457。直接修正均未通過macro/worst域外規則，
+雖然固定驗證分別升至 .53242/.56631，仍未採用。
+
+追加只補檢OR策略，以相同外層預測重算，不重訓不改門檻。線性與RBF
+guarded皆通過原有規則；RBF的scene F1 .4783優於線性 .2917，選RBF。
+RBF只補檢外觀/尺度F1 .2735/.3459。此為沿用同一保留套件的跟進比較，
+不是新的獨立驗證。固定驗證原圖 .42520→.43117（TP81→83、FP214→216），
+合成視圖 .44503→.44386（多1FP）。不依固定驗證或test數量調門檻。
+
+候選 `outputs/submissions/candidates/final_official_anythermal_original_plus_residual_rbf_20261019.json`。
+共2151個hotspot，原版2126個完整物件原樣保留，新增25（彩色8/灰階17），
+移除0；總彩色1418/灰階733。EO與56crack核對不變。
+SHA256 `d02b06d16fda11fd6c7d4def31a5b937302da1528b69801b1e4ccd31e75817b3`。
+主辦方格式1392/1392通過；抽樣圖已檢視，未正式上傳，未有新官方分數。
+舊local448純模型hotspot .43993仍為已評分最佳。
+七支新增Python均執行pylint/mypy，指令與最終log位於研究紀錄和實驗根目錄。
+未新增disable，未commit或push。
+
+## 2026-10-18 官方 baseline 偵測器（使用者回報，編號未提供）
+
+`aicup_pv_baseline` 附的 PRB-FPN 偵測器、預設門檻 0.25、IR 用 BT.601 亮度轉灰階；文字用我們的固定句（`final_official_baseline_prb_conf025.json`）。
+F1_TIoU 0.53196、crack 0.50014、hotspot 0.20677（612 個水平矩形框，與 #29 重疊 26%）、panel 0.88896、F1_TEXT 0.69311。遠低於最佳，不採用。
+**F1_TEXT 與我們所有提交完全相同（0.69311）**：官方規則是每個成因類別內平均「與該類參考句的最高 BERTScore」，再跨類調和平均（baseline README §9）。每類只用一句固定句時，每個成因類別的平均值是常數，與配對到哪些異常無關，所以文字分只取決於選哪幾句。這也代表依成因選句（例如跨模態規則，`scripts/text/crossmodal_rule_eval.py`）才有機會提高文字分。
+
+## 2026-10-19 文字根因：選句策略離線比較（未上傳）
+
+`scripts/text/fewshot_eval.py`：訓練集 5 折場景分組（splits_strict），對每個 hotspot／crack 從該類別的「成因群組代表句」選一句（群組＝baseline 的 approx_group 關鍵字分群，非官方類別）。輸入為 baseline `describe()` 文字（無影像）。評分＝官方 F1_TEXT 規則的近似（bert-base-chinese rescaled，參考句＝該折保留的真實 reason、無自我比對，各群平均後調和平均）。絕對值不可信（官方參考句不公開，固定句估算 0.78 對不上排行榜 0.693），只看排序。
+| 策略 | raw | 群組準確率 | 外力撞擊／表層局部破損／旁路二極體／電池片裂紋（稀有類） |
+|---|---|---|---|
+| 固定句（現行） | 0.612 | — | 0.42／0.49／0.58／0.57 |
+| 跨模態規則 | 0.674 | 88% | 0.42／0.60／0.58／0.65 |
+| 梯度提升（describe 的數字特徵） | 0.782 | 85% | 0.72／0.61／0.66／0.84 |
+| few-shot（gemma-4-31b-it，每類 2 例） | 0.797 | 81% | 0.93／0.57／0.64／0.91 |
+準確率較低但 raw 較高：調和平均看重稀有類別。稀有類別樣本很少（外力撞擊共 8 筆），tree 與 few-shot 的差距在雜訊內；few-shot 只跑了單一種子。
+
+### 10-19 續：套到 test 時的特徵偏移 → 改用保守規則候選
+`scripts/text/text_candidate.py`（只改 reason，幾何與標籤逐物件核對相同）。梯度提升套到目前最佳的 test 框時，680 個 hotspot 有 612 個被選成「旁路二極體」（train 只占 9%），不採用。原因是 test 場景與 train 差太多：hotspot 的同編號 EO 有 crack 的比例 train 48%／test 2%，同編號面板數中位數 10／131，每圖 hotspot 數 1／4；crack 的同編號 IR 有 hotspot 88%／12%。few-shot 的範例來自 train，同樣受影響。官方 README 的統計「IR hotspot、EO 無異常、面板約 73 片 → 隱裂或電性異常」正是 test 的主要場景，現行 hotspot 固定句很可能已選對多數。
+候選（官方格式檢查通過，未上傳）：
+- `final_official_best_text_rule_hot.json`：同編號 EO 有 crack 的 15 個 hotspot 改「模組板破裂」代表句，其餘不變。
+- `final_official_best_text_rule_all.json`：再把同編號 IR 無 hotspot 的 49 個 crack 改「表層局部破損」代表句。我們的 IR hotspot 召回約 40%，這批 crack 有不少其實有熱點，風險較高。
+
+### 10-19 續：零樣本看圖選句（LLM，未上傳）
+`scripts/text/vlm_zeroshot_eval.py`：192.168.1.79:8287 的 `/workspace/llm_model`（自稱 Google 模型，可看圖），每個異常一張圖〔紅框周圍｜面板放大〕＋同編號另一模態有無異常＋各成因的熱影像特徵定義，不給 train 範例。訓練集代理分數 raw：固定句 0.612、規則 0.674、零樣本 0.719（群組準確率 87%；旁路二極體 28/38 選對，規則為 0；電池片裂紋 17 個全被選成模組板破裂；94 個回答無法解析，退回規則）。
+test（目前最佳的框，`text_candidate.py --mode vlm`）：680 hotspot → 隱裂 448、電池片裂紋 148、旁路二極體 69、模組板破裂 15；56 crack → 表層局部破損 44、外力撞擊 5、破裂影響導電 5、未變 2。電池片裂紋占 22%，遠高於 train 的 4%，有可能是誤判。
+候選（框逐物件相同，格式檢查通過）：`final_official_best_text_vlm.json`（hotspot＋crack）、`final_official_best_text_vlm_hot.json`（只改 hotspot 的 232 個，crack 不變）。
+- 10-19 few-shot 改用 8287 模型重跑（每類 2 例，同 5 折）：raw 0.751、群組準確率 67%（Gemma-4-31B 為 0.797／81%）；稀有類別高（外力撞擊 0.86、電池片裂紋 0.93），模組板破裂只有 0.69（沒有善用「同編號 EO 有 crack」）。稀有類別樣本極少，差距多在雜訊內。尚未套到 test。
+
+
+### 最終輸出幾何核對（2026-10-19）
+
+最終候選直接複製已得分原版 JSON，只將 25 個既有正常面板改為 hotspot；64,361 個物件的多邊形與順序全部保留。早期重建底稿會帶回 55 個已去重正常面板，已修正並封存，hotspot 選擇未變。XGBoost 舊候選另有 45 個額外正常物件，屬輸出幾何混雜因素，尚不能解釋其 hotspot 分數下降。最終檢查見 `outputs/experiments/anythermal_residual_20261019/completion_audit.json`。
+
+
+## 2026-10-20 RBF 補檢候選換看圖成因文字
+
+8287 圖像服務恢復，使用 `/workspace/llm_model`、8 路併發，獨立快取 `data/cache/text_vlm_rbf_8287_20261020/`。2,207 個異常均完成請求。候選 `outputs/submissions/candidates/final_official_anythermal_original_plus_residual_rbf_20261019_text_vlm.json`；只修改 reason，全部影像、物件順序、標籤、多邊形和其他欄位逐項核對相同。文字變更 {'hotspot': 919, 'crack': 47}，無法解析 9 次依既有規則回退。主辦格式 1392/1392 通過，未上傳、無正式新分數。未修改 Python 原始碼，因此本輪未重跑 pylint/mypy。完整統計見 `outputs/experiments/logs/rbf_text_vlm_20261020_status.json`。
+
+
+## 2026-10-20 RBF補檢＋看圖文字正式成績（使用者回報）
+
+候選 `outputs/submissions/candidates/final_official_anythermal_original_plus_residual_rbf_20261019_text_vlm.json`，SHA256 `1658cde93a19a8be823b47db8d05672e53afb1dc6cae373d9b67bd5efea8f386`。
+
+| 指標 | 原版固定文字 | RBF＋新版文字 | 差值 |
+| --- | ---: | ---: | ---: |
+| F1_TEXT | .69311 | .87950 | +.18639 |
+| F1_TIoU | .74356 | .74316 | -.00040 |
+| TIoU_crack | .90360 | .90360 | 0 |
+| TIoU_hotspot | .43993 | .43886 | -.00107 |
+| TIoU_solar_panel | .88715 | .88702 | -.00013 |
+
+新版文字提升明顯；RBF新增25片沒有帶來定位增益，純定位仍保留原版。這次同時改動文字與補檢，沒有「原版定位＋新版文字」的正式消融成績，不能直接保證該組合的文字分。若依0.7定位＋0.3文字加權，本次 .784062，原版 .728425。未提供提交編號，不補編號。僅更新JSON/Markdown紀錄，未修改Python原始碼，本輪未重跑pylint/mypy。
+
+## 2026-10-20 AnyThermal 官方分割頭研究啟動
+
+完成官方linear/non_linear_128/DPT程式與建構介面核對，官方1046張IR
+來源清單及444片hotspot的14步長解析度分析。448最長邊下10片沒有
+patch中心落入，896為0片；此為整片面板覆蓋，不能當作局部熱點召回。
+凍結encoder的獨立雙head不會互相幫助，多任務需共享可訓練neck。
+外部box採弱監督局部presence，不當成整片面板或精確mask。
+研究與對照協定：`docs/ANYTHERMAL_SEGMENTATION_20261020.md`。
+目前尚未開始資料集訓練，無新分數；GPU主要被既有VLLM服務占用，未動其他程序。
+未修改Python原始碼，本輪無pylint/mypy執行項目。
+
+
+## 2026-10-20 正式啟動AnyThermal分割頭訓練
+
+官方834/212場景隔離資料，896、batch1、conv128、30輪，凍結原始encoder，
+無外部輔助的首輪基準。真實資料短跑與checkpoint保存通過，pylint10/10、
+mypy通過。日誌及參數見 `outputs/experiments/anythermal_segmentation_20261020/`。
+詳細協定與限制見 `docs/ANYTHERMAL_SEGMENTATION_20261020.md`。
+
+
+## 2026-10-20 分割頭訓練後續：來源很好、test輸出收縮
+
+30輪完成，第22輪最佳loss checkpoint。相同7514個來源真實面板polygon，
+固定0.5平均分數：TP82/FP1/FN4，F1 .970414；INFERNO stress TP70/FP0/FN16，
+F1 .897436。這是oracle geometry發展集，且checkpoint依它選取，非官方TIoU。
+原版偵測器與新模型的encoder/輸入尺寸/監督都有差異，不能單歸因head。
+
+696張test灰階還原與原始輸入各84片，彼此重疊63片；灰階版僅保留
+原版2126片的21片，新增63、移除2105。沒有test真值，不當成漏檢/誤報數。
+研究灰階候選＋8287看圖文字已完成140請求、0解析失敗，保留64361個
+物件的幾何與順序，1392/1392格式通過。無官方新成績，不推薦替換基準。
+
+完整證據及抽樣圖：`docs/ANYTHERMAL_SEGMENTATION_RESULTS_20261020.md`。
+兩支新增Python的pylint10/10、mypy通過；未commit/push或上傳比賽。
+
+分割頭後續診斷完成：灰階test最大值753片／q95為422片，但來源FP分別105／37（平均池化1）。同數量2126排序與原版僅重疊321，屬診斷而非test正確率。主研究候選維持預先固定的平均分數0.5，未依test數量替換。
+
+
+## 2026-10-20 啟動hotspot局部證據與殘差合成對照
+
+建立四組固定更新預算對照：平均池化/MIL × 真實資料/真實殘差合成；官方整片
+panel標籤和外部局部框共用可訓練局部分數頭，未標註外部區域不當正常。資料
+manifest、場景分割、合成donor來源與渲染設定均保留雜湊或逐樣本紀錄。
+
+512張殘差合成完成（422正例、90正常），512個影像SHA唯一，來源／插入框／
+可見性審核無錯誤。真實特徵快取1592/1592完成，同一backbone SHA。
+
+四組A/B/C/D均完成30輪、每輪512次更新，初始參數SHA完全一致。門檻只用十個
+預留訓練場景校準；最終212張開發集一次評估，沒有用於梯度、checkpoint選擇
+或門檻擬合。7514片面板中有86片標註hotspot：A平均池化無合成TP/FP/FN
+85/107/1，F1 .6115、AP .9857；B MIL無合成80/2/6，F1 .9524、AP .9931；
+C平均池化加合成82/14/4，F1 .9011、AP .9466；D MIL加合成84/4/2，F1 .9655、
+AP .9902。MIL顯著降低誤報；殘差合成相較B略增固定門檻召回、但AP稍降，
+目前沒有穩定增益證據。此212張保留集曾用於早期研究，且場景正例很少，結果
+只供開發比較，不等同官方TIoU或獨立test成績。完整輸出：
+`outputs/experiments/hotspot_improvement_20261020/evaluation_final212.json`；
+四組固定checkpoint與校準值在同目錄的`runs/{A,B,C,D}/`。
+
+涉及的7個訓練/資料腳本通過`pylint 10/10`及`mypy`；獨立評估腳本也通過兩項
+檢查。正式TIoU需另有官方評分，本次保留開發集指標只作模型篩選依據。
+
+## 2026-10-20 印度 UAV 全量標註對照啟動
+
+使用者同意取得原作者三個完整 ZIP，已固定 revision
+`ce2ab6703d54589f10ce21c0fe302fabaf6fa256`，背景下載進行中。
+yifeiyang51 為 Manishsahu53 副本，不算新來源。新全量審核入口將核對 LFS
+SHA256、逐一審核 JSON 與全部 JPEG、保留 raw 配對失敗原因、隔離標註衝突
+與跨保留集重複。Plot18 保留；未標註 JPEG 不當正常或直接監督訓練資料。
+
+規劃以原192張對全量通過審核的 Plot16/17，兩組均使用 native RGB、相同
+MIL／更新預算／official+Solar+CSD／校準組。原B使用印度raw灰階，故須
+重跑192張RGB對照，不能直接把灰階B與全量RGB組差異歸因資料量。
+入口與限制見 `docs/INDIA_FULL_COMPARISON_20261020.md`。
+此節是啟動狀態，尚無全量審核張數、訓練結果或新正式分數。
+
+後續進度：印度Plot16完整ZIP已取得並通過SHA256，逐標註／raw審核進行中。
+Xet在Plot17/18發生response-body decoding錯誤，已改HTTP續傳，恢復程序會
+接續原流程；目前尚未開始全量比較訓練。新HTTP shell入口通過bash -n。
+
+ThermoSolar重新盤點完成：7339個影像檔、2431個原圖名稱組。名稱互斥train
+2030張全為灰階，其中1336張含單／多熱點，共3782個熱點框；目前MIL資料
+清單中無exact-pixel匹配，但尚未排除近重複或實體場景重疊。此來源尚未
+加入新MIL訓練，不與印度資料量對照同時混入，以保留可判讀的單因素比較。
+輸出：`outputs/experiments/thermosolar_mil_audit_20261020/inventory.json`。
+
+### 印度全量比較已開始模型更新（2026-10-20）
+
+發現原背景程序停在Plot18未標註影像盤點，沒有退出原因紀錄；已恢復並改由
+使用者systemd服務`pv-india-full-20261020.service`管理。
+三個完整ZIP已通過SHA256；1353份標註均可用、exact-pixel去重後仍1353張。
+Plot16/17的1153張作full fit，Plot18的200張保留；原192張皆包含在full fit，
+與既有非印度資料清單無exact-pixel重複。原始gray/raw與未標註JPEG剩餘盤點
+延後，不參與本輪RGB梯度，報告明記raw延後狀態而不宣稱核對完成。
+
+control192清單共1760筆、快取完成；GPU0已開始30輪訓練，紀錄時第1輪已完成
+320/512次更新，梯度與loss均有限。GPU1正為full_annotated清單2721筆抽特徵，
+完成後自動訓練full組。兩組同一MIL設定、初始化與15,360次更新預算，無合成。
+原高分Faster R-CNN＋9特徵模型不覆寫，ThermoSolar未混入此單因素對照。
+
+新增/修改的2個Python檔執行`pylint --max-line-length=80
+--ignored-modules=torch,transformers,cv2 scripts/pipeline/audit_india_full.py
+scripts/pipeline/prepare_india_full_comparison.py`為10/10；
+`mypy --ignore-missing-imports`相同兩檔通過。runner通過`bash -n`，
+`git diff --check`通過。無本輪模型評估結果或新官方分數。
+
+### 2026-10-20：依使用者更正，優先補充原高分方法
+
+使用者要求今天新增資料補進已驗分 hotspot 0.43993 的方法。
+先前轉做 MIL 並不符合此主線；MIL 僅保留作獨立對照。
+新增 `highscore_india_full_20261020`：從原 local448、stride14 的
+AnyThermal Faster R-CNN best.pt 續訓，原 Solar/CSD 273 張加印度
+Plot16/17 1153 張，共1426張獨立影像。舊資料每輪4次、新資料1次，
+2245次影像曝光；沿用原110張外部驗證選權重，Plot18的200張不參與。
+15輪、batch8、encoder/head學習率縮成原本0.25倍。接續重抽官方特徵、
+重訓原9特徵無scene加權Logistic Regression與OOF門檻，推論696張test。
+不把MIL的標籤或預測作本方法訓練目標，不沿用舊判斷層。
+
+持續執行服務：`pv-highscore-india-full-20261020.service`；
+階段與紀錄位於 `outputs/experiments/highscore_india_full_20261020/`。
+資料完成後自動續訓、重建判斷層與候選、檢查官方格式；最後仍需目視
+抽樣及新版文字核對，尚未有新官方分數，也不能宣稱必然勝過原版。
+
+Python修改：`scripts/pipeline/train_anythermal_detector.py`、
+`scripts/pipeline/prepare_highscore_india_full.py`。
+檢查：`PYTHONPATH="$PWD" .venv/bin/pylint --max-line-length=80
+--ignored-modules=torch,torchvision,transformers,cv2` 上述兩檔10/10；
+`.venv/bin/mypy --ignore-missing-imports` 上述兩檔通過。
+執行腳本 `bash -n scripts/tools/run_highscore_india_full_20261020.sh` 通過。
+
+#### 本輪完成：2026-10-20台灣時間22:26
+
+原高分方法加入完整India1153影像的15輪續訓、9特徵判斷層重建、696張
+test IR推論與最終提交覆核均完成；最佳權重為第12輪。外部AP50由
+0.06365升0.10735，但官方212張開發集判斷層F1由0.42520降0.25037，
+precision由0.27458降0.14359，不能視為隱藏test已改善。
+
+最終實驗候選：
+`outputs/submissions/candidates/final_official_highscore_india_full_20261020_text_reviewed.json`。
+hotspot4536（保留2015、新增2521、移除111），全1392張／64361物件，
+官方格式、全幾何／順序、EO／crack保留與重複檢查通過。已目視
+`outputs/experiments/highscore_india_full_20261020/submission_review/overview.jpg`
+及test_309實際最終框圖。2436片使用固定成因說明，其他沿用相同面板
+既有文字；文字服務仍無法連線，無新VLM推理、無新官方成績。
+本檔供實驗試交，不取代已驗分最佳版本。
+
+另固定一次舊9＋新9特徵Logistic Regression：開發AP0.25631、F1
+0.31923，仍未改善原版固定門檻F1，只存診斷模型、不替換主候選。
+該Python檔pylint10/10、mypy通過；主線3個Python變更檔最終檢查
+pylint10/10、mypy通過；review排版後再次兩項通過。
+shell bash -n與git diff --check通過。完整命令、SHA256、檔案來源與
+結果比較見`docs/HIGHSCORE_INDIA_FULL_20261020.md`。無本輪commit/push。
+
+#### 使用者啟動8287後：22:56完成新文字版
+
+`192.168.1.79:8287`實際恢復，模型`/workspace/llm_model`。
+使用原高分文字流程、獨立空快取、8併發，重新推理4536個hotspot及
+56個crack。4536個hotspot全部解析成功；crack46個分類成功、10個保留
+原文。新檔`final_official_highscore_india_full_20261020_text_vlm_8287.json`
+已寫至`outputs/submissions/candidates/`。1392/1392官方格式通過，
+刪除reason後的完整結構SHA256相等，所有框／標籤／順序均不變。
+原開發集F1下降結論未變，無新官方分數；本次重跑只改成因文字。
+回答、來源SHA256、模型快照及audit位於
+`outputs/experiments/highscore_india_full_20261020/vlm_8287/`。
+只新增shell runner，未改Python；bash -n及git diff --check通過。
+
+### 2026-10-21：高分概念加全來源聯合訓練
+
+使用者要求官方與所有相容新增資料共同參與影像模型訓練。
+清單核對後去重4378張：官方636、Solar109、CSD164、印度1153、
+ThermoSolar2022、Afroz294。官方198張另作校準、212張最終評估；
+印度Plot18留出200張。ThermoSolar的8個跨來源重複家族被排除。
+只依manifest取樣，避免舊目錄殘留v6a影像誤混入。
+
+local與whole-panel框使用獨立RPN/ROI頭，共享AnyThermal encoder及neck，
+雙卡DDP平均梯度，原高分權重起訓。15輪、batch8/卡，學習率原版0.25倍。
+正式訓練前要求雙頭有限非零neck梯度，以及兩步更新後跨卡權重同步。
+service `pv-all-sources-joint-20261021.service` 已啟動，當前狀態以
+`outputs/experiments/all_sources_joint_20261020/stage.txt`及實際log為準。
+尚無本輪官方分數，既有主力提交未被替換。
+
+詳見`docs/ALL_SOURCES_JOINT_20261021.md`。新增兩個Python程式通過
+pylint10/10、mypy；runner通過bash -n，git diff --check通過。
+未commit/push。
+
+使用者補充要包含先前有效的data augmentation，已以v6a原碼與原配方，
+只從fit636張重新產生insert1000/remove500，共1500張。底圖及所有
+donor的隔離輸入與fit完全一致，held重疊0；與4378原始影像共同訓練，
+合計5878筆（local3448、panel2430），不是分成兩版先後訓練。
+增強生成、manifest缺圖檢查及雙卡兩步smoke均通過。
+
+正式15輪已實際進行；首輪431步827.21秒，macro AP50=.045189，
+已存best/last與panel heads，原loader嚴格讀回成功且所有權重有限。
+這是初期外部偵測AP，尚無新版官方分數或改善結論。
+新增`fit_joint_panel_judge.py`及watcher，自動接續fit636/cal198/final212
+判斷層。原高分特徵的同分組流程測試通過，參考final F1=.443114，
+不是新版成績或舊834張OOF判斷層的相同設定。
+本輪共4個新Python程式及既有trainer的cache limit修改通過pylint/mypy，
+兩個shell runner通過bash -n；原v6a生成器未修改。
+
+2026-10-21 全來源＋v6a增強聯合訓練完成：15輪紀錄完整，
+最佳第14輪，Solar/CSD/ThermoSolar AP50=.0397435/.1057970/.3608700，
+固定三來源macro AP50=.1688035；第15輪=.1654150。
+實際local3448＋panel2430，共5878筆＝4378原始＋1500移植增強。
+best/last皆由原loader嚴格載入成功、全部權重有限；相對原權重有54個
+state tensors更新，含encoder最後兩個blocks與neck；輔助頭符合最佳輪次。
+fit/cal/final場景互斥、增強輸入ID恰為fit636、來源標註SHA檢查通過。
+
+後續9特徵Logistic Regression亦完成，fit636訓練、cal198凍結門檻
+.9727198084，final212面板分類F1=.6831276、AP=.8344428、
+precision=.5286624、recall=.9651163。舊偵測器同分組參考F1=.4431138、
+AP=.275509。此為本地分類評估，沒有新版官方hotspot TIoU成績，
+也尚未證明偽彩色test泛化提升；既有已驗分主力提交未替換。
+產物與稽核JSON見`outputs/experiments/all_sources_joint_20261020/`，
+方法及檢查命令見`docs/ALL_SOURCES_JOINT_20261021.md`。
+
+2026-10-21 使用者要求新版偵測器不經分類器直接產生提交，已完成
+`final_official_joint_allmapped_c001_20261021_text_vlm_8287.json`。
+696張IR native conf=.01，中心落入面板就映射整片，沒有top-N或分類器。
+同片命中合併、hotspot IoU>=.9去重，最終7087片hotspot及原56個crack，
+1392張影像、64361物件。vLLM8287全7143筆成因推論完成，17筆依原規則
+回退；最終官方格式exit0，文字前後所有非reason欄位相同。
+尚未網站上傳、無本輪官方分數；既有主力未取代。
+詳見`docs/JOINT_ALLMAPPED_20261021.md`，提交SHA及實際框圖audit均已保存。
+新增mapping Python最終pylint10/10、mypy成功；兩個shell runner語法及
+git diff --check通過。未commit/push。
+
+使用者回報此全框＋vLLM候選官方成績：F1_TEXT .93518、
+F1_TIoU .67856、crack .90360、hotspot .27535、panel .85674。
+完整定位分數大幅退步，不取代原高分基準；TEXT的提升不能補證定位正確。
+灰階誤報偏多是待驗假說，沒有官方分域分數，亦不可單獨歸因外部彩色資料。
+兩域本輪均conf .01；正用既有原始框統計分域信心門檻的選片變化。
+
+使用者要求先提高灰階門檻，已產生灰階.1／彩色.01獨立候選
+`final_official_joint_gray_c010_colour_c001_20261021_text_vlm_8287.json`。
+灰階2908→1084、彩色4179維持，總5263片hotspot；移除1824片。
+官方格式exit0、熱點近重複0，EO/彩色/保留熱點文字及全部座標順序不變。
+沿用已完成vLLM文字，無新語言模型呼叫；尚無官方分數。
+完整SHA與稽核、實際框圖見JOINT_ALLMAPPED_20261021.md及
+allmapped_submission/gray_c010_colour_c001/。本次無Python程式檔修改。
+
+使用者回報同內容短檔名joint_gray01.json成功上傳並得分：
+F1_TEXT .98503、F1_TIoU .69335、crack .90360、hotspot .31093、
+panel .86552；總分 .780854。提高灰階門檻較前份hotspot+.03558，
+仍未回到舊純模型 .43993；文字沿用原VLM，不應解釋成重新提升VLM。
+原長檔名拒收原因未定；短檔名接受已在upload_rejection_audit.json更新。
+
+已完成聯合訓練的表示與shared-neck干擾診斷：392個固定視圖、
+before/after相同抽樣及448/640 FP32預處理、22次標註梯度，test無梯度。
+換色相對同來源不同影像距離的比值：全圖.137→.149、正例ROI
+.113→.132，顯示固定樣本的配色敏感度稍升，但不是因果結論。
+local灰／彩平均梯度cos .059、panel灰／彩 .145；同圖配色8組7正、
+1組小幅負(-.044)，未觀察強烈灰彩梯度抵消，跨頭多接近正交。
+不同灰階資料來源仍相距很遠，不能只以配色或UMAP分群解釋退步。
+UMAP同投影同軸限，報告、特徵與梯度圖存domain_interference/；
+完整限制與檢查命令見docs/JOINT_DOMAIN_INTERFERENCE_20261021.md。
+新增Python程式最終pylint10/10、mypy成功，未新增disable，未commit/push。
+
+### 2026-10-21 AnyThermal 共同更新配對實驗（執行中）
+
+計畫：docs/ANYTHERMAL_SHARED_UPDATE_ABLATION_PLAN_20261021.md。
+產物：outputs/experiments/shared_update_ablation_20261021/。
+先完成 26,701 個標註面板的新舊快取對齊與權重 SHA 核對。
+歷史 final212 原始 max-score panel AP：舊 .13641、新 .86915；
+cal198：舊 .21232、新 .99895。這不是提交 TIoU，也不是新獨立驗證。
+另以相同幾何及映射比較 test696：conf .01 舊8172／新7087，
+conf .1 舊3728／新3576，conf .5 舊223／新1597，顯示分數尺度變化。
+舊版高分 .43993 有分類器，不能與這些直接映射的數量或分數混用。
+
+新增 scripts/pipeline/train_shared_update_ablation.py：單 GPU 累積
+0.5 local + 0.5 panel loss，分支 RNG 獨立，三組參數分開 norm clip。
+A1/A2 對 panel 共享特徵切斷梯度，A3 允許共同更新；A2/A3 相同
+局部資料及順序，A1 僅舊273張但相同更新預算。全數從舊父權重重啟。
+兩步配對 smoke 通過：local batch SHA、第一步 local loss 與梯度
+一致，control panel neck 梯度0、joint正值。歷史 DDP 的全域 clip
+不同，因此不能拿歷史 H 替代配對 A3。
+
+正式 service pv-shared-update-ablation-20261021.service 已啟動，
+順序 A2→A1→A3，GPU1、每組15輪×431步、batch8；尚未完成訓練、
+分類器評估或新提交。以 service 與 detector/complete.json 為準。
+新增 Python 檢查：
+`PYTHONPATH="$PWD" .venv/bin/pylint --max-line-length=80 --ignored-modules=torch,torchvision,transformers,cv2 scripts/pipeline/train_shared_update_ablation.py`
+為10.00/10；
+`.venv/bin/mypy --ignore-missing-imports scripts/pipeline/train_shared_update_ablation.py`
+成功；兩份 runner 的 bash -n 與 git diff --check 通過。未commit/push。
+
+後續已新增 evaluate_shared_update_ablation.py 與等待訓練完成的
+finish_shared_update_ablation.sh。主要比較固定第15輪 last.pt，
+包含相同636/198/212分類器擬合、原始偵測指標、60場景誤報漏報、
+696張test推論、去重、官方格式檢查及6張實際candidate JSON對照圖。
+新評估程式 pylint10/10、mypy成功，shell語法與diff檢查通過。
+
+A0舊權重快取回放已端到端完成：原三切分分類指標重現（容差1e-10），
+threshold .9048906413、歷史final F1 .44311377。輸出1392張，
+hotspot1785、crack56，近重複hotspot0，官方格式通過，6張圖完成；
+test309圖已人工檢視。這是舊權重同協定重擬合參考，不是A2新結果，
+hotspot文字暫用固定句，尚未重新跑VLM。查核：
+shared_update_ablation_20261021/reference_end_to_end_audit.json。
+自動評估service pv-shared-ablation-evaluate-20261021.service 已啟動等待，
+正式訓練仍在A2第一輪，不能把回放成功當成新模型訓練完成。
+
+A2後續已完成第1輪，進入第2輪；第1輪last.pt在CPU strict reload
+通過，239個state tensors的浮點值皆有限。這是早期匯出查核，
+不是最終權重驗證，見 A2/epoch1_checkpoint_audit.json。
+另新增run_shared_ablation_vlm.sh，支援指定新候選與獨立文字快取，
+沿用8287／8併發，驗證文字以外的整份JSON結構SHA不變及官方格式。
+bash -n通過，空參數按預期exit2；尚未啟動新模型VLM，端到端文字
+階段仍未完成。這輪只新增shell腳本，沒有修改Python原始碼。
+
+後續完成實際5878筆訓練標註尺度查核，見shared_update_ablation_20261021/
+training_box_scale_audit.json。local舊Solar+CSD影像佔7.9176%；正例框
+面積中位數為Solar .0381%、CSD .1016%、Thermo .2717%、India .0159%。
+面積分布不直接證明語意或標註品質。Thermo僅保留原HotSpot類別2/5，
+691張無選定目標的圖原始標註皆存在，含旁路、二極體、斷路等其他
+故障框，在local偵測器中作背景；不能當作物理正常面板。這是跨域
+類別定義的限制，尚未自動改標或修改配對訓練。本輪僅寫JSON／文件。
+A2已進入第5輪；前4輪共同Solar/CSD AP約.0304/.0286/.0301/.0340，
+低於父權重.06365，Thermo AP上升至.1710；這是早期外部診斷，
+不是最終結果，也不能替代官方TIoU或把原因全部歸為共同更新。
+
+GPU0後續釋出24GB，排程改為A2(GPU1)與A3(GPU0)並行，A1待A2
+完成後接GPU1；每組15輪/6465步與既有訓練器設定不變。GPU0兩步
+smoke通過，起始loss/梯度及兩步batch hash與原GPU1相同；第二步
+local loss有數值差異，已記gpu0_smoke_audit.json，不宣稱逐位元
+確定性或多種子結論。A2原子程序3288908保留並持續更新，僅凍結
+舊串行launcher3288905，防止它重複啟動已分派的A1/A3。交接檔
+parallel_handoff.json與a2_child.pid保留實際handle；A1需確認A2
+epoch15完成後才退役舊launcher。新評估service為
+pv-shared-ablation-evaluate-v2-20261021.service，逐組完成即評估。
+run_shared_ablation_a1_handoff.sh、run_shared_ablation_a3.sh與修改的
+finish_shared_update_ablation.sh均bash -n通過，diff檢查通過。
+本輪沒有修改Python原始碼；A3尚在載入資料，不能稱為已完成對照。
+
+A3後續已開始正式更新；formal_initial_pair_audit.json確認A2/A3
+參數僅裝置、輸出路徑、panel_shared不同，前兩個實際局部batch
+pixels/boxes hash相同，起始local loss及neck梯度norm一致（rtol1e-6）。
+A2 panel共享梯度為0，A3為正。完整15輪的配對與泛化評估尚未完成。
+A2此時已進入第12輪，A3第1輪；A1仍待A2完成後接手GPU1。
+
+A3第1輪完成後，rolling_pair_audit.json已核對首輪完整local
+schedule hash與A2一致，第1/2輪前兩個實際local batch hash相同，
+panel共享梯度開關符合設定。這是滾動查核，full15_epoch_audit_complete
+仍為false；不能當作完整實驗或因果結論已完成。
+
+另為每組偵測器加入相同的固定擴增分類器候選，保留官方636主對照：
+官方636＋fit-only移植1500＋官方INFERNO636，共2772視圖，source mass
+.5/.25/.25、C=.1及cal198/final212不變。偵測器凍結，重用主對照
+test原始特徵，不按test選片數調參。A0/A1/A2/A3皆採同配方，以使
+A2的有效面板擴增能在下游分類器發揮作用，也避免只替某組換流程。
+擴增view不可當成獨立原始影像，test無真值，文字仍待獨立VLM階段。
+
+fit_joint_augmented_judge.py新增weights/features/output參數，維持
+歷史預設；新增export_augmented_ablation_candidate.py做SHA、切分、
+幾何及官方格式查核與六圖。兩檔pylint10/10、mypy成功，shell bash -n
+與diff檢查通過。完整命令見ANYTHERMAL_SHARED_UPDATE_ABLATION_PLAN。
+評估service改v3（v2於waiting_A2時退役），A0擴增參考試跑已啟動；
+此時仍在特徵擷取，尚未宣稱端到端成功。A2第14輪、A3第3輪。
+
+
+## 2026-10-22：共同更新配對實驗結案
+
+A1/A2/A3各15輪／6465步全部完成；A0–A3的官方636主分類器與2772視圖
+擴增分類器均完成，八份研究候選與48張抽樣圖已產生。完整結論：
+[ANYTHERMAL_SHARED_UPDATE_ABLATION_RESULTS_20261022.md](ANYTHERMAL_SHARED_UPDATE_ABLATION_RESULTS_20261022.md)。
+
+主分類器歷史final面板F1 A0/A1/A2/A3為.44311/.28418/.39806/.72727；
+擴增版為.42136/.33987/.38444/.75113。A2擴增選1977片（灰673／彩1304），
+A3擴增668片（灰181／彩487）。這些不是平台TIoU，test無真值。
+A3三個外部局部來源AP均低於配對A2，故結論為任務取捨而非全面損壞；
+A2也未通過升級門檻，依計畫保留舊已評分純模型，不宣稱提交改善。
+
+rolling_pair_audit.json全15輪schedule及30對實際batch通過；八份實際
+候選重新跑官方檢查、EO/crack/幾何及近重複查核通過；三份最終權重
+CPU嚴格重載、239個tensors浮點有限及評估SHA一致。曝光A1為50460，
+A2/A3為51720，A1尾batch差異已揭露。完整查核與曲線均在
+outputs/experiments/shared_update_ablation_20261021/。
+
+本輪研究候選文字仍占位；因沒有通過推薦條件，不啟動條件式VLM，
+沒有新正式提交或新平台分數。沒有commit/push。
+
+最終四檔pylint10/10、mypy成功；七份runner bash -n、git diff --check通過。
+completion_audit.json共17項完成條件通過，包含48張圖可解碼、八份候選
+與三份最終權重實查。完整檢查命令已附結案報告。
+
+2026-10-22補充：使用者指出test184亮長條漏檢。實查object5，A0/A2/A3
+原始最大框分數為.53079/.04221/.83699；擴增分類器分數與門檻分別
+.97772/.90933、.52969/.84042、.98080/.98163。A2有偵測但訊號弱且
+被分類器排除；A3此例主要為門檻邊界，不應混為同一原因。無test真值，
+不由單例宣稱全體長條準確率或依此調門檻。見test184_strip_diagnosis.json。
+
+2026-10-22：依使用者要求產出A2擴增分類器全域門檻0.5視覺診斷，
+灰彩皆0.5；偵測器、分類器權重與原始框不變。輸出位於A2/
+threshold050_review_20261022，官方格式與幾何稽核通過，文字仍占位。
+實際數量：{"threshold_0.840425": {"gray": 673, "colour": 1304, "total": 1977}, "threshold_0.5": {"gray": 2027, "colour": 3291, "total": 5318}}。
+test184從0變2片、255從2變5片、309從12變25片，圖由實際候選繪製。
+這是使用者指定門檻的探索，不代表test精確率改善或已確立灰彩分域門檻。
+本次未修改Python原始碼，未重新訓練、未執行新VLM。
+
+2026-10-22：使用者要求A2彩色原門檻、灰階0.5版。模型檔
+outputs/submissions/candidates/a2_gray05_colour084_model.json，3331片
+hotspot（灰2027／彩1304），官方格式、近重複0與來源精確一致檢查通過。
+六張分域對照圖及model_audit.json在A2/gray05_colour084_20261022。
+8287 API已連通，VLM文字透過pv-a2-gray05-colour084-vlm-20261022.service
+啟動，3387筆hotspot/crack、8併發、獨立新快取；此刻尚未完成。
+本輪沒有修改Python原始碼、沒有重訓、沒有提交平台或git commit。
+
+A2分域門檻正式文字完成：a2_gray05_colour084_vlm.json，SHA256
+585e832955d1ac688afff56c933159f3f04a9bef50b9043b21c8afd93fb029e2。
+3387筆VLM完成；14筆EO crack解析fallback，3331筆hotspot均可解析；
+所有非reason欄位與模型候選完全一致，1392張、60974正常面板、3331hotspot、
+56crack；官方格式及先前近重複0查核通過。service正常exit0。
+submission_manifest.json保留條件與完整證據；未上傳平台，成績待使用者回報。
+
+2026-10-22：使用者建議放低彩色門檻；先作彩色0.7／灰階0.5診斷。
+彩色2225片、灰2027片，共4252片，相對前版新增921片，原3331片皆保留。
+模型候選a2_gray05_colour070_model.json，官方格式、去重與灰階/EO/crack
+保留檢查通過。沿用同8張彩色抽樣，新增框以橘色標示，對照及manifest
+位於A2/gray05_colour070_20261022；新選彩色框仍為占位文字，未重跑VLM
+或提交平台。門檻0.6彩色2906片、0.5彩色3291片；數量不是準確率。
+沒有修改Python原始碼或重訓。
+
+2026-10-22：使用者追問test亦0.5；依上下文作彩色也0.5、灰階0.5診斷，
+重用threshold050_review_20261022既有候選，未重訓、未重跑VLM。彩3291／
+灰2027，共5318片。與彩0.7同8張對照在gray05_colour050_colour_review_20261022；
+綠框保留、橘框新納入。新增框成因仍占位；本輪僅JSON、圖與文件產出。
+
+2026-10-22：使用者明確要求生成彩/灰皆0.5（紅框預覽）的提交。
+模型檔a2_gray05_colour05_model.json與所看預覽來源位元組一致，SHA256
+bd92ff95663cbfc298549b7f658b1d6e16f201a1ea87963f53567910b9b0aff1。
+5318hotspot（灰2027／彩3291）、56crack、1392張；來源幾何、EO/crack、
+預期重複移除與剩餘近重複0已實查。文字service
+pv-a2-gray05-colour05-vlm-20261022.service已啟動，5374筆、8287、8併發。
+正式VLM檔與最終稽核尚待完成；本輪未修改Python原始碼或重訓。
+
+彩/灰皆0.5正式提交已完成：outputs/submissions/candidates/
+a2_gray05_colour05_vlm.json，SHA256 8c6a6ae6687808557ea8c4dd622e73402d282e4e69738cc9da5a05126630c8f5。
+5374筆VLM完成（11筆解析fallback：IR1／EO10），service正常exit0。
+最終1392張、58987正常面板、5318hotspot（灰2027／彩3291）、56crack，
+官方格式通過、7.27MB。非reason欄位與所看紅框預覽來源完全一致，
+近重複0。完整證據在A2/gray05_colour05_20261022；尚未上傳平台或有新成績。
+未修改Python原始碼，因此本輪沒有新的pylint/mypy變更目標，未commit。
+
+2026-10-22使用者回報a2_gray05_colour05_vlm.json正式成績：
+F1_TEXT .83291、F1_TIoU .69306、TIoU_crack .90360、
+TIoU_hotspot .30764、TIoU_solar_panel .86792。已核對候選SHA不變，
+同步submissions.json與submission_manifest.json。相對舊純模型
+F1_TIoU .74356下降.05050，hotspot .43993下降.13229，panel .88715
+下降.01923，crack不變。單張長條補回不等於整體泛化改善；可能有額外
+誤報，但同A2高門檻官方結果尚未回報，不單獨歸因門檻或灰彩任一域。
+文字分數亦受匹配到的異常組成改變影響，不能直接判定VLM變差。
+本輪僅紀錄分數／分析，無Python原始碼變更或新訓練。
+
+## 2026-10-22：清理冷實驗特徵快取
+
+依使用者要求清理實驗產出，移除早期MIL／segmentation六目錄的5199個
+特徵張量，27.03GB（25.17GiB）；保留全部訓練checkpoint、提交、成績、
+日誌、manifest、原始資料及VLM回答。6404來源檔存在，剩餘63040個
+產出檔stat完整一致，舊高分權重與近期提交SHA一致。詳
+docs/CLEANUP_20261022.md及outputs/experiments/cleanup_20261022/manifest.json。
+歷史快取manifest保留作證據；需要重跑舊MIL/segmentation時須先重建
+張量，六目錄均放置移除標記。本次沒有修改Python原始碼，無新增
+pylint/mypy變更目標；沒有commit/push。
+
+## 2026-10-22：舊局部偵測器＋精確熱區擴增對照啟動
+
+依使用者「可以先嘗試」開始新實驗，不混India／ThermoSolar。
+384手工程序視圖（192灰、192INFERNO；point/strip/area/normal各96），
+採正常官方fit636背景，保留實際加熱mask與局部緊框；另120視圖
+來自calibration正常背景，final212完全不作生成。原273張Solar/CSD
+保留，擴增組重抽384舊視圖＋384程序視圖，控制組重抽768舊視圖，
+各batch8、15輪、96步/輪、1440updates，從0.43993父權重重設AdamW。
+凍結AnyThermal encoder，只訓練neck／RPN／ROI，head LR2.5e-5。
+504視圖實際像素/mask、正常對照、調色配對與來源場景隔離稽核通過；
+兩步smoke encoder hash不變、neck已更新、GPU張量峰值1.15GB。
+三檔pylint10/10、mypy成功、shell/diff通過。
+service pv-manual-local-hotspots-20261022已啟動，兩組共享GPU1並行，
+GPU0現有程式保留；後續自動評估舊834/212九特徵5-fold OOF分類器、
+696test全片框、格式與六張圖。因偵測頭見過部分fit背景，OOF只屬
+分類器，不是端到端獨立驗證；不依test數量挑門檻。
+詳docs/MANUAL_LOCAL_HOTSPOTS_20261022.md與outputs/experiments/
+manual_local_hotspots_20261022/plan.json。尚未訓練完成或產生新平台分數。
+沒有修改舊權重或剛清理的特徵快取；無commit/push。
+
+新manual-local實驗發現混合驗證batch會改變CSD padding與初始AP，
+已停止第一版初始化，改用外部110／合成120獨立loader。重做smoke
+通過，初始Solar/CSD AP精確重現父權重.03925693/.08804906；
+不是模型訓練改善。正式service更新pv-manual-local-hotspots-v2-20261022，
+兩組從原父權重重啟相同1440步預算，最新source SHA與查核在plan.json。
+
+manual-local v2兩組正式第1輪完成且子程序存活，encoder都未更新，
+起始驗證完全相同。首輪約90秒；訓練與完整評估估剩30–40分鐘。
+另以保留快取端到端回放新評估器，重現舊高分OOF門檻.8305291687、
+選2126片與官方格式通過，確認後續比較流程一致；不是新模型成績。
+證據formal_start_audit.json及reference_old_pipeline_smoke/reproduction_audit.json。
+
+## 2026-10-22：提升成績目標，舊高分純模型幾何更新文字
+
+在manual-local訓練持續時，發現0.43993純模型仍是固定文字，產出
+old43993_text8287.json，不套用RBF25片或新偵測器。2182筆VLM完成，
+8個EO裂痕標準fallback，hotspot2126筆皆可解析；1392張、56crack，
+所有非reason欄位逐一精確一致，官方格式通過。新得分尚待平台回報，
+來源F1_TIoU .74356／hotspot .43993不可當作新文字得分證據。
+SHA256 a5a998af839c6a93eae3217c5203b318834d87dd1a337a18fe74d4b1a10270a7。
+詳細OLD43993_TEXT8287_20261022.md與old43993_text8287_20261022/submission_manifest.json。
+
+manual-local最終模型完成前預先固定次要fit636/cal198/final212校準
+分類器，保留原834張五折OOF為主流程。只重用特徵，不再推論、
+不按test選片數調門檻。新增evaluate_manual_held_judge.py pylint10/10、
+mypy成功、runner bash -n通過。父模型cache回放重現threshold .9048906413、
+選1785片與歷史final F1 .44311377，官方格式與六圖完成；副service
+pv-manual-local-held-20261022已啟動，等各主評估complete後輸出。
+
+manual-local兩組15輪完成：原共同來源AP50擴增.05618、控制.08407，
+合成灰/彩擴增.43435/.43588。官方面板評估入口漏設舊流程torch threads3，
+造成CPU過量執行緒；修正入口並經pylint10/10、mypy成功。
+不重訓，保留所有已完成權重，部分舊評估另存追蹤。主評估service改
+pv-manual-local-evaluate-v3-20261022，副監控改pv-manual-local-held-v2-20261022。
+原15輪訓練service已退役，不能誤認為訓練失敗或自行重跑。
+
+manual-local正式主／獨立calibration評估全部完成。舊父9特徵歷史212張
+AP/F1 .24895/.42520，手工局部擴增9特徵.44283/.59524；獨立636/198
+亦由.27551/.44311到.41991/.58036。主test1881片（灰444／彩1437），
+門檻OOF .91921322；encoder bitwise未改。沒有隱藏test改善結論。
+舊9＋新9配對18特徵次要對照兩協定未超越擴增9特徵，未優先產出VLM。
+fit_manual_paired_judge.py pylint10/10、mypy成功，父模型回放、新only
+保留／無訊號拒絕／身份不符拒絕專項測試通過。紅框真實純父模型對照
+submission_review/與完整comparison.json已保存。主候選1937異常正在
+8287作全新VLM文字，service pv-manual-local-text8287-20261022。
+詳見MANUAL_LOCAL_HOTSPOTS_20261022.md；官方分數仍待實際平台回報。
+
+manual-local主提交已完成VLM及實際JSON稽核：manual_local15_text8287.json，
+SHA256 6dc9354bfcea786d194161fb5c60a0d2881130cd6b5a1924015e029a3503cee9。
+1392張、1881hotspot（灰444／彩1437）、56crack；1937VLM答案，12個EO
+fallback，熱點皆解析成功；所有非reason欄位逐一精確保留，官方格式exit0。
+新版本待平台實測，不取代舊.43993已評分定位基線。
+
+manual-local場景分析確認historical212僅11場景、正例86片只在2場景，
+全灰階；F1改善主要FP214→91，TP81→75。新增已通過pylint10/10及
+mypy的analyse_manual_colour_stress.py，不重訓、不調門檻，舊／新模型
+對同樣212圖各native及INFERNO配對推論全部完成exit0。native指標精確
+重現快取；新INFERNO AP/F1 .63420/.65833，舊.33424/.44503。
+這是合成轉色診斷，不是實際彩色test成績。提交SHA未改，等待平台回報。
+
+198張轉色校準完成：新模型固定held636原門檻，native AP/F1
+.66582/.82500，INFERNO .85582/.81106；僅cal198重校準後門檻
+.9659913969、F1 .82629、召回.87129（native .98020）。校準F1增益
+僅.00129，暫不晉升新轉色候選。歷史212已查看，轉色重校準F1 .66341
+只作探索診斷，非隱藏test改善。原提交未改，等待平台分數。
+更新Python檢查pylint10/10、mypy成功；詳見colour_recalibration.json。
+
+2026-10-22使用者回報正式manual_local15_text8287.json：
+F1_TEXT .99035、F1_TIoU .75184、crack .90360、hotspot .46318、panel .88874。
+hotspot超越舊純模型.43993（+.02325），亦超越舊Claude幾何.44627；
+F1_TIoU及TEXT亦超越現有全部已回報紀錄。加權總分計算.823393，
+該總分未由平台直接回報，不混作原始官方數值。已更新submissions.json。
+目前最佳固定encoder＋精確熱區擴增＋9特徵Logistic門檻.91921322，
+1881片（灰444、彩1437）；VLM只選成因。整份正式JSON已保留，SHA未改。
+提交目錄172個JSON移入history並逐檔驗SHA，相容candidates/uploaded路徑
+以symlink保留，best/為明確入口。重現metadata及Git更新見
+MANUAL_LOCAL_REPRODUCIBILITY_20261022.md。推送前共用重複的評估／匯出
+函式；分類器重擬合與成因快取重播已還原相同候選與正式JSON。

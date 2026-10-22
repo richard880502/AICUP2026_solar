@@ -111,18 +111,96 @@ def make_classifier() -> sklearn.pipeline.Pipeline:
     ])
 
 
-def choose_threshold(truth: np.ndarray, probability: np.ndarray) -> float:
-    """Selects the best F1 threshold using training predictions only."""
-    precision, recall, thresholds = sklearn.metrics.precision_recall_curve(
-        truth, probability,
+def scene_weights(groups: np.ndarray) -> np.ndarray:
+    """Gives each scene equal mass with sample weights averaging one."""
+    weights = np.zeros(len(groups))
+    for group in np.unique(groups):
+        selected = groups == group
+        weights[selected] = 1 / selected.sum()
+    return weights * len(weights) / weights.sum()
+
+
+def fit_scene_classifier(
+    features: np.ndarray,
+    truth: np.ndarray,
+    groups: np.ndarray,
+) -> Any:
+    """Fits the scaler and decision layer with training-scene weights."""
+    classifier = make_classifier()
+    weights = scene_weights(groups)
+    classifier.fit(
+        features,
+        truth,
+        scale__sample_weight=weights,
+        classifier__sample_weight=weights,
     )
-    denominator = precision[:-1] + recall[:-1]
-    f1 = np.divide(
-        2 * precision[:-1] * recall[:-1],
+    return classifier
+
+
+def training_predictions(
+    features: np.ndarray,
+    truth: np.ndarray,
+    groups: np.ndarray,
+    scene_balanced: bool,
+) -> tuple[Any, np.ndarray]:
+    """Fits training-only OOF predictions, then the final classifier."""
+    if not scene_balanced:
+        classifier = make_classifier()
+        probability = sklearn.model_selection.cross_val_predict(
+            classifier,
+            features,
+            truth,
+            groups=groups,
+            cv=sklearn.model_selection.GroupKFold(n_splits=5),
+            method="predict_proba",
+            n_jobs=1,
+        )[:, 1]
+        classifier.fit(features, truth)
+        return classifier, probability
+    probability = np.zeros(len(truth))
+    folds = sklearn.model_selection.GroupKFold(n_splits=4)
+    for training, held in folds.split(
+        features,
+        truth,
+        groups,
+    ):
+        classifier = fit_scene_classifier(
+            features[training],
+            truth[training],
+            groups[training],
+        )
+        probability[held] = classifier.predict_proba(features[held])[:, 1]
+    classifier = fit_scene_classifier(
+        features,
+        truth,
+        groups,
+    )
+    return classifier, probability
+
+
+def f1_values(precision: np.ndarray, recall: np.ndarray) -> np.ndarray:
+    """Computes F1 while preserving zero-denominator decisions."""
+    denominator = precision + recall
+    return np.divide(
+        2 * precision * recall,
         denominator,
         out=np.zeros_like(denominator),
         where=denominator > 0,
     )
+
+
+def choose_threshold(
+    truth: np.ndarray,
+    probability: np.ndarray,
+    weights: np.ndarray | None = None,
+) -> float:
+    """Selects the best F1 threshold using training predictions only."""
+    precision, recall, thresholds = sklearn.metrics.precision_recall_curve(
+        truth,
+        probability,
+        sample_weight=weights,
+    )
+    f1 = f1_values(precision[:-1], recall[:-1])
     return float(thresholds[int(f1.argmax())])
 
 
@@ -161,29 +239,36 @@ def fit_model(
     features: np.ndarray,
     truth: np.ndarray,
     split: dict[str, np.ndarray],
+    scene_balanced: bool = False,
 ) -> tuple[Any, dict[str, Any], np.ndarray]:
-    """Fits on training groups and calibrates from five-fold OOF scores."""
+    """Fits on training groups and calibrates from group-held-out scores."""
     training = split["train"]
     validation = split["valid"]
-    classifier = make_classifier()
-    oof = sklearn.model_selection.cross_val_predict(
-        classifier,
+    classifier, oof = training_predictions(
         features[training],
         truth[training],
-        groups=split["groups"][training],
-        cv=sklearn.model_selection.GroupKFold(n_splits=5),
-        method="predict_proba",
-        n_jobs=1,
-    )[:, 1]
+        split["groups"][training],
+        scene_balanced,
+    )
     oof[features[training, 1] == 0] = 0
-    threshold = choose_threshold(truth[training], oof)
-    classifier.fit(features[training], truth[training])
+    weights = None
+    if scene_balanced:
+        weights = scene_weights(split["groups"][training])
+    threshold = choose_threshold(
+        truth[training],
+        oof,
+        weights,
+    )
     probability = classifier.predict_proba(features[validation])[:, 1]
     probability[features[validation, 1] == 0] = 0
     baseline_threshold = choose_threshold(
-        truth[training], features[training, 0],
+        truth[training],
+        features[training, 0],
+        weights,
     )
     report = {
+        "scene_balanced": scene_balanced,
+        "oof_folds": 4 if scene_balanced else 5,
         "training_oof": classification_metrics(
             truth[training],
             oof,
@@ -213,6 +298,11 @@ def main() -> None:
     """Saves the decision layer, validation predictions and provenance."""
     parser = argparse.ArgumentParser(description=__doc__)
     cli.add_required_paths(parser, ("--features", "--output"))
+    parser.add_argument(
+        "--scene-balanced",
+        action="store_true",
+        help="Weights scenes equally in fitting and OOF F1 calibration",
+    )
     arguments = parser.parse_args()
     source = json.loads(arguments.features.read_text(encoding="utf-8"))
     rows = source["rows"]
@@ -223,6 +313,7 @@ def main() -> None:
         features,
         truth,
         split,
+        scene_balanced=arguments.scene_balanced,
     )
     arguments.output.mkdir(parents=True, exist_ok=False)
     joblib.dump(classifier, arguments.output / "judge.joblib")

@@ -1,0 +1,2304 @@
+{
+  "train": [
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625520-D-1-190-_JPG_jpg.rf.6d468909a8116de0aaabebcaf15dad8b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625520-D-1-190-_JPG_jpg.rf.6d468909a8116de0aaabebcaf15dad8b.txt",
+      "output": "external_12625520-D-1-190-_JPG_jpg.rf.6d468909a8116de0aaabebcaf15dad8b.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625521-D-1-191-_JPG_jpg.rf.5a402723fcd4b3e2ee2e835a1ab66390.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625521-D-1-191-_JPG_jpg.rf.5a402723fcd4b3e2ee2e835a1ab66390.txt",
+      "output": "external_12625521-D-1-191-_JPG_jpg.rf.5a402723fcd4b3e2ee2e835a1ab66390.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625523-D-1-193-_JPG_jpg.rf.2c04184c94cb02b03deb204d4a69d85c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625523-D-1-193-_JPG_jpg.rf.2c04184c94cb02b03deb204d4a69d85c.txt",
+      "output": "external_12625523-D-1-193-_JPG_jpg.rf.2c04184c94cb02b03deb204d4a69d85c.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625524-D-1-194-_JPG_jpg.rf.2db2a84bbf2ac1d3a560852207b661c3.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625524-D-1-194-_JPG_jpg.rf.2db2a84bbf2ac1d3a560852207b661c3.txt",
+      "output": "external_12625524-D-1-194-_JPG_jpg.rf.2db2a84bbf2ac1d3a560852207b661c3.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625527-D-1-197-_JPG_jpg.rf.839a78ac133f951f497e742460324282.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625527-D-1-197-_JPG_jpg.rf.839a78ac133f951f497e742460324282.txt",
+      "output": "external_12625527-D-1-197-_JPG_jpg.rf.839a78ac133f951f497e742460324282.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625528-D-1-198-_JPG_jpg.rf.657c9187515250be3c5a5288a66951e0.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625528-D-1-198-_JPG_jpg.rf.657c9187515250be3c5a5288a66951e0.txt",
+      "output": "external_12625528-D-1-198-_JPG_jpg.rf.657c9187515250be3c5a5288a66951e0.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625529-D-1-199-_JPG_jpg.rf.0a0f1b32ca8ab9aa64f5be1c54727886.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625529-D-1-199-_JPG_jpg.rf.0a0f1b32ca8ab9aa64f5be1c54727886.txt",
+      "output": "external_12625529-D-1-199-_JPG_jpg.rf.0a0f1b32ca8ab9aa64f5be1c54727886.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625530-D-1-200-_JPG_jpg.rf.8f911c4d1199e0bee5e97ad9f42ef899.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625530-D-1-200-_JPG_jpg.rf.8f911c4d1199e0bee5e97ad9f42ef899.txt",
+      "output": "external_12625530-D-1-200-_JPG_jpg.rf.8f911c4d1199e0bee5e97ad9f42ef899.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625531-D-1-201-_JPG_jpg.rf.13029f2b67c43974a91a90c5d5717282.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625531-D-1-201-_JPG_jpg.rf.13029f2b67c43974a91a90c5d5717282.txt",
+      "output": "external_12625531-D-1-201-_JPG_jpg.rf.13029f2b67c43974a91a90c5d5717282.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625532-D-1-202-_JPG_jpg.rf.1d857861a5d75c2a8f7bcf64b8758261.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625532-D-1-202-_JPG_jpg.rf.1d857861a5d75c2a8f7bcf64b8758261.txt",
+      "output": "external_12625532-D-1-202-_JPG_jpg.rf.1d857861a5d75c2a8f7bcf64b8758261.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625540-D-2-199-_JPG_jpg.rf.7cb13f75c3f533ab918437bdca8ac8a5.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625540-D-2-199-_JPG_jpg.rf.7cb13f75c3f533ab918437bdca8ac8a5.txt",
+      "output": "external_12625540-D-2-199-_JPG_jpg.rf.7cb13f75c3f533ab918437bdca8ac8a5.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625541-D-2-200-_JPG_jpg.rf.64a6bc133a295b119a0c30b181c4065a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625541-D-2-200-_JPG_jpg.rf.64a6bc133a295b119a0c30b181c4065a.txt",
+      "output": "external_12625541-D-2-200-_JPG_jpg.rf.64a6bc133a295b119a0c30b181c4065a.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625542-D-2-201-_JPG_jpg.rf.873caa976691415bdf3e50c3ca315792.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625542-D-2-201-_JPG_jpg.rf.873caa976691415bdf3e50c3ca315792.txt",
+      "output": "external_12625542-D-2-201-_JPG_jpg.rf.873caa976691415bdf3e50c3ca315792.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625543-D-2-202-_JPG_jpg.rf.660bcf659700d874d4faea02ee24f3ba.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625543-D-2-202-_JPG_jpg.rf.660bcf659700d874d4faea02ee24f3ba.txt",
+      "output": "external_12625543-D-2-202-_JPG_jpg.rf.660bcf659700d874d4faea02ee24f3ba.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625544-D-2-203-_JPG_jpg.rf.22bb9e77482db781970658a1b0306220.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625544-D-2-203-_JPG_jpg.rf.22bb9e77482db781970658a1b0306220.txt",
+      "output": "external_12625544-D-2-203-_JPG_jpg.rf.22bb9e77482db781970658a1b0306220.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625547-D-2-206-_JPG_jpg.rf.8169c7f2e6210167c7863ba982cc7011.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625547-D-2-206-_JPG_jpg.rf.8169c7f2e6210167c7863ba982cc7011.txt",
+      "output": "external_12625547-D-2-206-_JPG_jpg.rf.8169c7f2e6210167c7863ba982cc7011.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625549-D-2-208-_JPG_jpg.rf.5c1fedf620d359019abf58352f36b932.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625549-D-2-208-_JPG_jpg.rf.5c1fedf620d359019abf58352f36b932.txt",
+      "output": "external_12625549-D-2-208-_JPG_jpg.rf.5c1fedf620d359019abf58352f36b932.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625552-D-2-211-_JPG_jpg.rf.2d3435d0ba0d99b42af886e54ee05f39.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625552-D-2-211-_JPG_jpg.rf.2d3435d0ba0d99b42af886e54ee05f39.txt",
+      "output": "external_12625552-D-2-211-_JPG_jpg.rf.2d3435d0ba0d99b42af886e54ee05f39.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625553-D-2-212-_JPG_jpg.rf.12e0a7bba7362cc89100581e33dcdb36.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625553-D-2-212-_JPG_jpg.rf.12e0a7bba7362cc89100581e33dcdb36.txt",
+      "output": "external_12625553-D-2-212-_JPG_jpg.rf.12e0a7bba7362cc89100581e33dcdb36.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625555-D-2-214-_JPG_jpg.rf.7f32c7c17f2fefa595c2ef8400740b2f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625555-D-2-214-_JPG_jpg.rf.7f32c7c17f2fefa595c2ef8400740b2f.txt",
+      "output": "external_12625555-D-2-214-_JPG_jpg.rf.7f32c7c17f2fefa595c2ef8400740b2f.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625556-D-2-215-_JPG_jpg.rf.04016fffb77f2f425541e3ae5ef5fa63.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625556-D-2-215-_JPG_jpg.rf.04016fffb77f2f425541e3ae5ef5fa63.txt",
+      "output": "external_12625556-D-2-215-_JPG_jpg.rf.04016fffb77f2f425541e3ae5ef5fa63.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625558-D-2-217-_JPG_jpg.rf.3e9cf365d985960eda17df66ccbb572f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625558-D-2-217-_JPG_jpg.rf.3e9cf365d985960eda17df66ccbb572f.txt",
+      "output": "external_12625558-D-2-217-_JPG_jpg.rf.3e9cf365d985960eda17df66ccbb572f.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625559-D-2-218-_JPG_jpg.rf.578663716329ddec54930720433ed371.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625559-D-2-218-_JPG_jpg.rf.578663716329ddec54930720433ed371.txt",
+      "output": "external_12625559-D-2-218-_JPG_jpg.rf.578663716329ddec54930720433ed371.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625561-D-2-220-_JPG_jpg.rf.1dfe56d969496934e10093feaab78997.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625561-D-2-220-_JPG_jpg.rf.1dfe56d969496934e10093feaab78997.txt",
+      "output": "external_12625561-D-2-220-_JPG_jpg.rf.1dfe56d969496934e10093feaab78997.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625563-D-2-222-_JPG_jpg.rf.5b110e86f747ed1d0c03159ecd8d8a3c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625563-D-2-222-_JPG_jpg.rf.5b110e86f747ed1d0c03159ecd8d8a3c.txt",
+      "output": "external_12625563-D-2-222-_JPG_jpg.rf.5b110e86f747ed1d0c03159ecd8d8a3c.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625575-D-2-234-_JPG_jpg.rf.02fff30c7b2cf5c579d46a7eb2147aba.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625575-D-2-234-_JPG_jpg.rf.02fff30c7b2cf5c579d46a7eb2147aba.txt",
+      "output": "external_12625575-D-2-234-_JPG_jpg.rf.02fff30c7b2cf5c579d46a7eb2147aba.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625576-D-2-235-_JPG_jpg.rf.99d87d583bc049373b956ede304851b0.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625576-D-2-235-_JPG_jpg.rf.99d87d583bc049373b956ede304851b0.txt",
+      "output": "external_12625576-D-2-235-_JPG_jpg.rf.99d87d583bc049373b956ede304851b0.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625582-D-2-241-_JPG_jpg.rf.6e4a37872997c190a31d0922b95ef459.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625582-D-2-241-_JPG_jpg.rf.6e4a37872997c190a31d0922b95ef459.txt",
+      "output": "external_12625582-D-2-241-_JPG_jpg.rf.6e4a37872997c190a31d0922b95ef459.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625583-D-2-242-_JPG_jpg.rf.3f1f315126d0afcca685b1cf0c056d5c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625583-D-2-242-_JPG_jpg.rf.3f1f315126d0afcca685b1cf0c056d5c.txt",
+      "output": "external_12625583-D-2-242-_JPG_jpg.rf.3f1f315126d0afcca685b1cf0c056d5c.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625584-D-2-243-_JPG_jpg.rf.156d6b8ab452de6b83379e9d4b3f3602.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625584-D-2-243-_JPG_jpg.rf.156d6b8ab452de6b83379e9d4b3f3602.txt",
+      "output": "external_12625584-D-2-243-_JPG_jpg.rf.156d6b8ab452de6b83379e9d4b3f3602.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625589-D-2-248-_JPG_jpg.rf.5df05c197ad37eeefb3e95ed22495912.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625589-D-2-248-_JPG_jpg.rf.5df05c197ad37eeefb3e95ed22495912.txt",
+      "output": "external_12625589-D-2-248-_JPG_jpg.rf.5df05c197ad37eeefb3e95ed22495912.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625591-D-2-250-_JPG_jpg.rf.107505cd133d3cae63c1e41b108f3780.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625591-D-2-250-_JPG_jpg.rf.107505cd133d3cae63c1e41b108f3780.txt",
+      "output": "external_12625591-D-2-250-_JPG_jpg.rf.107505cd133d3cae63c1e41b108f3780.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625593-D-2-252-_JPG_jpg.rf.16ff91fbadcb3e4dd5f1689beae4e1a4.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625593-D-2-252-_JPG_jpg.rf.16ff91fbadcb3e4dd5f1689beae4e1a4.txt",
+      "output": "external_12625593-D-2-252-_JPG_jpg.rf.16ff91fbadcb3e4dd5f1689beae4e1a4.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625594-D-2-253-_JPG_jpg.rf.0307a6af505c260476498b617805c60d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625594-D-2-253-_JPG_jpg.rf.0307a6af505c260476498b617805c60d.txt",
+      "output": "external_12625594-D-2-253-_JPG_jpg.rf.0307a6af505c260476498b617805c60d.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625595-D-2-254-_JPG_jpg.rf.15c9641cd72f3c9164f63fdcc8f38b46.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625595-D-2-254-_JPG_jpg.rf.15c9641cd72f3c9164f63fdcc8f38b46.txt",
+      "output": "external_12625595-D-2-254-_JPG_jpg.rf.15c9641cd72f3c9164f63fdcc8f38b46.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625597-D-2-256-_JPG_jpg.rf.03b46da7db04105da2b12eb285223d85.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625597-D-2-256-_JPG_jpg.rf.03b46da7db04105da2b12eb285223d85.txt",
+      "output": "external_12625597-D-2-256-_JPG_jpg.rf.03b46da7db04105da2b12eb285223d85.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625598-D-2-257-_JPG_jpg.rf.24b3408f8e4261869ea9a6c8fbc00a16.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625598-D-2-257-_JPG_jpg.rf.24b3408f8e4261869ea9a6c8fbc00a16.txt",
+      "output": "external_12625598-D-2-257-_JPG_jpg.rf.24b3408f8e4261869ea9a6c8fbc00a16.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625599-D-2-258-_JPG_jpg.rf.2923bc1bd64bfea51d3425e861d6cfb0.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625599-D-2-258-_JPG_jpg.rf.2923bc1bd64bfea51d3425e861d6cfb0.txt",
+      "output": "external_12625599-D-2-258-_JPG_jpg.rf.2923bc1bd64bfea51d3425e861d6cfb0.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625608-D-3-286-_JPG_jpg.rf.2bca3e3b3bcd4e69adccbaba1ccc3cf1.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625608-D-3-286-_JPG_jpg.rf.2bca3e3b3bcd4e69adccbaba1ccc3cf1.txt",
+      "output": "external_12625608-D-3-286-_JPG_jpg.rf.2bca3e3b3bcd4e69adccbaba1ccc3cf1.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625609-D-3-287-_JPG_jpg.rf.239a1fa50cabc37940a64bf534aeddc5.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625609-D-3-287-_JPG_jpg.rf.239a1fa50cabc37940a64bf534aeddc5.txt",
+      "output": "external_12625609-D-3-287-_JPG_jpg.rf.239a1fa50cabc37940a64bf534aeddc5.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625610-D-3-288-_JPG_jpg.rf.1e712648929ac8276df87ee4d3bd0a8d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625610-D-3-288-_JPG_jpg.rf.1e712648929ac8276df87ee4d3bd0a8d.txt",
+      "output": "external_12625610-D-3-288-_JPG_jpg.rf.1e712648929ac8276df87ee4d3bd0a8d.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625611-D-3-289-_JPG_jpg.rf.229b928a7f6e1bb9aae2f3922a19cd02.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625611-D-3-289-_JPG_jpg.rf.229b928a7f6e1bb9aae2f3922a19cd02.txt",
+      "output": "external_12625611-D-3-289-_JPG_jpg.rf.229b928a7f6e1bb9aae2f3922a19cd02.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625615-D-3-293-_JPG_jpg.rf.1c12ed6cac19364658150828433fe694.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625615-D-3-293-_JPG_jpg.rf.1c12ed6cac19364658150828433fe694.txt",
+      "output": "external_12625615-D-3-293-_JPG_jpg.rf.1c12ed6cac19364658150828433fe694.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625616-D-3-294-_JPG_jpg.rf.0662124c300b8ab6ebd359472a1bbbf7.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625616-D-3-294-_JPG_jpg.rf.0662124c300b8ab6ebd359472a1bbbf7.txt",
+      "output": "external_12625616-D-3-294-_JPG_jpg.rf.0662124c300b8ab6ebd359472a1bbbf7.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625618-D-3-296-_JPG_jpg.rf.1a3419688b695af81e63320579470e5f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625618-D-3-296-_JPG_jpg.rf.1a3419688b695af81e63320579470e5f.txt",
+      "output": "external_12625618-D-3-296-_JPG_jpg.rf.1a3419688b695af81e63320579470e5f.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625619-D-3-297-_JPG_jpg.rf.142bb55b3c69f5897ea5cbfdee43249c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625619-D-3-297-_JPG_jpg.rf.142bb55b3c69f5897ea5cbfdee43249c.txt",
+      "output": "external_12625619-D-3-297-_JPG_jpg.rf.142bb55b3c69f5897ea5cbfdee43249c.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625620-D-3-298-_JPG_jpg.rf.0067fc12edcd03fbd1d257c923d5664f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625620-D-3-298-_JPG_jpg.rf.0067fc12edcd03fbd1d257c923d5664f.txt",
+      "output": "external_12625620-D-3-298-_JPG_jpg.rf.0067fc12edcd03fbd1d257c923d5664f.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625621-D-3-299-_JPG_jpg.rf.4970b326899ec924f7a612df5ef253b6.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625621-D-3-299-_JPG_jpg.rf.4970b326899ec924f7a612df5ef253b6.txt",
+      "output": "external_12625621-D-3-299-_JPG_jpg.rf.4970b326899ec924f7a612df5ef253b6.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625622-D-3-300-_JPG_jpg.rf.0da2b0f4d6d83e4157369978682d40b9.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625622-D-3-300-_JPG_jpg.rf.0da2b0f4d6d83e4157369978682d40b9.txt",
+      "output": "external_12625622-D-3-300-_JPG_jpg.rf.0da2b0f4d6d83e4157369978682d40b9.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625623-D-3-301-_JPG_jpg.rf.0cdf428a75c2a55d40db3fd78a7786a7.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625623-D-3-301-_JPG_jpg.rf.0cdf428a75c2a55d40db3fd78a7786a7.txt",
+      "output": "external_12625623-D-3-301-_JPG_jpg.rf.0cdf428a75c2a55d40db3fd78a7786a7.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625632-D-3-310-_JPG_jpg.rf.221c6367c405627e01f4ced047eb168b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625632-D-3-310-_JPG_jpg.rf.221c6367c405627e01f4ced047eb168b.txt",
+      "output": "external_12625632-D-3-310-_JPG_jpg.rf.221c6367c405627e01f4ced047eb168b.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625633-D-3-311-_JPG_jpg.rf.39d78a5602454266506ebc1d20d46518.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625633-D-3-311-_JPG_jpg.rf.39d78a5602454266506ebc1d20d46518.txt",
+      "output": "external_12625633-D-3-311-_JPG_jpg.rf.39d78a5602454266506ebc1d20d46518.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625642-D-3-320-_JPG_jpg.rf.2b57e21b5efdc63041eba0bd7492a78b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625642-D-3-320-_JPG_jpg.rf.2b57e21b5efdc63041eba0bd7492a78b.txt",
+      "output": "external_12625642-D-3-320-_JPG_jpg.rf.2b57e21b5efdc63041eba0bd7492a78b.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625643-D-3-321-_JPG_jpg.rf.45db81cb433616fed4b38d208ef3300c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625643-D-3-321-_JPG_jpg.rf.45db81cb433616fed4b38d208ef3300c.txt",
+      "output": "external_12625643-D-3-321-_JPG_jpg.rf.45db81cb433616fed4b38d208ef3300c.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625645-D-3-323-_JPG_jpg.rf.865f4563bedfec97a59eac5370a56c58.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625645-D-3-323-_JPG_jpg.rf.865f4563bedfec97a59eac5370a56c58.txt",
+      "output": "external_12625645-D-3-323-_JPG_jpg.rf.865f4563bedfec97a59eac5370a56c58.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625646-D-3-324-_JPG_jpg.rf.68777aed64c3f768d12721db35718214.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625646-D-3-324-_JPG_jpg.rf.68777aed64c3f768d12721db35718214.txt",
+      "output": "external_12625646-D-3-324-_JPG_jpg.rf.68777aed64c3f768d12721db35718214.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625672-D-5-57-_JPG_jpg.rf.2dc49ec62a484c582066905b74bd313d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625672-D-5-57-_JPG_jpg.rf.2dc49ec62a484c582066905b74bd313d.txt",
+      "output": "external_12625672-D-5-57-_JPG_jpg.rf.2dc49ec62a484c582066905b74bd313d.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625678-D-5-63-_JPG_jpg.rf.19918000351ffd67d8886658071427df.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625678-D-5-63-_JPG_jpg.rf.19918000351ffd67d8886658071427df.txt",
+      "output": "external_12625678-D-5-63-_JPG_jpg.rf.19918000351ffd67d8886658071427df.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625687-D-5-72-_JPG_jpg.rf.1bbab93202a3fb12e7b8fcf12b2fe685.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625687-D-5-72-_JPG_jpg.rf.1bbab93202a3fb12e7b8fcf12b2fe685.txt",
+      "output": "external_12625687-D-5-72-_JPG_jpg.rf.1bbab93202a3fb12e7b8fcf12b2fe685.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625689-D-5-74-_JPG_jpg.rf.9f3f557b71e0b80f8f48c4421746858d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625689-D-5-74-_JPG_jpg.rf.9f3f557b71e0b80f8f48c4421746858d.txt",
+      "output": "external_12625689-D-5-74-_JPG_jpg.rf.9f3f557b71e0b80f8f48c4421746858d.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625690-D-5-75-_JPG_jpg.rf.0148606331052a184798102b2f088359.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625690-D-5-75-_JPG_jpg.rf.0148606331052a184798102b2f088359.txt",
+      "output": "external_12625690-D-5-75-_JPG_jpg.rf.0148606331052a184798102b2f088359.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625691-D-5-76-_JPG_jpg.rf.0d19bca97cd77b3c126f85370e3fe79e.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625691-D-5-76-_JPG_jpg.rf.0d19bca97cd77b3c126f85370e3fe79e.txt",
+      "output": "external_12625691-D-5-76-_JPG_jpg.rf.0d19bca97cd77b3c126f85370e3fe79e.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625695-D-5-80-_JPG_jpg.rf.0d88f7150692f9ac3ecb896b0e0f8ed1.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625695-D-5-80-_JPG_jpg.rf.0d88f7150692f9ac3ecb896b0e0f8ed1.txt",
+      "output": "external_12625695-D-5-80-_JPG_jpg.rf.0d88f7150692f9ac3ecb896b0e0f8ed1.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625696-D-5-81-_JPG_jpg.rf.2057954f3c361578272b361382e63ce7.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625696-D-5-81-_JPG_jpg.rf.2057954f3c361578272b361382e63ce7.txt",
+      "output": "external_12625696-D-5-81-_JPG_jpg.rf.2057954f3c361578272b361382e63ce7.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625697-D-5-82-_JPG_jpg.rf.13bedac2a9a482715dd6ae55264d309f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625697-D-5-82-_JPG_jpg.rf.13bedac2a9a482715dd6ae55264d309f.txt",
+      "output": "external_12625697-D-5-82-_JPG_jpg.rf.13bedac2a9a482715dd6ae55264d309f.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625698-D-5-83-_JPG_jpg.rf.921187e738469167b0d30764710a6866.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625698-D-5-83-_JPG_jpg.rf.921187e738469167b0d30764710a6866.txt",
+      "output": "external_12625698-D-5-83-_JPG_jpg.rf.921187e738469167b0d30764710a6866.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625699-D-5-84-_JPG_jpg.rf.139a9ee77362e2b17a6f8f283c458b8d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625699-D-5-84-_JPG_jpg.rf.139a9ee77362e2b17a6f8f283c458b8d.txt",
+      "output": "external_12625699-D-5-84-_JPG_jpg.rf.139a9ee77362e2b17a6f8f283c458b8d.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625701-D-5-86-_JPG_jpg.rf.32f3574877a1d148d882e3833aeef33a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625701-D-5-86-_JPG_jpg.rf.32f3574877a1d148d882e3833aeef33a.txt",
+      "output": "external_12625701-D-5-86-_JPG_jpg.rf.32f3574877a1d148d882e3833aeef33a.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625711-D-5-96-_JPG_jpg.rf.501ae8d1b8719a2eaae968e569700b81.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625711-D-5-96-_JPG_jpg.rf.501ae8d1b8719a2eaae968e569700b81.txt",
+      "output": "external_12625711-D-5-96-_JPG_jpg.rf.501ae8d1b8719a2eaae968e569700b81.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/12625713-D-5-98-_JPG_jpg.rf.222af98d270a568298b9ecc11a79a308.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/12625713-D-5-98-_JPG_jpg.rf.222af98d270a568298b9ecc11a79a308.txt",
+      "output": "external_12625713-D-5-98-_JPG_jpg.rf.222af98d270a568298b9ecc11a79a308.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/DJI_0227_jpg.rf.1abce7ff102fcb6b4aa4e72fe486a341.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/DJI_0227_jpg.rf.1abce7ff102fcb6b4aa4e72fe486a341.txt",
+      "output": "external_DJI_0227_jpg.rf.1abce7ff102fcb6b4aa4e72fe486a341.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/DJI_0231_jpg.rf.62faf6cc50b7dd8abfb7dd0a890b7901.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/DJI_0231_jpg.rf.62faf6cc50b7dd8abfb7dd0a890b7901.txt",
+      "output": "external_DJI_0231_jpg.rf.62faf6cc50b7dd8abfb7dd0a890b7901.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/DJI_0309_jpg.rf.0857dd1044f540172ab33d983612c207.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/DJI_0309_jpg.rf.0857dd1044f540172ab33d983612c207.txt",
+      "output": "external_DJI_0309_jpg.rf.0857dd1044f540172ab33d983612c207.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/DJI_0313_jpg.rf.17e2b83ea2f49c636bbe1bb9ed9febc3.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/DJI_0313_jpg.rf.17e2b83ea2f49c636bbe1bb9ed9febc3.txt",
+      "output": "external_DJI_0313_jpg.rf.17e2b83ea2f49c636bbe1bb9ed9febc3.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/DJI_0315_jpg.rf.04d5121c58575de8d939b9a8d17918e6.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/DJI_0315_jpg.rf.04d5121c58575de8d939b9a8d17918e6.txt",
+      "output": "external_DJI_0315_jpg.rf.04d5121c58575de8d939b9a8d17918e6.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample1_mp4-112_jpg.rf.134c8d2dae5b1145c8d929e860f48a53.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample1_mp4-112_jpg.rf.134c8d2dae5b1145c8d929e860f48a53.txt",
+      "output": "external_Drone_Solar_Sample1_mp4-112_jpg.rf.134c8d2dae5b1145c8d929e860f48a53.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample1_mp4-113_jpg.rf.10fb1212e539a0fdac09a78439cf00ee.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample1_mp4-113_jpg.rf.10fb1212e539a0fdac09a78439cf00ee.txt",
+      "output": "external_Drone_Solar_Sample1_mp4-113_jpg.rf.10fb1212e539a0fdac09a78439cf00ee.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample1_mp4-115_jpg.rf.9d314f8d8b84a42a7e9ceecab173e603.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample1_mp4-115_jpg.rf.9d314f8d8b84a42a7e9ceecab173e603.txt",
+      "output": "external_Drone_Solar_Sample1_mp4-115_jpg.rf.9d314f8d8b84a42a7e9ceecab173e603.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample1_mp4-122_jpg.rf.030de7d5eb3f2e4186891575a677cccb.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample1_mp4-122_jpg.rf.030de7d5eb3f2e4186891575a677cccb.txt",
+      "output": "external_Drone_Solar_Sample1_mp4-122_jpg.rf.030de7d5eb3f2e4186891575a677cccb.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample1_mp4-123_jpg.rf.2d2082fc6990b815d105e0169bd0d854.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample1_mp4-123_jpg.rf.2d2082fc6990b815d105e0169bd0d854.txt",
+      "output": "external_Drone_Solar_Sample1_mp4-123_jpg.rf.2d2082fc6990b815d105e0169bd0d854.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample1_mp4-129_jpg.rf.1d7f0660b20d43691d3d3bd5ac7cdead.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample1_mp4-129_jpg.rf.1d7f0660b20d43691d3d3bd5ac7cdead.txt",
+      "output": "external_Drone_Solar_Sample1_mp4-129_jpg.rf.1d7f0660b20d43691d3d3bd5ac7cdead.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample1_mp4-132_jpg.rf.98557ec008fae89b3b1ebf767484ab84.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample1_mp4-132_jpg.rf.98557ec008fae89b3b1ebf767484ab84.txt",
+      "output": "external_Drone_Solar_Sample1_mp4-132_jpg.rf.98557ec008fae89b3b1ebf767484ab84.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample1_mp4-139_jpg.rf.13ec94898981ef3f77fa737b504bbaa2.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample1_mp4-139_jpg.rf.13ec94898981ef3f77fa737b504bbaa2.txt",
+      "output": "external_Drone_Solar_Sample1_mp4-139_jpg.rf.13ec94898981ef3f77fa737b504bbaa2.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample1_mp4-1_jpg.rf.3cb35048c253ef5a398a6cdaf52e5ff9.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample1_mp4-1_jpg.rf.3cb35048c253ef5a398a6cdaf52e5ff9.txt",
+      "output": "external_Drone_Solar_Sample1_mp4-1_jpg.rf.3cb35048c253ef5a398a6cdaf52e5ff9.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample1_mp4-9_jpg.rf.001627359e7b360bfbc7673ab23c5137.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample1_mp4-9_jpg.rf.001627359e7b360bfbc7673ab23c5137.txt",
+      "output": "external_Drone_Solar_Sample1_mp4-9_jpg.rf.001627359e7b360bfbc7673ab23c5137.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-102_jpg.rf.0c3811bf0a8d08de97e38bef74969752.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-102_jpg.rf.0c3811bf0a8d08de97e38bef74969752.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-102_jpg.rf.0c3811bf0a8d08de97e38bef74969752.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-104_jpg.rf.00900e02b146d06b215d19602a05d7ce.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-104_jpg.rf.00900e02b146d06b215d19602a05d7ce.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-104_jpg.rf.00900e02b146d06b215d19602a05d7ce.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-106_jpg.rf.06203affb99b32f43248da7dcb460bd7.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-106_jpg.rf.06203affb99b32f43248da7dcb460bd7.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-106_jpg.rf.06203affb99b32f43248da7dcb460bd7.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-111_jpg.rf.05d68675ea21ffb97781c4ea57d07ccf.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-111_jpg.rf.05d68675ea21ffb97781c4ea57d07ccf.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-111_jpg.rf.05d68675ea21ffb97781c4ea57d07ccf.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-115_jpg.rf.0d1912d148da7ce6e3f517fef204f860.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-115_jpg.rf.0d1912d148da7ce6e3f517fef204f860.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-115_jpg.rf.0d1912d148da7ce6e3f517fef204f860.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-27_jpg.rf.246a8519088e0b4e503deca8b156e76e.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-27_jpg.rf.246a8519088e0b4e503deca8b156e76e.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-27_jpg.rf.246a8519088e0b4e503deca8b156e76e.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-32_jpg.rf.74313ba82c0add860a17b3f7ccd66fb7.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-32_jpg.rf.74313ba82c0add860a17b3f7ccd66fb7.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-32_jpg.rf.74313ba82c0add860a17b3f7ccd66fb7.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-58_jpg.rf.cc65cf2000df14e2fef38d0aa8533801.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-58_jpg.rf.cc65cf2000df14e2fef38d0aa8533801.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-58_jpg.rf.cc65cf2000df14e2fef38d0aa8533801.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-59_jpg.rf.0621c661b5ecd4d752af8f837d7341a7.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-59_jpg.rf.0621c661b5ecd4d752af8f837d7341a7.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-59_jpg.rf.0621c661b5ecd4d752af8f837d7341a7.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-64_jpg.rf.44a233511168799517b34b166159fbda.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-64_jpg.rf.44a233511168799517b34b166159fbda.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-64_jpg.rf.44a233511168799517b34b166159fbda.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-69_jpg.rf.0bc72d449667933018a2c68e9acd5b9b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-69_jpg.rf.0bc72d449667933018a2c68e9acd5b9b.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-69_jpg.rf.0bc72d449667933018a2c68e9acd5b9b.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-71_jpg.rf.0bcace428ef1f5a63e26368e6ec94c56.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-71_jpg.rf.0bcace428ef1f5a63e26368e6ec94c56.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-71_jpg.rf.0bcace428ef1f5a63e26368e6ec94c56.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-73_jpg.rf.1ad002aec7d2bf09d3f88f7ca3cc0586.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-73_jpg.rf.1ad002aec7d2bf09d3f88f7ca3cc0586.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-73_jpg.rf.1ad002aec7d2bf09d3f88f7ca3cc0586.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-86_jpg.rf.03fc5432cc8df11841e82d9f0c0557de.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-86_jpg.rf.03fc5432cc8df11841e82d9f0c0557de.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-86_jpg.rf.03fc5432cc8df11841e82d9f0c0557de.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-97_jpg.rf.0ac90c80592ddcd33256435f2a11edb1.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-97_jpg.rf.0ac90c80592ddcd33256435f2a11edb1.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-97_jpg.rf.0ac90c80592ddcd33256435f2a11edb1.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/Drone_Solar_Sample2_mp4-99_jpg.rf.05daa7329ea6adb31ce20344b96f9896.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/Drone_Solar_Sample2_mp4-99_jpg.rf.05daa7329ea6adb31ce20344b96f9896.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-99_jpg.rf.05daa7329ea6adb31ce20344b96f9896.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/thermal_compose__12-10-12-527397_3thermal_1-PNG_png_jpg.rf.0d6c890b7998bd1a33ef99d599330758.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/thermal_compose__12-10-12-527397_3thermal_1-PNG_png_jpg.rf.0d6c890b7998bd1a33ef99d599330758.txt",
+      "output": "external_thermal_compose__12-10-12-527397_3thermal_1-PNG_png_jpg.rf.0d6c890b7998bd1a33ef99d599330758.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/thermal_compose__12-10-12-988305_5thermal_1-PNG_png_jpg.rf.40ab0bf04f694000bf3bd57f62415905.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/thermal_compose__12-10-12-988305_5thermal_1-PNG_png_jpg.rf.40ab0bf04f694000bf3bd57f62415905.txt",
+      "output": "external_thermal_compose__12-10-12-988305_5thermal_1-PNG_png_jpg.rf.40ab0bf04f694000bf3bd57f62415905.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/thermal_compose__12-10-13-441082_7thermal_1-PNG_png_jpg.rf.160080e119e22827945ce45792f91955.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/thermal_compose__12-10-13-441082_7thermal_1-PNG_png_jpg.rf.160080e119e22827945ce45792f91955.txt",
+      "output": "external_thermal_compose__12-10-13-441082_7thermal_1-PNG_png_jpg.rf.160080e119e22827945ce45792f91955.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/thermal_compose__12-10-13-890993_9thermal_1-PNG_png_jpg.rf.12c5fbdf0f4bee4fe834374943605177.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/thermal_compose__12-10-13-890993_9thermal_1-PNG_png_jpg.rf.12c5fbdf0f4bee4fe834374943605177.txt",
+      "output": "external_thermal_compose__12-10-13-890993_9thermal_1-PNG_png_jpg.rf.12c5fbdf0f4bee4fe834374943605177.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/thermal_compose__12-10-17-101432_1thermal_2-PNG_png_jpg.rf.6ac4e50808afb2e9440eb2f3510b9a08.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/thermal_compose__12-10-17-101432_1thermal_2-PNG_png_jpg.rf.6ac4e50808afb2e9440eb2f3510b9a08.txt",
+      "output": "external_thermal_compose__12-10-17-101432_1thermal_2-PNG_png_jpg.rf.6ac4e50808afb2e9440eb2f3510b9a08.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/thermal_compose__12-11-29-152249_12thermal_17-PNG_png_jpg.rf.38c6ee7363286d66f086ce1c4e6ed3d1.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/thermal_compose__12-11-29-152249_12thermal_17-PNG_png_jpg.rf.38c6ee7363286d66f086ce1c4e6ed3d1.txt",
+      "output": "external_thermal_compose__12-11-29-152249_12thermal_17-PNG_png_jpg.rf.38c6ee7363286d66f086ce1c4e6ed3d1.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/thermal_compose__12-11-31-291938_2thermal_18-PNG_png_jpg.rf.20fbff461067f361b98d9f2a38fa8e6c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/thermal_compose__12-11-31-291938_2thermal_18-PNG_png_jpg.rf.20fbff461067f361b98d9f2a38fa8e6c.txt",
+      "output": "external_thermal_compose__12-11-31-291938_2thermal_18-PNG_png_jpg.rf.20fbff461067f361b98d9f2a38fa8e6c.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/train/images/thermal_compose__12-11-32-346087_7thermal_18-PNG_png_jpg.rf.34e550a64da91f8d93afcf7a0c4cf9f7.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/train/labels/thermal_compose__12-11-32-346087_7thermal_18-PNG_png_jpg.rf.34e550a64da91f8d93afcf7a0c4cf9f7.txt",
+      "output": "external_thermal_compose__12-11-32-346087_7thermal_18-PNG_png_jpg.rf.34e550a64da91f8d93afcf7a0c4cf9f7.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0101_R_JPG_jpg.rf.278350ab147d452df34bf15c11342c74.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0101_R_JPG_jpg.rf.278350ab147d452df34bf15c11342c74.txt",
+      "output": "csd_DJI_0101_R_JPG_jpg.rf.278350ab147d452df34bf15c11342c74.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0103_R_JPG_jpg.rf.fe8d51196ce1c2a44c452d5893a32974.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0103_R_JPG_jpg.rf.fe8d51196ce1c2a44c452d5893a32974.txt",
+      "output": "csd_DJI_0103_R_JPG_jpg.rf.fe8d51196ce1c2a44c452d5893a32974.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0105_R_JPG_jpg.rf.8d90d091a8450db889a135f5a9ee605e.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0105_R_JPG_jpg.rf.8d90d091a8450db889a135f5a9ee605e.txt",
+      "output": "csd_DJI_0105_R_JPG_jpg.rf.8d90d091a8450db889a135f5a9ee605e.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0107_R_JPG_jpg.rf.9359cca025fb721a7dbbb616900d7d93.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0107_R_JPG_jpg.rf.9359cca025fb721a7dbbb616900d7d93.txt",
+      "output": "csd_DJI_0107_R_JPG_jpg.rf.9359cca025fb721a7dbbb616900d7d93.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0109_R_JPG_jpg.rf.06dc1af3e1be7da1a39696a2174c6416.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0109_R_JPG_jpg.rf.06dc1af3e1be7da1a39696a2174c6416.txt",
+      "output": "csd_DJI_0109_R_JPG_jpg.rf.06dc1af3e1be7da1a39696a2174c6416.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0111_R_JPG_jpg.rf.1c20aed628438ce3042a0797ed323472.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0111_R_JPG_jpg.rf.1c20aed628438ce3042a0797ed323472.txt",
+      "output": "csd_DJI_0111_R_JPG_jpg.rf.1c20aed628438ce3042a0797ed323472.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0113_R_JPG_jpg.rf.5e161ef78a4ee8b019bcc388967b5054.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0113_R_JPG_jpg.rf.5e161ef78a4ee8b019bcc388967b5054.txt",
+      "output": "csd_DJI_0113_R_JPG_jpg.rf.5e161ef78a4ee8b019bcc388967b5054.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0115_R_JPG_jpg.rf.489a1bd868b258023f0beb46abc31381.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0115_R_JPG_jpg.rf.489a1bd868b258023f0beb46abc31381.txt",
+      "output": "csd_DJI_0115_R_JPG_jpg.rf.489a1bd868b258023f0beb46abc31381.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0117_R_JPG_jpg.rf.ba6d5b6bbc6ae8342485c33bdfa7b0c6.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0117_R_JPG_jpg.rf.ba6d5b6bbc6ae8342485c33bdfa7b0c6.txt",
+      "output": "csd_DJI_0117_R_JPG_jpg.rf.ba6d5b6bbc6ae8342485c33bdfa7b0c6.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0119_R_JPG_jpg.rf.34e97f6fed0547aa65e6ebb832aa3ca8.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0119_R_JPG_jpg.rf.34e97f6fed0547aa65e6ebb832aa3ca8.txt",
+      "output": "csd_DJI_0119_R_JPG_jpg.rf.34e97f6fed0547aa65e6ebb832aa3ca8.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0131_R_JPG_jpg.rf.6369c2193188d292e7375e101fd864cd.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0131_R_JPG_jpg.rf.6369c2193188d292e7375e101fd864cd.txt",
+      "output": "csd_DJI_0131_R_JPG_jpg.rf.6369c2193188d292e7375e101fd864cd.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0133_R_JPG_jpg.rf.dba5c80ba5cf5b5f13b0ac4a3b41cf71.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0133_R_JPG_jpg.rf.dba5c80ba5cf5b5f13b0ac4a3b41cf71.txt",
+      "output": "csd_DJI_0133_R_JPG_jpg.rf.dba5c80ba5cf5b5f13b0ac4a3b41cf71.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0135_R_JPG_jpg.rf.37c023b9121e625ad66efe0a097a6b5c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0135_R_JPG_jpg.rf.37c023b9121e625ad66efe0a097a6b5c.txt",
+      "output": "csd_DJI_0135_R_JPG_jpg.rf.37c023b9121e625ad66efe0a097a6b5c.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0137_R_JPG_jpg.rf.80170f0cca7483b560b207849c7dadb3.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0137_R_JPG_jpg.rf.80170f0cca7483b560b207849c7dadb3.txt",
+      "output": "csd_DJI_0137_R_JPG_jpg.rf.80170f0cca7483b560b207849c7dadb3.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0139_R_JPG_jpg.rf.0d429bfd0d248cb1faa6e8f1b52e7900.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0139_R_JPG_jpg.rf.0d429bfd0d248cb1faa6e8f1b52e7900.txt",
+      "output": "csd_DJI_0139_R_JPG_jpg.rf.0d429bfd0d248cb1faa6e8f1b52e7900.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0159_R_JPG_jpg.rf.1540f02dc9fea6d4ccfbc3dd2083a8c9.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0159_R_JPG_jpg.rf.1540f02dc9fea6d4ccfbc3dd2083a8c9.txt",
+      "output": "csd_DJI_0159_R_JPG_jpg.rf.1540f02dc9fea6d4ccfbc3dd2083a8c9.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0161_R_JPG_jpg.rf.85651a9d788d23681dd12cf0d4e446ef.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0161_R_JPG_jpg.rf.85651a9d788d23681dd12cf0d4e446ef.txt",
+      "output": "csd_DJI_0161_R_JPG_jpg.rf.85651a9d788d23681dd12cf0d4e446ef.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0163_R_JPG_jpg.rf.2e391cc3c706d167958f2449da3fa4ff.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0163_R_JPG_jpg.rf.2e391cc3c706d167958f2449da3fa4ff.txt",
+      "output": "csd_DJI_0163_R_JPG_jpg.rf.2e391cc3c706d167958f2449da3fa4ff.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0167_R_JPG_jpg.rf.e5e23d4553bbb6709d7534f54ed828a9.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0167_R_JPG_jpg.rf.e5e23d4553bbb6709d7534f54ed828a9.txt",
+      "output": "csd_DJI_0167_R_JPG_jpg.rf.e5e23d4553bbb6709d7534f54ed828a9.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0177_R_JPG_jpg.rf.0afad01948a675aaf578d4b5912a2d6a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0177_R_JPG_jpg.rf.0afad01948a675aaf578d4b5912a2d6a.txt",
+      "output": "csd_DJI_0177_R_JPG_jpg.rf.0afad01948a675aaf578d4b5912a2d6a.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0179_R_JPG_jpg.rf.7b4daead75ac68bb9a9b9bf501268cb0.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0179_R_JPG_jpg.rf.7b4daead75ac68bb9a9b9bf501268cb0.txt",
+      "output": "csd_DJI_0179_R_JPG_jpg.rf.7b4daead75ac68bb9a9b9bf501268cb0.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0181_R_JPG_jpg.rf.7fbd87ae0d722be7f87ac15be6e1ae03.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0181_R_JPG_jpg.rf.7fbd87ae0d722be7f87ac15be6e1ae03.txt",
+      "output": "csd_DJI_0181_R_JPG_jpg.rf.7fbd87ae0d722be7f87ac15be6e1ae03.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0183_R_JPG_jpg.rf.236c5a5b1b237a3b2d4148000e077767.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0183_R_JPG_jpg.rf.236c5a5b1b237a3b2d4148000e077767.txt",
+      "output": "csd_DJI_0183_R_JPG_jpg.rf.236c5a5b1b237a3b2d4148000e077767.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0185_R_JPG_jpg.rf.0eab37190787ce5a8254cccc11016c95.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0185_R_JPG_jpg.rf.0eab37190787ce5a8254cccc11016c95.txt",
+      "output": "csd_DJI_0185_R_JPG_jpg.rf.0eab37190787ce5a8254cccc11016c95.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0187_R_JPG_jpg.rf.ed0ddcfeb8df7f50603467ff66d11ddd.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0187_R_JPG_jpg.rf.ed0ddcfeb8df7f50603467ff66d11ddd.txt",
+      "output": "csd_DJI_0187_R_JPG_jpg.rf.ed0ddcfeb8df7f50603467ff66d11ddd.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0189_R_JPG_jpg.rf.3f29268e8502144bed97e1836246be30.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0189_R_JPG_jpg.rf.3f29268e8502144bed97e1836246be30.txt",
+      "output": "csd_DJI_0189_R_JPG_jpg.rf.3f29268e8502144bed97e1836246be30.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0193_R_JPG_jpg.rf.2551cf358f33926ec72ee0d3454eb5c7.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0193_R_JPG_jpg.rf.2551cf358f33926ec72ee0d3454eb5c7.txt",
+      "output": "csd_DJI_0193_R_JPG_jpg.rf.2551cf358f33926ec72ee0d3454eb5c7.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0195_R_JPG_jpg.rf.65a853903cddee9874653043f9609298.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0195_R_JPG_jpg.rf.65a853903cddee9874653043f9609298.txt",
+      "output": "csd_DJI_0195_R_JPG_jpg.rf.65a853903cddee9874653043f9609298.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0197_R_JPG_jpg.rf.1beb5f64be73aa390b5ec925efb24057.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0197_R_JPG_jpg.rf.1beb5f64be73aa390b5ec925efb24057.txt",
+      "output": "csd_DJI_0197_R_JPG_jpg.rf.1beb5f64be73aa390b5ec925efb24057.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0199_R_JPG_jpg.rf.1561ea4de5da8f82ef57426aee93911d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0199_R_JPG_jpg.rf.1561ea4de5da8f82ef57426aee93911d.txt",
+      "output": "csd_DJI_0199_R_JPG_jpg.rf.1561ea4de5da8f82ef57426aee93911d.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0201_R_JPG_jpg.rf.1bc3dd5b5bd28206039977d2e043a158.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0201_R_JPG_jpg.rf.1bc3dd5b5bd28206039977d2e043a158.txt",
+      "output": "csd_DJI_0201_R_JPG_jpg.rf.1bc3dd5b5bd28206039977d2e043a158.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0684_R_JPG_jpg.rf.c70cc6e888210de2e5fb0dfa156aa900.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0684_R_JPG_jpg.rf.c70cc6e888210de2e5fb0dfa156aa900.txt",
+      "output": "csd_DJI_0684_R_JPG_jpg.rf.c70cc6e888210de2e5fb0dfa156aa900.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0686_R_JPG_jpg.rf.3282ac2321800c6c99c9e6b302d1ed8c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0686_R_JPG_jpg.rf.3282ac2321800c6c99c9e6b302d1ed8c.txt",
+      "output": "csd_DJI_0686_R_JPG_jpg.rf.3282ac2321800c6c99c9e6b302d1ed8c.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0692_R_JPG_jpg.rf.150660bcda40e42709d9e8bf557ce931.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0692_R_JPG_jpg.rf.150660bcda40e42709d9e8bf557ce931.txt",
+      "output": "csd_DJI_0692_R_JPG_jpg.rf.150660bcda40e42709d9e8bf557ce931.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0694_R_JPG_jpg.rf.2c9ce02f6016aa48d427e4618bbc514f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0694_R_JPG_jpg.rf.2c9ce02f6016aa48d427e4618bbc514f.txt",
+      "output": "csd_DJI_0694_R_JPG_jpg.rf.2c9ce02f6016aa48d427e4618bbc514f.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0700_R_JPG_jpg.rf.1cc6516f2bc892aa3b3f40cff7c7d18c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0700_R_JPG_jpg.rf.1cc6516f2bc892aa3b3f40cff7c7d18c.txt",
+      "output": "csd_DJI_0700_R_JPG_jpg.rf.1cc6516f2bc892aa3b3f40cff7c7d18c.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0702_R_JPG_jpg.rf.0448772884918d9fe09a455bc4c8e14e.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0702_R_JPG_jpg.rf.0448772884918d9fe09a455bc4c8e14e.txt",
+      "output": "csd_DJI_0702_R_JPG_jpg.rf.0448772884918d9fe09a455bc4c8e14e.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0704_R_JPG_jpg.rf.0bbd1171abb35aa90a6d09323aa7ca25.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0704_R_JPG_jpg.rf.0bbd1171abb35aa90a6d09323aa7ca25.txt",
+      "output": "csd_DJI_0704_R_JPG_jpg.rf.0bbd1171abb35aa90a6d09323aa7ca25.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0706_R_JPG_jpg.rf.271ce41a8dd1c5562d7111c31765b542.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0706_R_JPG_jpg.rf.271ce41a8dd1c5562d7111c31765b542.txt",
+      "output": "csd_DJI_0706_R_JPG_jpg.rf.271ce41a8dd1c5562d7111c31765b542.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0714_R_JPG_jpg.rf.62c43c470db222272e9d28081a4f2f79.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0714_R_JPG_jpg.rf.62c43c470db222272e9d28081a4f2f79.txt",
+      "output": "csd_DJI_0714_R_JPG_jpg.rf.62c43c470db222272e9d28081a4f2f79.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0716_R_JPG_jpg.rf.1621050e40ab261532b224a058dac452.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0716_R_JPG_jpg.rf.1621050e40ab261532b224a058dac452.txt",
+      "output": "csd_DJI_0716_R_JPG_jpg.rf.1621050e40ab261532b224a058dac452.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0718_R_JPG_jpg.rf.10c4bc2589ad3d499ff15721c080fe32.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0718_R_JPG_jpg.rf.10c4bc2589ad3d499ff15721c080fe32.txt",
+      "output": "csd_DJI_0718_R_JPG_jpg.rf.10c4bc2589ad3d499ff15721c080fe32.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0720_R_JPG_jpg.rf.2bc9aeb925830749f0770dd46e783fcd.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0720_R_JPG_jpg.rf.2bc9aeb925830749f0770dd46e783fcd.txt",
+      "output": "csd_DJI_0720_R_JPG_jpg.rf.2bc9aeb925830749f0770dd46e783fcd.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0722_R_JPG_jpg.rf.4f8923968986039e653cb1b8d173df4e.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0722_R_JPG_jpg.rf.4f8923968986039e653cb1b8d173df4e.txt",
+      "output": "csd_DJI_0722_R_JPG_jpg.rf.4f8923968986039e653cb1b8d173df4e.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0724_R_JPG_jpg.rf.0dbcec79ee7627d20d96d1849eee9236.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0724_R_JPG_jpg.rf.0dbcec79ee7627d20d96d1849eee9236.txt",
+      "output": "csd_DJI_0724_R_JPG_jpg.rf.0dbcec79ee7627d20d96d1849eee9236.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0726_R_JPG_jpg.rf.440995a77d391a7be2ffe2dfe9801cc4.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0726_R_JPG_jpg.rf.440995a77d391a7be2ffe2dfe9801cc4.txt",
+      "output": "csd_DJI_0726_R_JPG_jpg.rf.440995a77d391a7be2ffe2dfe9801cc4.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0728_R_JPG_jpg.rf.48caec7a3a972ea247a27f550a812118.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0728_R_JPG_jpg.rf.48caec7a3a972ea247a27f550a812118.txt",
+      "output": "csd_DJI_0728_R_JPG_jpg.rf.48caec7a3a972ea247a27f550a812118.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0730_R_JPG_jpg.rf.12d02ce7ef264015f0c22fe9d4a27483.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0730_R_JPG_jpg.rf.12d02ce7ef264015f0c22fe9d4a27483.txt",
+      "output": "csd_DJI_0730_R_JPG_jpg.rf.12d02ce7ef264015f0c22fe9d4a27483.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0732_R_JPG_jpg.rf.4c22073646e43359972d1eb6daa9403a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0732_R_JPG_jpg.rf.4c22073646e43359972d1eb6daa9403a.txt",
+      "output": "csd_DJI_0732_R_JPG_jpg.rf.4c22073646e43359972d1eb6daa9403a.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0734_R_JPG_jpg.rf.77268329c0c7988009952e5c76e38b6d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0734_R_JPG_jpg.rf.77268329c0c7988009952e5c76e38b6d.txt",
+      "output": "csd_DJI_0734_R_JPG_jpg.rf.77268329c0c7988009952e5c76e38b6d.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0736_R_JPG_jpg.rf.be04373abcd78261b07471a5268f04f0.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0736_R_JPG_jpg.rf.be04373abcd78261b07471a5268f04f0.txt",
+      "output": "csd_DJI_0736_R_JPG_jpg.rf.be04373abcd78261b07471a5268f04f0.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0738_R_JPG_jpg.rf.0497331e611880a44f01179013013de8.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0738_R_JPG_jpg.rf.0497331e611880a44f01179013013de8.txt",
+      "output": "csd_DJI_0738_R_JPG_jpg.rf.0497331e611880a44f01179013013de8.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0740_R_JPG_jpg.rf.c5be69c004b684134e43992c45ede9f5.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0740_R_JPG_jpg.rf.c5be69c004b684134e43992c45ede9f5.txt",
+      "output": "csd_DJI_0740_R_JPG_jpg.rf.c5be69c004b684134e43992c45ede9f5.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0742_R_JPG_jpg.rf.d321e2d8a1400fd68ee5e49bb3f3eca2.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0742_R_JPG_jpg.rf.d321e2d8a1400fd68ee5e49bb3f3eca2.txt",
+      "output": "csd_DJI_0742_R_JPG_jpg.rf.d321e2d8a1400fd68ee5e49bb3f3eca2.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0744_R_JPG_jpg.rf.3a590bddcb72929947debdeaf49c159b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0744_R_JPG_jpg.rf.3a590bddcb72929947debdeaf49c159b.txt",
+      "output": "csd_DJI_0744_R_JPG_jpg.rf.3a590bddcb72929947debdeaf49c159b.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0746_R_JPG_jpg.rf.044ab054cb7ea611f03d70cc2f66c40c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0746_R_JPG_jpg.rf.044ab054cb7ea611f03d70cc2f66c40c.txt",
+      "output": "csd_DJI_0746_R_JPG_jpg.rf.044ab054cb7ea611f03d70cc2f66c40c.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0748_R_JPG_jpg.rf.7770c1126cd5500cce9bfd81d44e0223.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0748_R_JPG_jpg.rf.7770c1126cd5500cce9bfd81d44e0223.txt",
+      "output": "csd_DJI_0748_R_JPG_jpg.rf.7770c1126cd5500cce9bfd81d44e0223.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0750_R_JPG_jpg.rf.e7662c2b6cc84a67a05c136e06ab26c4.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0750_R_JPG_jpg.rf.e7662c2b6cc84a67a05c136e06ab26c4.txt",
+      "output": "csd_DJI_0750_R_JPG_jpg.rf.e7662c2b6cc84a67a05c136e06ab26c4.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0752_R_JPG_jpg.rf.06f3c54bf0ed15f83259fae1259c2553.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0752_R_JPG_jpg.rf.06f3c54bf0ed15f83259fae1259c2553.txt",
+      "output": "csd_DJI_0752_R_JPG_jpg.rf.06f3c54bf0ed15f83259fae1259c2553.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0754_R_JPG_jpg.rf.2772a694d1257b9285c59a86f85bb110.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0754_R_JPG_jpg.rf.2772a694d1257b9285c59a86f85bb110.txt",
+      "output": "csd_DJI_0754_R_JPG_jpg.rf.2772a694d1257b9285c59a86f85bb110.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0756_R_JPG_jpg.rf.76e5dc9d43726d649cd284ca00caac1d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0756_R_JPG_jpg.rf.76e5dc9d43726d649cd284ca00caac1d.txt",
+      "output": "csd_DJI_0756_R_JPG_jpg.rf.76e5dc9d43726d649cd284ca00caac1d.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0758_R_JPG_jpg.rf.0a72bb207f1332b81bf629231c7f8822.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0758_R_JPG_jpg.rf.0a72bb207f1332b81bf629231c7f8822.txt",
+      "output": "csd_DJI_0758_R_JPG_jpg.rf.0a72bb207f1332b81bf629231c7f8822.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0760_R_JPG_jpg.rf.5a899bdc9a135b2f26e89a4dfb6297e2.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0760_R_JPG_jpg.rf.5a899bdc9a135b2f26e89a4dfb6297e2.txt",
+      "output": "csd_DJI_0760_R_JPG_jpg.rf.5a899bdc9a135b2f26e89a4dfb6297e2.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0764_R_JPG_jpg.rf.0bf5a29f493e55e03e97ac1fc4c993c5.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0764_R_JPG_jpg.rf.0bf5a29f493e55e03e97ac1fc4c993c5.txt",
+      "output": "csd_DJI_0764_R_JPG_jpg.rf.0bf5a29f493e55e03e97ac1fc4c993c5.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0766_R_JPG_jpg.rf.7d7d83f53eb61335c469c81652745f9f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0766_R_JPG_jpg.rf.7d7d83f53eb61335c469c81652745f9f.txt",
+      "output": "csd_DJI_0766_R_JPG_jpg.rf.7d7d83f53eb61335c469c81652745f9f.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0768_R_JPG_jpg.rf.4219c5aa464f54e003de83532b62e010.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0768_R_JPG_jpg.rf.4219c5aa464f54e003de83532b62e010.txt",
+      "output": "csd_DJI_0768_R_JPG_jpg.rf.4219c5aa464f54e003de83532b62e010.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0770_R_JPG_jpg.rf.af594e2ba7c6838a063df46ec9ead473.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0770_R_JPG_jpg.rf.af594e2ba7c6838a063df46ec9ead473.txt",
+      "output": "csd_DJI_0770_R_JPG_jpg.rf.af594e2ba7c6838a063df46ec9ead473.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0780_R_JPG_jpg.rf.0ac675518a9fdd95a3598566ad30203b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0780_R_JPG_jpg.rf.0ac675518a9fdd95a3598566ad30203b.txt",
+      "output": "csd_DJI_0780_R_JPG_jpg.rf.0ac675518a9fdd95a3598566ad30203b.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0782_R_JPG_jpg.rf.249b1cc4790bd26f9148d2e7de5a9b1c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0782_R_JPG_jpg.rf.249b1cc4790bd26f9148d2e7de5a9b1c.txt",
+      "output": "csd_DJI_0782_R_JPG_jpg.rf.249b1cc4790bd26f9148d2e7de5a9b1c.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0784_R_JPG_jpg.rf.2edff657b966aef20b956b237b16033a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0784_R_JPG_jpg.rf.2edff657b966aef20b956b237b16033a.txt",
+      "output": "csd_DJI_0784_R_JPG_jpg.rf.2edff657b966aef20b956b237b16033a.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0786_R_JPG_jpg.rf.1813556152485f021fa5601a45ae3574.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0786_R_JPG_jpg.rf.1813556152485f021fa5601a45ae3574.txt",
+      "output": "csd_DJI_0786_R_JPG_jpg.rf.1813556152485f021fa5601a45ae3574.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0788_R_JPG_jpg.rf.c68aeb2356ba94a8b2dfc7c971255e70.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0788_R_JPG_jpg.rf.c68aeb2356ba94a8b2dfc7c971255e70.txt",
+      "output": "csd_DJI_0788_R_JPG_jpg.rf.c68aeb2356ba94a8b2dfc7c971255e70.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0796_R_JPG_jpg.rf.a038cae780c9ac02c0d5e3f5e2f9d6c5.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0796_R_JPG_jpg.rf.a038cae780c9ac02c0d5e3f5e2f9d6c5.txt",
+      "output": "csd_DJI_0796_R_JPG_jpg.rf.a038cae780c9ac02c0d5e3f5e2f9d6c5.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0798_R_JPG_jpg.rf.1e234dbe590de5291ae2a0404e5fa023.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0798_R_JPG_jpg.rf.1e234dbe590de5291ae2a0404e5fa023.txt",
+      "output": "csd_DJI_0798_R_JPG_jpg.rf.1e234dbe590de5291ae2a0404e5fa023.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0800_R_JPG_jpg.rf.9443712fc82bc683910bc57223cc8a1c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0800_R_JPG_jpg.rf.9443712fc82bc683910bc57223cc8a1c.txt",
+      "output": "csd_DJI_0800_R_JPG_jpg.rf.9443712fc82bc683910bc57223cc8a1c.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0802_R_JPG_jpg.rf.2ead86b1477bb00a45609198f8fe4cd3.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0802_R_JPG_jpg.rf.2ead86b1477bb00a45609198f8fe4cd3.txt",
+      "output": "csd_DJI_0802_R_JPG_jpg.rf.2ead86b1477bb00a45609198f8fe4cd3.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0804_R_JPG_jpg.rf.264603ed264a08ee0a36d07cf4a9b61f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0804_R_JPG_jpg.rf.264603ed264a08ee0a36d07cf4a9b61f.txt",
+      "output": "csd_DJI_0804_R_JPG_jpg.rf.264603ed264a08ee0a36d07cf4a9b61f.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0806_R_JPG_jpg.rf.574aac3f81a168f232f74a0e56479a46.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0806_R_JPG_jpg.rf.574aac3f81a168f232f74a0e56479a46.txt",
+      "output": "csd_DJI_0806_R_JPG_jpg.rf.574aac3f81a168f232f74a0e56479a46.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0808_R_JPG_jpg.rf.352bbab3e577f33aee913bbb2279cab5.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0808_R_JPG_jpg.rf.352bbab3e577f33aee913bbb2279cab5.txt",
+      "output": "csd_DJI_0808_R_JPG_jpg.rf.352bbab3e577f33aee913bbb2279cab5.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0810_R_JPG_jpg.rf.06c6b3c73041e873b080678ce74e4556.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0810_R_JPG_jpg.rf.06c6b3c73041e873b080678ce74e4556.txt",
+      "output": "csd_DJI_0810_R_JPG_jpg.rf.06c6b3c73041e873b080678ce74e4556.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0811_R_JPG_jpg.rf.5aedefcff97e69fc84b0f418a0abdd78.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0811_R_JPG_jpg.rf.5aedefcff97e69fc84b0f418a0abdd78.txt",
+      "output": "csd_DJI_0811_R_JPG_jpg.rf.5aedefcff97e69fc84b0f418a0abdd78.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0812_R_JPG_jpg.rf.17b65b96a85aa85306f034a3fb9e4a2c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0812_R_JPG_jpg.rf.17b65b96a85aa85306f034a3fb9e4a2c.txt",
+      "output": "csd_DJI_0812_R_JPG_jpg.rf.17b65b96a85aa85306f034a3fb9e4a2c.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0813_R_JPG_jpg.rf.355d13692982b8beb3a062a88749c3d0.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0813_R_JPG_jpg.rf.355d13692982b8beb3a062a88749c3d0.txt",
+      "output": "csd_DJI_0813_R_JPG_jpg.rf.355d13692982b8beb3a062a88749c3d0.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0817_R_JPG_jpg.rf.49719ef770dc79ba0d3d8fb9067ea0a5.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0817_R_JPG_jpg.rf.49719ef770dc79ba0d3d8fb9067ea0a5.txt",
+      "output": "csd_DJI_0817_R_JPG_jpg.rf.49719ef770dc79ba0d3d8fb9067ea0a5.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0818_R_JPG_jpg.rf.4ad02027f066c34cf0b18eea0fde7494.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0818_R_JPG_jpg.rf.4ad02027f066c34cf0b18eea0fde7494.txt",
+      "output": "csd_DJI_0818_R_JPG_jpg.rf.4ad02027f066c34cf0b18eea0fde7494.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0819_R_JPG_jpg.rf.4d6fae19a5e9102a500926379189d84a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0819_R_JPG_jpg.rf.4d6fae19a5e9102a500926379189d84a.txt",
+      "output": "csd_DJI_0819_R_JPG_jpg.rf.4d6fae19a5e9102a500926379189d84a.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0820_R_JPG_jpg.rf.9655af078f4d03db074b664d68cccb35.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0820_R_JPG_jpg.rf.9655af078f4d03db074b664d68cccb35.txt",
+      "output": "csd_DJI_0820_R_JPG_jpg.rf.9655af078f4d03db074b664d68cccb35.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0821_R_JPG_jpg.rf.28cc54bdb56dbad0a40f4aed12e1d637.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0821_R_JPG_jpg.rf.28cc54bdb56dbad0a40f4aed12e1d637.txt",
+      "output": "csd_DJI_0821_R_JPG_jpg.rf.28cc54bdb56dbad0a40f4aed12e1d637.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0822_R_JPG_jpg.rf.4da45f738f88654ad83176e04b1bfa73.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0822_R_JPG_jpg.rf.4da45f738f88654ad83176e04b1bfa73.txt",
+      "output": "csd_DJI_0822_R_JPG_jpg.rf.4da45f738f88654ad83176e04b1bfa73.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0824_R_JPG_jpg.rf.273c69b3d2d2b78f1ac7a1bd03922866.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0824_R_JPG_jpg.rf.273c69b3d2d2b78f1ac7a1bd03922866.txt",
+      "output": "csd_DJI_0824_R_JPG_jpg.rf.273c69b3d2d2b78f1ac7a1bd03922866.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0826_R_JPG_jpg.rf.240a0bc27a1a21241264e9d94c5a8359.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0826_R_JPG_jpg.rf.240a0bc27a1a21241264e9d94c5a8359.txt",
+      "output": "csd_DJI_0826_R_JPG_jpg.rf.240a0bc27a1a21241264e9d94c5a8359.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0828_R_JPG_jpg.rf.145ea10554e1902edc113681a05a4325.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0828_R_JPG_jpg.rf.145ea10554e1902edc113681a05a4325.txt",
+      "output": "csd_DJI_0828_R_JPG_jpg.rf.145ea10554e1902edc113681a05a4325.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0830_R_JPG_jpg.rf.16c5ddbef445696ddd84472a257ab895.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0830_R_JPG_jpg.rf.16c5ddbef445696ddd84472a257ab895.txt",
+      "output": "csd_DJI_0830_R_JPG_jpg.rf.16c5ddbef445696ddd84472a257ab895.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0832_R_JPG_jpg.rf.fc84cb6daa5ad9976150bf1fd67cea3d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0832_R_JPG_jpg.rf.fc84cb6daa5ad9976150bf1fd67cea3d.txt",
+      "output": "csd_DJI_0832_R_JPG_jpg.rf.fc84cb6daa5ad9976150bf1fd67cea3d.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0838_R_JPG_jpg.rf.29fd57a501448a89d952c43debca7795.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0838_R_JPG_jpg.rf.29fd57a501448a89d952c43debca7795.txt",
+      "output": "csd_DJI_0838_R_JPG_jpg.rf.29fd57a501448a89d952c43debca7795.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0840_R_JPG_jpg.rf.86b6eeb565a84ec880fc8beefcb5ddd4.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0840_R_JPG_jpg.rf.86b6eeb565a84ec880fc8beefcb5ddd4.txt",
+      "output": "csd_DJI_0840_R_JPG_jpg.rf.86b6eeb565a84ec880fc8beefcb5ddd4.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0842_R_JPG_jpg.rf.2690606d70a7aa6a9b3972dbe8324298.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0842_R_JPG_jpg.rf.2690606d70a7aa6a9b3972dbe8324298.txt",
+      "output": "csd_DJI_0842_R_JPG_jpg.rf.2690606d70a7aa6a9b3972dbe8324298.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0853_R_JPG_jpg.rf.23cd381966cd7de199130a492a505200.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0853_R_JPG_jpg.rf.23cd381966cd7de199130a492a505200.txt",
+      "output": "csd_DJI_0853_R_JPG_jpg.rf.23cd381966cd7de199130a492a505200.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0854_R_JPG_jpg.rf.6b2be06246532ae85f2b2380c612bee2.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0854_R_JPG_jpg.rf.6b2be06246532ae85f2b2380c612bee2.txt",
+      "output": "csd_DJI_0854_R_JPG_jpg.rf.6b2be06246532ae85f2b2380c612bee2.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0855_R_JPG_jpg.rf.31cbd5f436d45b73875e6b5914918216.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0855_R_JPG_jpg.rf.31cbd5f436d45b73875e6b5914918216.txt",
+      "output": "csd_DJI_0855_R_JPG_jpg.rf.31cbd5f436d45b73875e6b5914918216.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0856_R_JPG_jpg.rf.83a527568f96cae8ab91aea80937a06d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0856_R_JPG_jpg.rf.83a527568f96cae8ab91aea80937a06d.txt",
+      "output": "csd_DJI_0856_R_JPG_jpg.rf.83a527568f96cae8ab91aea80937a06d.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0858_R_JPG_jpg.rf.d0442550ac7dc611180ee5a4349439d2.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0858_R_JPG_jpg.rf.d0442550ac7dc611180ee5a4349439d2.txt",
+      "output": "csd_DJI_0858_R_JPG_jpg.rf.d0442550ac7dc611180ee5a4349439d2.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0859_R_JPG_jpg.rf.8d635785d8acf072b005a2b89e40ecf4.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0859_R_JPG_jpg.rf.8d635785d8acf072b005a2b89e40ecf4.txt",
+      "output": "csd_DJI_0859_R_JPG_jpg.rf.8d635785d8acf072b005a2b89e40ecf4.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0860_R_JPG_jpg.rf.1d98625a11fd36409cf905a6dd011a32.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0860_R_JPG_jpg.rf.1d98625a11fd36409cf905a6dd011a32.txt",
+      "output": "csd_DJI_0860_R_JPG_jpg.rf.1d98625a11fd36409cf905a6dd011a32.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0862_R_JPG_jpg.rf.88af122b40fa331bd1807163b9219fa4.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0862_R_JPG_jpg.rf.88af122b40fa331bd1807163b9219fa4.txt",
+      "output": "csd_DJI_0862_R_JPG_jpg.rf.88af122b40fa331bd1807163b9219fa4.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0864_R_JPG_jpg.rf.0c023f37529b1f669900d065d14ab033.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0864_R_JPG_jpg.rf.0c023f37529b1f669900d065d14ab033.txt",
+      "output": "csd_DJI_0864_R_JPG_jpg.rf.0c023f37529b1f669900d065d14ab033.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0866_R_JPG_jpg.rf.1b85981b58fa85ec4314b5a6a8973ba9.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0866_R_JPG_jpg.rf.1b85981b58fa85ec4314b5a6a8973ba9.txt",
+      "output": "csd_DJI_0866_R_JPG_jpg.rf.1b85981b58fa85ec4314b5a6a8973ba9.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0868_R_JPG_jpg.rf.6fcc86a212be368435e18dfff90dee8d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0868_R_JPG_jpg.rf.6fcc86a212be368435e18dfff90dee8d.txt",
+      "output": "csd_DJI_0868_R_JPG_jpg.rf.6fcc86a212be368435e18dfff90dee8d.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0870_R_JPG_jpg.rf.7c2bb73e3335d2905740233541246061.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0870_R_JPG_jpg.rf.7c2bb73e3335d2905740233541246061.txt",
+      "output": "csd_DJI_0870_R_JPG_jpg.rf.7c2bb73e3335d2905740233541246061.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0872_R_JPG_jpg.rf.60c41fd9b048f43c987de10caa494ff8.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0872_R_JPG_jpg.rf.60c41fd9b048f43c987de10caa494ff8.txt",
+      "output": "csd_DJI_0872_R_JPG_jpg.rf.60c41fd9b048f43c987de10caa494ff8.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0874_R_JPG_jpg.rf.23697b40a47eb1ce8cce27f5764521b3.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0874_R_JPG_jpg.rf.23697b40a47eb1ce8cce27f5764521b3.txt",
+      "output": "csd_DJI_0874_R_JPG_jpg.rf.23697b40a47eb1ce8cce27f5764521b3.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0876_R_JPG_jpg.rf.859d295944d734df90426113ed0cc211.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0876_R_JPG_jpg.rf.859d295944d734df90426113ed0cc211.txt",
+      "output": "csd_DJI_0876_R_JPG_jpg.rf.859d295944d734df90426113ed0cc211.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0882_R_JPG_jpg.rf.187c9c58c4b4b72ae680d585f2f9c79b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0882_R_JPG_jpg.rf.187c9c58c4b4b72ae680d585f2f9c79b.txt",
+      "output": "csd_DJI_0882_R_JPG_jpg.rf.187c9c58c4b4b72ae680d585f2f9c79b.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0884_R_JPG_jpg.rf.6ef9bf7da689d4b59156efe81a964eda.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0884_R_JPG_jpg.rf.6ef9bf7da689d4b59156efe81a964eda.txt",
+      "output": "csd_DJI_0884_R_JPG_jpg.rf.6ef9bf7da689d4b59156efe81a964eda.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0886_R_JPG_jpg.rf.64f86c7c94874d5ad5e1a93b3d4ce37f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0886_R_JPG_jpg.rf.64f86c7c94874d5ad5e1a93b3d4ce37f.txt",
+      "output": "csd_DJI_0886_R_JPG_jpg.rf.64f86c7c94874d5ad5e1a93b3d4ce37f.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0888_R_JPG_jpg.rf.26d46173d7ac8785b6c37f1c1bcbc870.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0888_R_JPG_jpg.rf.26d46173d7ac8785b6c37f1c1bcbc870.txt",
+      "output": "csd_DJI_0888_R_JPG_jpg.rf.26d46173d7ac8785b6c37f1c1bcbc870.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0890_R_JPG_jpg.rf.6edc9d3a3fe4001c95c3206a532dcbd3.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0890_R_JPG_jpg.rf.6edc9d3a3fe4001c95c3206a532dcbd3.txt",
+      "output": "csd_DJI_0890_R_JPG_jpg.rf.6edc9d3a3fe4001c95c3206a532dcbd3.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0892_R_JPG_jpg.rf.553b89917db9710e785f5231080c772c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0892_R_JPG_jpg.rf.553b89917db9710e785f5231080c772c.txt",
+      "output": "csd_DJI_0892_R_JPG_jpg.rf.553b89917db9710e785f5231080c772c.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0893_R_JPG_jpg.rf.576a99616317e6d97bf28d7915739c34.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0893_R_JPG_jpg.rf.576a99616317e6d97bf28d7915739c34.txt",
+      "output": "csd_DJI_0893_R_JPG_jpg.rf.576a99616317e6d97bf28d7915739c34.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0894_R_JPG_jpg.rf.33df443b3ffd36e788237c43301b84b3.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0894_R_JPG_jpg.rf.33df443b3ffd36e788237c43301b84b3.txt",
+      "output": "csd_DJI_0894_R_JPG_jpg.rf.33df443b3ffd36e788237c43301b84b3.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0895_R_JPG_jpg.rf.7a99430c59b43725dabf5d519f06a536.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0895_R_JPG_jpg.rf.7a99430c59b43725dabf5d519f06a536.txt",
+      "output": "csd_DJI_0895_R_JPG_jpg.rf.7a99430c59b43725dabf5d519f06a536.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0896_R_JPG_jpg.rf.2b3d7f81bc7fa77ae634a2f1d2148fc7.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0896_R_JPG_jpg.rf.2b3d7f81bc7fa77ae634a2f1d2148fc7.txt",
+      "output": "csd_DJI_0896_R_JPG_jpg.rf.2b3d7f81bc7fa77ae634a2f1d2148fc7.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0898_R_JPG_jpg.rf.55d410c6eb8da203435ef46efbc52055.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0898_R_JPG_jpg.rf.55d410c6eb8da203435ef46efbc52055.txt",
+      "output": "csd_DJI_0898_R_JPG_jpg.rf.55d410c6eb8da203435ef46efbc52055.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0900_R_JPG_jpg.rf.480db885926a203a0c9c1dc0f0fd5a26.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0900_R_JPG_jpg.rf.480db885926a203a0c9c1dc0f0fd5a26.txt",
+      "output": "csd_DJI_0900_R_JPG_jpg.rf.480db885926a203a0c9c1dc0f0fd5a26.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0902_R_JPG_jpg.rf.2d41d7279a8f59ec39bb008fd4d5514d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0902_R_JPG_jpg.rf.2d41d7279a8f59ec39bb008fd4d5514d.txt",
+      "output": "csd_DJI_0902_R_JPG_jpg.rf.2d41d7279a8f59ec39bb008fd4d5514d.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0903_R_JPG_jpg.rf.0dcdc2c4a978dd91d73af2765296a6b5.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0903_R_JPG_jpg.rf.0dcdc2c4a978dd91d73af2765296a6b5.txt",
+      "output": "csd_DJI_0903_R_JPG_jpg.rf.0dcdc2c4a978dd91d73af2765296a6b5.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0904_R_JPG_jpg.rf.0d55f33fc60f1f7484613a1f136884cc.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0904_R_JPG_jpg.rf.0d55f33fc60f1f7484613a1f136884cc.txt",
+      "output": "csd_DJI_0904_R_JPG_jpg.rf.0d55f33fc60f1f7484613a1f136884cc.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0905_R_JPG_jpg.rf.88ac9c2994db7434f5730f8cfca7fe82.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0905_R_JPG_jpg.rf.88ac9c2994db7434f5730f8cfca7fe82.txt",
+      "output": "csd_DJI_0905_R_JPG_jpg.rf.88ac9c2994db7434f5730f8cfca7fe82.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0906_R_JPG_jpg.rf.725ac7ae9ab432bb9f418e396a6536d2.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0906_R_JPG_jpg.rf.725ac7ae9ab432bb9f418e396a6536d2.txt",
+      "output": "csd_DJI_0906_R_JPG_jpg.rf.725ac7ae9ab432bb9f418e396a6536d2.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0908_R_JPG_jpg.rf.88a5c7fdfb0b51bc63d2790610808b3e.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0908_R_JPG_jpg.rf.88a5c7fdfb0b51bc63d2790610808b3e.txt",
+      "output": "csd_DJI_0908_R_JPG_jpg.rf.88a5c7fdfb0b51bc63d2790610808b3e.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0910_R_JPG_jpg.rf.3c5b2174e5af88b12c3f24797ba2a69e.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0910_R_JPG_jpg.rf.3c5b2174e5af88b12c3f24797ba2a69e.txt",
+      "output": "csd_DJI_0910_R_JPG_jpg.rf.3c5b2174e5af88b12c3f24797ba2a69e.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0918_R_JPG_jpg.rf.17e5702df9465c72b7bb8cd38338496e.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0918_R_JPG_jpg.rf.17e5702df9465c72b7bb8cd38338496e.txt",
+      "output": "csd_DJI_0918_R_JPG_jpg.rf.17e5702df9465c72b7bb8cd38338496e.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0920_R_JPG_jpg.rf.407add29ef672787f68d011673c1aa3c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0920_R_JPG_jpg.rf.407add29ef672787f68d011673c1aa3c.txt",
+      "output": "csd_DJI_0920_R_JPG_jpg.rf.407add29ef672787f68d011673c1aa3c.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0922_R_JPG_jpg.rf.01b4ac9edb02c2e94ffe34e311a92c1a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0922_R_JPG_jpg.rf.01b4ac9edb02c2e94ffe34e311a92c1a.txt",
+      "output": "csd_DJI_0922_R_JPG_jpg.rf.01b4ac9edb02c2e94ffe34e311a92c1a.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0924_R_JPG_jpg.rf.018e52eb60eb03c6cfc3786809949d0a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0924_R_JPG_jpg.rf.018e52eb60eb03c6cfc3786809949d0a.txt",
+      "output": "csd_DJI_0924_R_JPG_jpg.rf.018e52eb60eb03c6cfc3786809949d0a.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0926_R_JPG_jpg.rf.57c36bc9b9fbe9ddec3097405376dd1a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0926_R_JPG_jpg.rf.57c36bc9b9fbe9ddec3097405376dd1a.txt",
+      "output": "csd_DJI_0926_R_JPG_jpg.rf.57c36bc9b9fbe9ddec3097405376dd1a.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0928_R_JPG_jpg.rf.289957e1486b734e01620ca3d09ce9cd.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0928_R_JPG_jpg.rf.289957e1486b734e01620ca3d09ce9cd.txt",
+      "output": "csd_DJI_0928_R_JPG_jpg.rf.289957e1486b734e01620ca3d09ce9cd.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0930_R_JPG_jpg.rf.4d47cb06a79d0b7317abde1d60b40a4e.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0930_R_JPG_jpg.rf.4d47cb06a79d0b7317abde1d60b40a4e.txt",
+      "output": "csd_DJI_0930_R_JPG_jpg.rf.4d47cb06a79d0b7317abde1d60b40a4e.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0932_R_JPG_jpg.rf.0ff69b412b17375355cd41291c4d8558.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0932_R_JPG_jpg.rf.0ff69b412b17375355cd41291c4d8558.txt",
+      "output": "csd_DJI_0932_R_JPG_jpg.rf.0ff69b412b17375355cd41291c4d8558.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0942_R_JPG_jpg.rf.0c8d0a5b29383706a12ecd8469fd6790.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0942_R_JPG_jpg.rf.0c8d0a5b29383706a12ecd8469fd6790.txt",
+      "output": "csd_DJI_0942_R_JPG_jpg.rf.0c8d0a5b29383706a12ecd8469fd6790.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0944_R_JPG_jpg.rf.9e21a1c8e25aab2dfd09bd5acf0d4ef4.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0944_R_JPG_jpg.rf.9e21a1c8e25aab2dfd09bd5acf0d4ef4.txt",
+      "output": "csd_DJI_0944_R_JPG_jpg.rf.9e21a1c8e25aab2dfd09bd5acf0d4ef4.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0946_R_JPG_jpg.rf.0f0049f03ac0815a6ba7137863a78949.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0946_R_JPG_jpg.rf.0f0049f03ac0815a6ba7137863a78949.txt",
+      "output": "csd_DJI_0946_R_JPG_jpg.rf.0f0049f03ac0815a6ba7137863a78949.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0948_R_JPG_jpg.rf.a0fa100a2c04426485f00db9caf3e404.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0948_R_JPG_jpg.rf.a0fa100a2c04426485f00db9caf3e404.txt",
+      "output": "csd_DJI_0948_R_JPG_jpg.rf.a0fa100a2c04426485f00db9caf3e404.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0950_R_JPG_jpg.rf.6b5a84247880023474e1052f83f77c9a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0950_R_JPG_jpg.rf.6b5a84247880023474e1052f83f77c9a.txt",
+      "output": "csd_DJI_0950_R_JPG_jpg.rf.6b5a84247880023474e1052f83f77c9a.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0952_R_JPG_jpg.rf.0b78982578a126e866a65b062cbe1d9e.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0952_R_JPG_jpg.rf.0b78982578a126e866a65b062cbe1d9e.txt",
+      "output": "csd_DJI_0952_R_JPG_jpg.rf.0b78982578a126e866a65b062cbe1d9e.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0954_R_JPG_jpg.rf.0fd8880362f8b30ed4c2ada72c473d04.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0954_R_JPG_jpg.rf.0fd8880362f8b30ed4c2ada72c473d04.txt",
+      "output": "csd_DJI_0954_R_JPG_jpg.rf.0fd8880362f8b30ed4c2ada72c473d04.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0956_R_JPG_jpg.rf.01222f9280bbd83944062a7f6ea3e557.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0956_R_JPG_jpg.rf.01222f9280bbd83944062a7f6ea3e557.txt",
+      "output": "csd_DJI_0956_R_JPG_jpg.rf.01222f9280bbd83944062a7f6ea3e557.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0957_R_JPG_jpg.rf.43d5a1066212da873545189d84bd787f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0957_R_JPG_jpg.rf.43d5a1066212da873545189d84bd787f.txt",
+      "output": "csd_DJI_0957_R_JPG_jpg.rf.43d5a1066212da873545189d84bd787f.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0958_R_JPG_jpg.rf.1737c57ff49532b249a4514920d6daac.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0958_R_JPG_jpg.rf.1737c57ff49532b249a4514920d6daac.txt",
+      "output": "csd_DJI_0958_R_JPG_jpg.rf.1737c57ff49532b249a4514920d6daac.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0959_R_JPG_jpg.rf.7584da77fe26ef25ca6cc407808be1cf.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0959_R_JPG_jpg.rf.7584da77fe26ef25ca6cc407808be1cf.txt",
+      "output": "csd_DJI_0959_R_JPG_jpg.rf.7584da77fe26ef25ca6cc407808be1cf.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0964_R_JPG_jpg.rf.43ad01ab41b94f10c5119cc5a8a07978.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0964_R_JPG_jpg.rf.43ad01ab41b94f10c5119cc5a8a07978.txt",
+      "output": "csd_DJI_0964_R_JPG_jpg.rf.43ad01ab41b94f10c5119cc5a8a07978.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0966_R_JPG_jpg.rf.7c61b08698f07d80197855c08a17e413.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0966_R_JPG_jpg.rf.7c61b08698f07d80197855c08a17e413.txt",
+      "output": "csd_DJI_0966_R_JPG_jpg.rf.7c61b08698f07d80197855c08a17e413.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0968_R_JPG_jpg.rf.0f3163966eef2427121dfdfe938ef1d4.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0968_R_JPG_jpg.rf.0f3163966eef2427121dfdfe938ef1d4.txt",
+      "output": "csd_DJI_0968_R_JPG_jpg.rf.0f3163966eef2427121dfdfe938ef1d4.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0970_R_JPG_jpg.rf.3e3c2a433f6dc8146e7e32ecfb43fc99.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0970_R_JPG_jpg.rf.3e3c2a433f6dc8146e7e32ecfb43fc99.txt",
+      "output": "csd_DJI_0970_R_JPG_jpg.rf.3e3c2a433f6dc8146e7e32ecfb43fc99.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0972_R_JPG_jpg.rf.22af63cb482e831966010a2cbef1bf09.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0972_R_JPG_jpg.rf.22af63cb482e831966010a2cbef1bf09.txt",
+      "output": "csd_DJI_0972_R_JPG_jpg.rf.22af63cb482e831966010a2cbef1bf09.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0974_R_JPG_jpg.rf.195fef06ed6ad9196c5f9b4a72cea214.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0974_R_JPG_jpg.rf.195fef06ed6ad9196c5f9b4a72cea214.txt",
+      "output": "csd_DJI_0974_R_JPG_jpg.rf.195fef06ed6ad9196c5f9b4a72cea214.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0976_R_JPG_jpg.rf.3b702a6024471220819d23a312fd69a7.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0976_R_JPG_jpg.rf.3b702a6024471220819d23a312fd69a7.txt",
+      "output": "csd_DJI_0976_R_JPG_jpg.rf.3b702a6024471220819d23a312fd69a7.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0977_R_JPG_jpg.rf.34908b9eecdd2e5d4b1921d6668b834c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0977_R_JPG_jpg.rf.34908b9eecdd2e5d4b1921d6668b834c.txt",
+      "output": "csd_DJI_0977_R_JPG_jpg.rf.34908b9eecdd2e5d4b1921d6668b834c.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0978_R_JPG_jpg.rf.0851b037c7a5635378bc2d0a225ec9c2.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0978_R_JPG_jpg.rf.0851b037c7a5635378bc2d0a225ec9c2.txt",
+      "output": "csd_DJI_0978_R_JPG_jpg.rf.0851b037c7a5635378bc2d0a225ec9c2.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0979_R_JPG_jpg.rf.3e422cffc6fd1a206da7253304615063.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0979_R_JPG_jpg.rf.3e422cffc6fd1a206da7253304615063.txt",
+      "output": "csd_DJI_0979_R_JPG_jpg.rf.3e422cffc6fd1a206da7253304615063.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0984_R_JPG_jpg.rf.9ffbc1e24ffaa28e4bffee021c31fbc3.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0984_R_JPG_jpg.rf.9ffbc1e24ffaa28e4bffee021c31fbc3.txt",
+      "output": "csd_DJI_0984_R_JPG_jpg.rf.9ffbc1e24ffaa28e4bffee021c31fbc3.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0986_R_JPG_jpg.rf.2d82c0dff0d4af47599dd4ad349b19a6.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0986_R_JPG_jpg.rf.2d82c0dff0d4af47599dd4ad349b19a6.txt",
+      "output": "csd_DJI_0986_R_JPG_jpg.rf.2d82c0dff0d4af47599dd4ad349b19a6.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0992_R_JPG_jpg.rf.3107ffe048fba91f5bdb2007e071cdbb.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0992_R_JPG_jpg.rf.3107ffe048fba91f5bdb2007e071cdbb.txt",
+      "output": "csd_DJI_0992_R_JPG_jpg.rf.3107ffe048fba91f5bdb2007e071cdbb.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0994_R_JPG_jpg.rf.337d1f9f48d7c7aa84dba89be52b3588.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0994_R_JPG_jpg.rf.337d1f9f48d7c7aa84dba89be52b3588.txt",
+      "output": "csd_DJI_0994_R_JPG_jpg.rf.337d1f9f48d7c7aa84dba89be52b3588.jpg"
+    }
+  ],
+  "valid": [
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625522-D-1-192-_JPG_jpg.rf.d0b2dae444dc61375b9613e9d4af27f7.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625522-D-1-192-_JPG_jpg.rf.d0b2dae444dc61375b9613e9d4af27f7.txt",
+      "output": "external_12625522-D-1-192-_JPG_jpg.rf.d0b2dae444dc61375b9613e9d4af27f7.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625548-D-2-207-_JPG_jpg.rf.6613b4239c75696ae7f2d73babcff5c4.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625548-D-2-207-_JPG_jpg.rf.6613b4239c75696ae7f2d73babcff5c4.txt",
+      "output": "external_12625548-D-2-207-_JPG_jpg.rf.6613b4239c75696ae7f2d73babcff5c4.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625550-D-2-209-_JPG_jpg.rf.e448f2ae803d51482b6565faf41c777b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625550-D-2-209-_JPG_jpg.rf.e448f2ae803d51482b6565faf41c777b.txt",
+      "output": "external_12625550-D-2-209-_JPG_jpg.rf.e448f2ae803d51482b6565faf41c777b.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625554-D-2-213-_JPG_jpg.rf.8449e8210d5c67568d3897673a8749fe.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625554-D-2-213-_JPG_jpg.rf.8449e8210d5c67568d3897673a8749fe.txt",
+      "output": "external_12625554-D-2-213-_JPG_jpg.rf.8449e8210d5c67568d3897673a8749fe.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625560-D-2-219-_JPG_jpg.rf.9ce9b1d0b7d9903590c85b05c851b2eb.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625560-D-2-219-_JPG_jpg.rf.9ce9b1d0b7d9903590c85b05c851b2eb.txt",
+      "output": "external_12625560-D-2-219-_JPG_jpg.rf.9ce9b1d0b7d9903590c85b05c851b2eb.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625562-D-2-221-_JPG_jpg.rf.063965c134b401b5545b65c7a7e3ae92.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625562-D-2-221-_JPG_jpg.rf.063965c134b401b5545b65c7a7e3ae92.txt",
+      "output": "external_12625562-D-2-221-_JPG_jpg.rf.063965c134b401b5545b65c7a7e3ae92.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625592-D-2-251-_JPG_jpg.rf.65e570402084807140b1fde46ed9ce0c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625592-D-2-251-_JPG_jpg.rf.65e570402084807140b1fde46ed9ce0c.txt",
+      "output": "external_12625592-D-2-251-_JPG_jpg.rf.65e570402084807140b1fde46ed9ce0c.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625596-D-2-255-_JPG_jpg.rf.fe317795f6d966c1937322b667e8768b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625596-D-2-255-_JPG_jpg.rf.fe317795f6d966c1937322b667e8768b.txt",
+      "output": "external_12625596-D-2-255-_JPG_jpg.rf.fe317795f6d966c1937322b667e8768b.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625613-D-3-291-_JPG_jpg.rf.cb7327093f8b375439148019246110f9.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625613-D-3-291-_JPG_jpg.rf.cb7327093f8b375439148019246110f9.txt",
+      "output": "external_12625613-D-3-291-_JPG_jpg.rf.cb7327093f8b375439148019246110f9.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625614-D-3-292-_JPG_jpg.rf.1ba24ac4f232d9d318b3708d10b01c88.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625614-D-3-292-_JPG_jpg.rf.1ba24ac4f232d9d318b3708d10b01c88.txt",
+      "output": "external_12625614-D-3-292-_JPG_jpg.rf.1ba24ac4f232d9d318b3708d10b01c88.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625617-D-3-295-_JPG_jpg.rf.e1398830187befb503e062d2fb2391bf.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625617-D-3-295-_JPG_jpg.rf.e1398830187befb503e062d2fb2391bf.txt",
+      "output": "external_12625617-D-3-295-_JPG_jpg.rf.e1398830187befb503e062d2fb2391bf.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625634-D-3-312-_JPG_jpg.rf.934e56b035d17b104e253b8ed12dc7f4.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625634-D-3-312-_JPG_jpg.rf.934e56b035d17b104e253b8ed12dc7f4.txt",
+      "output": "external_12625634-D-3-312-_JPG_jpg.rf.934e56b035d17b104e253b8ed12dc7f4.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625644-D-3-322-_JPG_jpg.rf.eb46203ef3282dfcdeecc8fa7cf885ac.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625644-D-3-322-_JPG_jpg.rf.eb46203ef3282dfcdeecc8fa7cf885ac.txt",
+      "output": "external_12625644-D-3-322-_JPG_jpg.rf.eb46203ef3282dfcdeecc8fa7cf885ac.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625679-D-5-64-_JPG_jpg.rf.a73f9851961b8df35bbea451108b601d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625679-D-5-64-_JPG_jpg.rf.a73f9851961b8df35bbea451108b601d.txt",
+      "output": "external_12625679-D-5-64-_JPG_jpg.rf.a73f9851961b8df35bbea451108b601d.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625682-D-5-67-_JPG_jpg.rf.ba158655b86e945659230ba23deedfcf.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625682-D-5-67-_JPG_jpg.rf.ba158655b86e945659230ba23deedfcf.txt",
+      "output": "external_12625682-D-5-67-_JPG_jpg.rf.ba158655b86e945659230ba23deedfcf.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625692-D-5-77-_JPG_jpg.rf.746fbcaf66b2bd2cf0600c73348265f4.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625692-D-5-77-_JPG_jpg.rf.746fbcaf66b2bd2cf0600c73348265f4.txt",
+      "output": "external_12625692-D-5-77-_JPG_jpg.rf.746fbcaf66b2bd2cf0600c73348265f4.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625700-D-5-85-_JPG_jpg.rf.b82b31bb7fa2a57b860f7e922a115007.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625700-D-5-85-_JPG_jpg.rf.b82b31bb7fa2a57b860f7e922a115007.txt",
+      "output": "external_12625700-D-5-85-_JPG_jpg.rf.b82b31bb7fa2a57b860f7e922a115007.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/12625710-D-5-95-_JPG_jpg.rf.bb14704c0d3b482704e73dc41da12da8.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/12625710-D-5-95-_JPG_jpg.rf.bb14704c0d3b482704e73dc41da12da8.txt",
+      "output": "external_12625710-D-5-95-_JPG_jpg.rf.bb14704c0d3b482704e73dc41da12da8.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/DJI_0225_jpg.rf.3d1120f0bf005f22a68d75be29aba844.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/DJI_0225_jpg.rf.3d1120f0bf005f22a68d75be29aba844.txt",
+      "output": "external_DJI_0225_jpg.rf.3d1120f0bf005f22a68d75be29aba844.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/DJI_0267_jpg.rf.5b763b1ab785ba76b667de6681693e5a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/DJI_0267_jpg.rf.5b763b1ab785ba76b667de6681693e5a.txt",
+      "output": "external_DJI_0267_jpg.rf.5b763b1ab785ba76b667de6681693e5a.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample1_mp4-0_jpg.rf.8d07b9bdb1c1b1f110c2dd9bd316f6a9.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample1_mp4-0_jpg.rf.8d07b9bdb1c1b1f110c2dd9bd316f6a9.txt",
+      "output": "external_Drone_Solar_Sample1_mp4-0_jpg.rf.8d07b9bdb1c1b1f110c2dd9bd316f6a9.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-100_jpg.rf.694a562c13b97c8eae5e996ef83a0bfa.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-100_jpg.rf.694a562c13b97c8eae5e996ef83a0bfa.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-100_jpg.rf.694a562c13b97c8eae5e996ef83a0bfa.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-103_jpg.rf.6caae833f47bffa8a423c4267a465945.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-103_jpg.rf.6caae833f47bffa8a423c4267a465945.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-103_jpg.rf.6caae833f47bffa8a423c4267a465945.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-107_jpg.rf.e098a59debd18264f825e3925502ef65.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-107_jpg.rf.e098a59debd18264f825e3925502ef65.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-107_jpg.rf.e098a59debd18264f825e3925502ef65.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-108_jpg.rf.672044fe1fb27a0d655ed605973784c6.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-108_jpg.rf.672044fe1fb27a0d655ed605973784c6.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-108_jpg.rf.672044fe1fb27a0d655ed605973784c6.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-109_jpg.rf.90b4f67f42ecaf00471f22073d74db51.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-109_jpg.rf.90b4f67f42ecaf00471f22073d74db51.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-109_jpg.rf.90b4f67f42ecaf00471f22073d74db51.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-10_jpg.rf.29cabe5b3cddcd4595dc21fd4efd4b2e.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-10_jpg.rf.29cabe5b3cddcd4595dc21fd4efd4b2e.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-10_jpg.rf.29cabe5b3cddcd4595dc21fd4efd4b2e.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-110_jpg.rf.a16e1104fe345bb4b63bbdec712105ee.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-110_jpg.rf.a16e1104fe345bb4b63bbdec712105ee.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-110_jpg.rf.a16e1104fe345bb4b63bbdec712105ee.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-116_jpg.rf.6a082a58e0f6a73621e376a29ee1b57e.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-116_jpg.rf.6a082a58e0f6a73621e376a29ee1b57e.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-116_jpg.rf.6a082a58e0f6a73621e376a29ee1b57e.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-11_jpg.rf.d06b0e00ac30f58936e0888fd2d0f6ca.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-11_jpg.rf.d06b0e00ac30f58936e0888fd2d0f6ca.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-11_jpg.rf.d06b0e00ac30f58936e0888fd2d0f6ca.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-19_jpg.rf.54f417b2168449890919655137ba15a8.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-19_jpg.rf.54f417b2168449890919655137ba15a8.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-19_jpg.rf.54f417b2168449890919655137ba15a8.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-20_jpg.rf.8f59cf962437feeff3c6574e7492563b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-20_jpg.rf.8f59cf962437feeff3c6574e7492563b.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-20_jpg.rf.8f59cf962437feeff3c6574e7492563b.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-22_jpg.rf.2dcbd7739556672d406fa70cc4c06d0f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-22_jpg.rf.2dcbd7739556672d406fa70cc4c06d0f.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-22_jpg.rf.2dcbd7739556672d406fa70cc4c06d0f.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-28_jpg.rf.0098de20fc496d950c70475e426e7fd3.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-28_jpg.rf.0098de20fc496d950c70475e426e7fd3.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-28_jpg.rf.0098de20fc496d950c70475e426e7fd3.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-29_jpg.rf.c737ee8636c3277580bd37e83397e9ff.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-29_jpg.rf.c737ee8636c3277580bd37e83397e9ff.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-29_jpg.rf.c737ee8636c3277580bd37e83397e9ff.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-30_jpg.rf.b240a23e0858e1f5528ddfa873d219c2.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-30_jpg.rf.b240a23e0858e1f5528ddfa873d219c2.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-30_jpg.rf.b240a23e0858e1f5528ddfa873d219c2.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-31_jpg.rf.b323dbe84a837901a1f33cd51379cb6a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-31_jpg.rf.b323dbe84a837901a1f33cd51379cb6a.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-31_jpg.rf.b323dbe84a837901a1f33cd51379cb6a.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-60_jpg.rf.a12fa0ee2f153614ece2633462d3901c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-60_jpg.rf.a12fa0ee2f153614ece2633462d3901c.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-60_jpg.rf.a12fa0ee2f153614ece2633462d3901c.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-61_jpg.rf.2374b2da0048623533df238eb5a75378.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-61_jpg.rf.2374b2da0048623533df238eb5a75378.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-61_jpg.rf.2374b2da0048623533df238eb5a75378.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-62_jpg.rf.4f0a0d1c59f97156d6532cac34edff8b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-62_jpg.rf.4f0a0d1c59f97156d6532cac34edff8b.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-62_jpg.rf.4f0a0d1c59f97156d6532cac34edff8b.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-63_jpg.rf.e870f5519f515bd02bfe810d68bfc605.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-63_jpg.rf.e870f5519f515bd02bfe810d68bfc605.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-63_jpg.rf.e870f5519f515bd02bfe810d68bfc605.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-65_jpg.rf.355fb5ca2b0fc2f8fe8662c1d39e539b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-65_jpg.rf.355fb5ca2b0fc2f8fe8662c1d39e539b.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-65_jpg.rf.355fb5ca2b0fc2f8fe8662c1d39e539b.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-70_jpg.rf.66d6f1e6a33850676e46a2fc3cb4006f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-70_jpg.rf.66d6f1e6a33850676e46a2fc3cb4006f.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-70_jpg.rf.66d6f1e6a33850676e46a2fc3cb4006f.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-72_jpg.rf.ba09bc28f1f40aa63ff8ce45686f5542.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-72_jpg.rf.ba09bc28f1f40aa63ff8ce45686f5542.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-72_jpg.rf.ba09bc28f1f40aa63ff8ce45686f5542.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-74_jpg.rf.0e8306a15f6fffeaacd44a8089b0b52a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-74_jpg.rf.0e8306a15f6fffeaacd44a8089b0b52a.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-74_jpg.rf.0e8306a15f6fffeaacd44a8089b0b52a.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-75_jpg.rf.2637aa21b36754ccf3f032718fa8ab6f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-75_jpg.rf.2637aa21b36754ccf3f032718fa8ab6f.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-75_jpg.rf.2637aa21b36754ccf3f032718fa8ab6f.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-76_jpg.rf.4dd215f436fff50a7d269e5ab21e06fa.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-76_jpg.rf.4dd215f436fff50a7d269e5ab21e06fa.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-76_jpg.rf.4dd215f436fff50a7d269e5ab21e06fa.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-77_jpg.rf.e6ee400d253ccf03e261db273542616c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-77_jpg.rf.e6ee400d253ccf03e261db273542616c.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-77_jpg.rf.e6ee400d253ccf03e261db273542616c.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-78_jpg.rf.156b95cc5e9cda788f01e019cda1c873.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-78_jpg.rf.156b95cc5e9cda788f01e019cda1c873.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-78_jpg.rf.156b95cc5e9cda788f01e019cda1c873.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-79_jpg.rf.64ca69689970d214c7aa05fce5ce2e1b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-79_jpg.rf.64ca69689970d214c7aa05fce5ce2e1b.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-79_jpg.rf.64ca69689970d214c7aa05fce5ce2e1b.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-80_jpg.rf.43fe9d317060d5ad8b7f5e837bbbe141.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-80_jpg.rf.43fe9d317060d5ad8b7f5e837bbbe141.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-80_jpg.rf.43fe9d317060d5ad8b7f5e837bbbe141.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-81_jpg.rf.549af27f89cb89a153f3849e3290d473.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-81_jpg.rf.549af27f89cb89a153f3849e3290d473.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-81_jpg.rf.549af27f89cb89a153f3849e3290d473.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-83_jpg.rf.9f40c2b7a17feac8d7ef1409dbca47bc.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-83_jpg.rf.9f40c2b7a17feac8d7ef1409dbca47bc.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-83_jpg.rf.9f40c2b7a17feac8d7ef1409dbca47bc.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-84_jpg.rf.2677e6f472a6c3a9edbe0d75f831e30b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-84_jpg.rf.2677e6f472a6c3a9edbe0d75f831e30b.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-84_jpg.rf.2677e6f472a6c3a9edbe0d75f831e30b.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-85_jpg.rf.4f77084a9abe1d0d4b83f7c8078849ce.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-85_jpg.rf.4f77084a9abe1d0d4b83f7c8078849ce.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-85_jpg.rf.4f77084a9abe1d0d4b83f7c8078849ce.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-87_jpg.rf.10d828d90abba0ec50d848388f77ae4d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-87_jpg.rf.10d828d90abba0ec50d848388f77ae4d.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-87_jpg.rf.10d828d90abba0ec50d848388f77ae4d.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-88_jpg.rf.13b23690028535bf4192e24779e2f739.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-88_jpg.rf.13b23690028535bf4192e24779e2f739.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-88_jpg.rf.13b23690028535bf4192e24779e2f739.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-89_jpg.rf.70284c23dc8be07b4ffb2201faeda2f8.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-89_jpg.rf.70284c23dc8be07b4ffb2201faeda2f8.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-89_jpg.rf.70284c23dc8be07b4ffb2201faeda2f8.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-91_jpg.rf.cbdc3475d39f4fafe317421fe70dea73.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-91_jpg.rf.cbdc3475d39f4fafe317421fe70dea73.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-91_jpg.rf.cbdc3475d39f4fafe317421fe70dea73.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/Drone_Solar_Sample2_mp4-98_jpg.rf.a67ec8c656c6ccde447accdc496a64ab.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/Drone_Solar_Sample2_mp4-98_jpg.rf.a67ec8c656c6ccde447accdc496a64ab.txt",
+      "output": "external_Drone_Solar_Sample2_mp4-98_jpg.rf.a67ec8c656c6ccde447accdc496a64ab.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/thermal_compose__12-10-11-835178_0thermal_1-PNG_png_jpg.rf.01591cd2f531ad5546b1a6404fd96b82.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/thermal_compose__12-10-11-835178_0thermal_1-PNG_png_jpg.rf.01591cd2f531ad5546b1a6404fd96b82.txt",
+      "output": "external_thermal_compose__12-10-11-835178_0thermal_1-PNG_png_jpg.rf.01591cd2f531ad5546b1a6404fd96b82.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/thermal_compose__12-10-14-127440_10thermal_1-PNG_png_jpg.rf.8c9fcb9d95a20fe1c7f571681b0f608f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/thermal_compose__12-10-14-127440_10thermal_1-PNG_png_jpg.rf.8c9fcb9d95a20fe1c7f571681b0f608f.txt",
+      "output": "external_thermal_compose__12-10-14-127440_10thermal_1-PNG_png_jpg.rf.8c9fcb9d95a20fe1c7f571681b0f608f.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/thermal_compose__12-11-26-782560_1thermal_17-PNG_png_jpg.rf.00ddc6db0f3d3b018f3939aace64f49a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/thermal_compose__12-11-26-782560_1thermal_17-PNG_png_jpg.rf.00ddc6db0f3d3b018f3939aace64f49a.txt",
+      "output": "external_thermal_compose__12-11-26-782560_1thermal_17-PNG_png_jpg.rf.00ddc6db0f3d3b018f3939aace64f49a.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/thermal_compose__12-11-27-007111_2thermal_17-PNG_png_jpg.rf.03af8a95c34984c9bc494a3a6d9a7a20.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/thermal_compose__12-11-27-007111_2thermal_17-PNG_png_jpg.rf.03af8a95c34984c9bc494a3a6d9a7a20.txt",
+      "output": "external_thermal_compose__12-11-27-007111_2thermal_17-PNG_png_jpg.rf.03af8a95c34984c9bc494a3a6d9a7a20.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/thermal_compose__12-11-27-680346_5thermal_17-PNG_png_jpg.rf.dc71770ec59053dfd9747f75cca451bd.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/thermal_compose__12-11-27-680346_5thermal_17-PNG_png_jpg.rf.dc71770ec59053dfd9747f75cca451bd.txt",
+      "output": "external_thermal_compose__12-11-27-680346_5thermal_17-PNG_png_jpg.rf.dc71770ec59053dfd9747f75cca451bd.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/thermal_compose__12-11-29-372034_13thermal_17-PNG_png_jpg.rf.f0dd91b4bc3899b2fb46c1faaa246039.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/thermal_compose__12-11-29-372034_13thermal_17-PNG_png_jpg.rf.f0dd91b4bc3899b2fb46c1faaa246039.txt",
+      "output": "external_thermal_compose__12-11-29-372034_13thermal_17-PNG_png_jpg.rf.f0dd91b4bc3899b2fb46c1faaa246039.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/thermal_compose__12-11-30-848500_0thermal_18-PNG_png_jpg.rf.5454ed28252009f78189980771ca67f2.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/thermal_compose__12-11-30-848500_0thermal_18-PNG_png_jpg.rf.5454ed28252009f78189980771ca67f2.txt",
+      "output": "external_thermal_compose__12-11-30-848500_0thermal_18-PNG_png_jpg.rf.5454ed28252009f78189980771ca67f2.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/thermal_compose__12-11-31-499793_3thermal_18-PNG_png_jpg.rf.d02827400fd17dbda482560a57cdf336.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/thermal_compose__12-11-31-499793_3thermal_18-PNG_png_jpg.rf.d02827400fd17dbda482560a57cdf336.txt",
+      "output": "external_thermal_compose__12-11-31-499793_3thermal_18-PNG_png_jpg.rf.d02827400fd17dbda482560a57cdf336.jpg"
+    },
+    {
+      "source": "external",
+      "image": "/tmp2/richard/pv_defect/data/external/solar_thermal_defects_v1/valid/images/thermal_compose__12-11-31-706642_4thermal_18-PNG_png_jpg.rf.5cbe151478c5ac5e24858745f4bf3012.jpg",
+      "label": "/tmp2/richard/pv_defect/data/processed/yolo/solar_thermal_defects_hotspot_only/valid/labels/thermal_compose__12-11-31-706642_4thermal_18-PNG_png_jpg.rf.5cbe151478c5ac5e24858745f4bf3012.txt",
+      "output": "external_thermal_compose__12-11-31-706642_4thermal_18-PNG_png_jpg.rf.5cbe151478c5ac5e24858745f4bf3012.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0001_R_JPG_jpg.rf.5f81efa103d012bf637baf7b03aa7971.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0001_R_JPG_jpg.rf.5f81efa103d012bf637baf7b03aa7971.txt",
+      "output": "csd_DJI_0001_R_JPG_jpg.rf.5f81efa103d012bf637baf7b03aa7971.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0003_R_JPG_jpg.rf.30e4446c49f72a271b7d25c6c3a4939c.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0003_R_JPG_jpg.rf.30e4446c49f72a271b7d25c6c3a4939c.txt",
+      "output": "csd_DJI_0003_R_JPG_jpg.rf.30e4446c49f72a271b7d25c6c3a4939c.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0005_R_JPG_jpg.rf.1f3268e068b7e3f68ecb806e1b545658.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0005_R_JPG_jpg.rf.1f3268e068b7e3f68ecb806e1b545658.txt",
+      "output": "csd_DJI_0005_R_JPG_jpg.rf.1f3268e068b7e3f68ecb806e1b545658.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0007_R_JPG_jpg.rf.41e92a333c9c990615fc78160756e295.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0007_R_JPG_jpg.rf.41e92a333c9c990615fc78160756e295.txt",
+      "output": "csd_DJI_0007_R_JPG_jpg.rf.41e92a333c9c990615fc78160756e295.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0009_R_JPG_jpg.rf.54120f7b0668fef9ce64b5f99e15ec25.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0009_R_JPG_jpg.rf.54120f7b0668fef9ce64b5f99e15ec25.txt",
+      "output": "csd_DJI_0009_R_JPG_jpg.rf.54120f7b0668fef9ce64b5f99e15ec25.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0011_R_JPG_jpg.rf.7059d7be086a8f3c67155bb658046f82.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0011_R_JPG_jpg.rf.7059d7be086a8f3c67155bb658046f82.txt",
+      "output": "csd_DJI_0011_R_JPG_jpg.rf.7059d7be086a8f3c67155bb658046f82.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0013_R_JPG_jpg.rf.6fddb9acebce6a9c9f2773554ad6d139.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0013_R_JPG_jpg.rf.6fddb9acebce6a9c9f2773554ad6d139.txt",
+      "output": "csd_DJI_0013_R_JPG_jpg.rf.6fddb9acebce6a9c9f2773554ad6d139.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0017_R_JPG_jpg.rf.06de6e10f754b5b4758aef1ffeb71a94.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0017_R_JPG_jpg.rf.06de6e10f754b5b4758aef1ffeb71a94.txt",
+      "output": "csd_DJI_0017_R_JPG_jpg.rf.06de6e10f754b5b4758aef1ffeb71a94.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0019_R_JPG_jpg.rf.6d9f2d0ff69c7086f556c1bcaa8f10a6.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0019_R_JPG_jpg.rf.6d9f2d0ff69c7086f556c1bcaa8f10a6.txt",
+      "output": "csd_DJI_0019_R_JPG_jpg.rf.6d9f2d0ff69c7086f556c1bcaa8f10a6.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0021_R_JPG_jpg.rf.3ed417516a093f0d403550c993cfc262.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0021_R_JPG_jpg.rf.3ed417516a093f0d403550c993cfc262.txt",
+      "output": "csd_DJI_0021_R_JPG_jpg.rf.3ed417516a093f0d403550c993cfc262.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0023_R_JPG_jpg.rf.622af4f256accfeca47da0e7cc1d9b4d.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0023_R_JPG_jpg.rf.622af4f256accfeca47da0e7cc1d9b4d.txt",
+      "output": "csd_DJI_0023_R_JPG_jpg.rf.622af4f256accfeca47da0e7cc1d9b4d.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0025_R_JPG_jpg.rf.5428bcc005ccae6b88deb6d49add66b0.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0025_R_JPG_jpg.rf.5428bcc005ccae6b88deb6d49add66b0.txt",
+      "output": "csd_DJI_0025_R_JPG_jpg.rf.5428bcc005ccae6b88deb6d49add66b0.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0027_R_JPG_jpg.rf.8489b563906cebe97f52261037e184b8.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0027_R_JPG_jpg.rf.8489b563906cebe97f52261037e184b8.txt",
+      "output": "csd_DJI_0027_R_JPG_jpg.rf.8489b563906cebe97f52261037e184b8.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0029_R_JPG_jpg.rf.13c4f9370da23065b1aff30bb98f2406.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0029_R_JPG_jpg.rf.13c4f9370da23065b1aff30bb98f2406.txt",
+      "output": "csd_DJI_0029_R_JPG_jpg.rf.13c4f9370da23065b1aff30bb98f2406.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0031_R_JPG_jpg.rf.ca1c1a9e3848a58be16dce9f2a89fd81.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0031_R_JPG_jpg.rf.ca1c1a9e3848a58be16dce9f2a89fd81.txt",
+      "output": "csd_DJI_0031_R_JPG_jpg.rf.ca1c1a9e3848a58be16dce9f2a89fd81.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0033_R_JPG_jpg.rf.45cc63bc0725e78129f1680028ecec9a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0033_R_JPG_jpg.rf.45cc63bc0725e78129f1680028ecec9a.txt",
+      "output": "csd_DJI_0033_R_JPG_jpg.rf.45cc63bc0725e78129f1680028ecec9a.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0035_R_JPG_jpg.rf.0ed1b998c96be6a1f648a590f3fc2fdc.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0035_R_JPG_jpg.rf.0ed1b998c96be6a1f648a590f3fc2fdc.txt",
+      "output": "csd_DJI_0035_R_JPG_jpg.rf.0ed1b998c96be6a1f648a590f3fc2fdc.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0039_R_JPG_jpg.rf.9a9ee5f5ea77002ccab033d3f339d9f9.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0039_R_JPG_jpg.rf.9a9ee5f5ea77002ccab033d3f339d9f9.txt",
+      "output": "csd_DJI_0039_R_JPG_jpg.rf.9a9ee5f5ea77002ccab033d3f339d9f9.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0041_R_JPG_jpg.rf.20da73ce05654d72e3df6f28118aeb48.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0041_R_JPG_jpg.rf.20da73ce05654d72e3df6f28118aeb48.txt",
+      "output": "csd_DJI_0041_R_JPG_jpg.rf.20da73ce05654d72e3df6f28118aeb48.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0043_R_JPG_jpg.rf.9ffee2e26fa31e5daa46ed97d758ee05.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0043_R_JPG_jpg.rf.9ffee2e26fa31e5daa46ed97d758ee05.txt",
+      "output": "csd_DJI_0043_R_JPG_jpg.rf.9ffee2e26fa31e5daa46ed97d758ee05.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0045_R_JPG_jpg.rf.4120cd89317eee770a39079f8d941b29.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0045_R_JPG_jpg.rf.4120cd89317eee770a39079f8d941b29.txt",
+      "output": "csd_DJI_0045_R_JPG_jpg.rf.4120cd89317eee770a39079f8d941b29.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0047_R_JPG_jpg.rf.59ea2d57cfbc5b076d8ad12da6254af2.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0047_R_JPG_jpg.rf.59ea2d57cfbc5b076d8ad12da6254af2.txt",
+      "output": "csd_DJI_0047_R_JPG_jpg.rf.59ea2d57cfbc5b076d8ad12da6254af2.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0049_R_JPG_jpg.rf.749355b16a8b7bc4010d97fde133c994.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0049_R_JPG_jpg.rf.749355b16a8b7bc4010d97fde133c994.txt",
+      "output": "csd_DJI_0049_R_JPG_jpg.rf.749355b16a8b7bc4010d97fde133c994.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0051_R_JPG_jpg.rf.23eb32b42f7a80e852205666716bf4f5.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0051_R_JPG_jpg.rf.23eb32b42f7a80e852205666716bf4f5.txt",
+      "output": "csd_DJI_0051_R_JPG_jpg.rf.23eb32b42f7a80e852205666716bf4f5.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0053_R_JPG_jpg.rf.b1d32d46f8a77a04041589a620bd6bba.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0053_R_JPG_jpg.rf.b1d32d46f8a77a04041589a620bd6bba.txt",
+      "output": "csd_DJI_0053_R_JPG_jpg.rf.b1d32d46f8a77a04041589a620bd6bba.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0055_R_JPG_jpg.rf.22d6479bcf94028a46bc25e4bbd139d1.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0055_R_JPG_jpg.rf.22d6479bcf94028a46bc25e4bbd139d1.txt",
+      "output": "csd_DJI_0055_R_JPG_jpg.rf.22d6479bcf94028a46bc25e4bbd139d1.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0057_R_JPG_jpg.rf.5fd3ad019e4d78f9e9ad91aa6823e10a.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0057_R_JPG_jpg.rf.5fd3ad019e4d78f9e9ad91aa6823e10a.txt",
+      "output": "csd_DJI_0057_R_JPG_jpg.rf.5fd3ad019e4d78f9e9ad91aa6823e10a.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0059_R_JPG_jpg.rf.2ff8a8d58a019ca6677b765783cfa7f5.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0059_R_JPG_jpg.rf.2ff8a8d58a019ca6677b765783cfa7f5.txt",
+      "output": "csd_DJI_0059_R_JPG_jpg.rf.2ff8a8d58a019ca6677b765783cfa7f5.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0065_R_JPG_jpg.rf.302981e9e509ca15d3f58506e4ae574f.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0065_R_JPG_jpg.rf.302981e9e509ca15d3f58506e4ae574f.txt",
+      "output": "csd_DJI_0065_R_JPG_jpg.rf.302981e9e509ca15d3f58506e4ae574f.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0067_R_JPG_jpg.rf.7c143232c954ce890b761c850ed1c8e8.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0067_R_JPG_jpg.rf.7c143232c954ce890b761c850ed1c8e8.txt",
+      "output": "csd_DJI_0067_R_JPG_jpg.rf.7c143232c954ce890b761c850ed1c8e8.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0069_R_JPG_jpg.rf.3e9ac7ae7caa2303b290df1a1612b66b.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0069_R_JPG_jpg.rf.3e9ac7ae7caa2303b290df1a1612b66b.txt",
+      "output": "csd_DJI_0069_R_JPG_jpg.rf.3e9ac7ae7caa2303b290df1a1612b66b.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0073_R_JPG_jpg.rf.6e436513178f8dce447099c8465a6a16.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0073_R_JPG_jpg.rf.6e436513178f8dce447099c8465a6a16.txt",
+      "output": "csd_DJI_0073_R_JPG_jpg.rf.6e436513178f8dce447099c8465a6a16.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0075_R_JPG_jpg.rf.33bfa6ed54af38f348baa026954a5aa9.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0075_R_JPG_jpg.rf.33bfa6ed54af38f348baa026954a5aa9.txt",
+      "output": "csd_DJI_0075_R_JPG_jpg.rf.33bfa6ed54af38f348baa026954a5aa9.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0077_R_JPG_jpg.rf.281d12cf5d8146e8f0750e0551a231dc.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0077_R_JPG_jpg.rf.281d12cf5d8146e8f0750e0551a231dc.txt",
+      "output": "csd_DJI_0077_R_JPG_jpg.rf.281d12cf5d8146e8f0750e0551a231dc.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0079_R_JPG_jpg.rf.7d4301eccaaf661e4f191ce9049d2bad.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0079_R_JPG_jpg.rf.7d4301eccaaf661e4f191ce9049d2bad.txt",
+      "output": "csd_DJI_0079_R_JPG_jpg.rf.7d4301eccaaf661e4f191ce9049d2bad.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0081_R_JPG_jpg.rf.3b28cb901f9be3f2ff61dda15a062de0.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0081_R_JPG_jpg.rf.3b28cb901f9be3f2ff61dda15a062de0.txt",
+      "output": "csd_DJI_0081_R_JPG_jpg.rf.3b28cb901f9be3f2ff61dda15a062de0.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0083_R_JPG_jpg.rf.37f17f42fc6cdd37f45f42927e453ca6.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0083_R_JPG_jpg.rf.37f17f42fc6cdd37f45f42927e453ca6.txt",
+      "output": "csd_DJI_0083_R_JPG_jpg.rf.37f17f42fc6cdd37f45f42927e453ca6.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0085_R_JPG_jpg.rf.2e049f1666af0bd64cbdfda91bc4a6a2.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0085_R_JPG_jpg.rf.2e049f1666af0bd64cbdfda91bc4a6a2.txt",
+      "output": "csd_DJI_0085_R_JPG_jpg.rf.2e049f1666af0bd64cbdfda91bc4a6a2.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0095_R_JPG_jpg.rf.08ec4b6d7bf1c9bc2a70e56a4a21b4a3.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0095_R_JPG_jpg.rf.08ec4b6d7bf1c9bc2a70e56a4a21b4a3.txt",
+      "output": "csd_DJI_0095_R_JPG_jpg.rf.08ec4b6d7bf1c9bc2a70e56a4a21b4a3.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0097_R_JPG_jpg.rf.5327c22c751d83664517d3648b725365.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0097_R_JPG_jpg.rf.5327c22c751d83664517d3648b725365.txt",
+      "output": "csd_DJI_0097_R_JPG_jpg.rf.5327c22c751d83664517d3648b725365.jpg"
+    },
+    {
+      "source": "csd",
+      "image": "/tmp2/richard/pv_defect/data/external/csd_v2/train/images/DJI_0099_R_JPG_jpg.rf.3c8c1b8e3af53a6c6b91fd607a57a299.jpg",
+      "label": "/tmp2/richard/pv_defect/data/external/csd_v2/train/labels/DJI_0099_R_JPG_jpg.rf.3c8c1b8e3af53a6c6b91fd607a57a299.txt",
+      "output": "csd_DJI_0099_R_JPG_jpg.rf.3c8c1b8e3af53a6c6b91fd607a57a299.jpg"
+    }
+  ]
+}

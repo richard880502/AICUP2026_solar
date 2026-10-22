@@ -104,11 +104,14 @@ class HotspotImages(torch.utils.data.Dataset):
         self,
         root: pathlib.Path,
         split: str,
+        limit: int = 0,
     ) -> None:
         self.training = split == "train"
         self.samples: list[tuple[np.ndarray, torch.Tensor, str]] = []
         manifest = json.loads((root / "manifest.json").read_text())
-        for row in manifest[split]:
+        for index, row in enumerate(manifest[split]):
+            if limit and index >= limit:
+                break
             # The official all-train recipe overlaps its old validation.
             if not self.training and row["source"] == "v6a":
                 continue
@@ -363,8 +366,13 @@ def evaluate(
     return report
 
 
-def make_optimizer(model: Any) -> torch.optim.AdamW:
+def make_optimizer(
+    model: Any,
+    learning_rate_scale: float = 1.0,
+) -> torch.optim.AdamW:
     """Uses a lower learning rate for pretrained encoder parameters."""
+    if learning_rate_scale <= 0:
+        raise ValueError("Learning rate scale must be positive")
     encoder = []
     heads = []
     for name, parameter in model.named_parameters():
@@ -375,8 +383,8 @@ def make_optimizer(model: Any) -> torch.optim.AdamW:
                 heads.append(parameter)
     return torch.optim.AdamW(
         [
-            {"params": encoder, "lr": 0.00001},
-            {"params": heads, "lr": 0.0001},
+            {"params": encoder, "lr": 0.00001 * learning_rate_scale},
+            {"params": heads, "lr": 0.0001 * learning_rate_scale},
         ],
         weight_decay=0.0001,
     )
@@ -420,6 +428,37 @@ def train_epoch(
     return total / len(loader)
 
 
+def initialize_from_weights(
+    model: Any,
+    loader: Any,
+    arguments: argparse.Namespace,
+    destination: pathlib.Path,
+) -> None:
+    """Loads a detector and records its initial validation scores."""
+    if not arguments.initial_weights:
+        return
+    saved = torch.load(
+        arguments.initial_weights,
+        map_location="cpu",
+        weights_only=True,
+    )
+    model.load_state_dict(saved["model"], strict=True)
+    del saved
+    report = evaluate(
+        model,
+        loader,
+        arguments.device,
+    )
+    (destination / "initial_metrics.json").write_text(
+        json.dumps(report, indent=2),
+    )
+    print(
+        "INITIAL_EVALUATION",
+        json.dumps(report),
+        flush=True,
+    )
+
+
 def train(arguments: argparse.Namespace) -> None:
     """Fine-tunes the thermal detector and saves evaluated checkpoints."""
     random.seed(0)
@@ -447,7 +486,13 @@ def train(arguments: argparse.Namespace) -> None:
         max_size=arguments.max_size,
         roi_aligned=arguments.roi_aligned,
     ).to(arguments.device)
-    optimizer = make_optimizer(model)
+    initialize_from_weights(
+        model,
+        validation_loader,
+        arguments,
+        destination,
+    )
+    optimizer = make_optimizer(model, arguments.learning_rate_scale)
     best = -1.0
     for epoch in range(arguments.epochs):
         loss = train_epoch(
@@ -481,6 +526,8 @@ def main() -> None:
     parser.add_argument("--data", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--checkpoint", default="data/external/anythermal")
+    parser.add_argument("--initial-weights")
+    parser.add_argument("--learning-rate-scale", type=float, default=1.0)
     parser.add_argument("--device", default="cuda:1")
     parser.add_argument(
         "--min-size",
@@ -511,6 +558,8 @@ def main() -> None:
     arguments = parser.parse_args()
     if arguments.epochs < 1 or arguments.batch < 1:
         raise ValueError("Epochs and batch must be positive")
+    if arguments.learning_rate_scale <= 0:
+        raise ValueError("Learning rate scale must be positive")
     if not 0 < arguments.min_size <= arguments.max_size:
         raise ValueError("Image sizes must satisfy 0 < min_size <= max_size")
     train(arguments)
