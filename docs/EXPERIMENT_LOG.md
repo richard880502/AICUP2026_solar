@@ -1619,3 +1619,17 @@ multiscale另抽1/.75/.5倍率並同步變換所有GT框；原始loader的pixels
 systemd背景執行，原機自動同步日誌、結果及完成權重（驗SHA）；新診斷另排
 背景接續。此時正式最高仍hotspot.46318，沒有新官方改善證據。
 細節及命令見HOTSPOT_POSITION_DIAGNOSTICS_20261022.md。
+
+2026-10-23：完成全1046張標註的第二個最終分類器候選。原最高分
+manual-local偵測器不變、只重擬合9特徵分類器的版本選出1962片，五折場景
+OOF F1 .54545，官方格式通過，尚未評分。另以pixel-balanced局部偵測器
+抽取特徵，歷史212驗證F1 .75897（原manual-local同流程 .59524）；全1046
+五折OOF AP/F1 .64975/.67937，門檻 .964829，test選924片。該偵測器以
+AnyThermal encoder凍結、從manual-local初始化，使用多尺度手工熱區資料續訓
+15輪；官方1046張只用來訓練面板分類器，非偵測器。新提交
+`final_official_all1046_pixelbalanced_20261023_text_vlm_8287.json` 已完成
+8287文字、格式通過，SHA256
+41e83766ab0c84fda277ddac05785652f131f6b36c9bdc64cdf17b39525991df；官方分數
+待回報，不因少於最高分版的1881片便推定優劣。context-14 ROI pooling 同期
+15輪完成，但歷史212驗證F1 .55924，低於pixel-balanced，暫不採用。
+詳見 `PIXEL_BALANCED_ALL1046_CANDIDATE_20261023.md`。
