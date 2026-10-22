@@ -102,6 +102,7 @@ def render(
     row: Any,
     kind: str,
     generator: Any,
+    pattern: np.ndarray | None = None,
 ) -> dict[str, Any]:
     """Records observable added heat after warping, clipping and rounding."""
     with PIL.Image.open(row["image_path"]) as opened:
@@ -122,8 +123,14 @@ def render(
         ], np.float32),
         points,
     )
+    if pattern is None:
+        pattern = heat_pattern(kind, generator)
+    if pattern.shape != (192, 96) or not np.isfinite(pattern).all():
+        raise ValueError("Expected finite 192x96 canonical heat pattern")
+    if np.any(pattern < 0):
+        raise ValueError("Additive heat must be nonnegative")
     added = cv2.warpPerspective(
-        heat_pattern(kind, generator),
+        pattern,
         transform,
         (gray.shape[1], gray.shape[0]),
     )

@@ -21,6 +21,7 @@ import torch
 import torch.utils.data
 
 from scripts.pipeline import train_anythermal_detector
+from scripts.pipeline import scale_hotspot_training
 
 
 PARENT = pathlib.Path(
@@ -93,9 +94,14 @@ def train(arguments: Any) -> None:
         "output": str(arguments.output),
         "encoder_frozen": True,
     })
-    training = train_anythermal_detector.HotspotImages(
+    training = scale_hotspot_training.ScaledHotspotImages(
         pathlib.Path(arguments.data),
         "train",
+        tuple(arguments.content_scales),
+    )
+    write(
+        arguments.output / "augmentation.json",
+        training.augmentation_protocol(),
     )
     loader = torch.utils.data.DataLoader(
         training,
@@ -193,6 +199,12 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=20261022)
     parser.add_argument("--learning-rate-scale", type=float, default=0.25)
     parser.add_argument("--smoke-steps", type=int, default=0)
+    parser.add_argument(
+        "--content-scales",
+        type=float,
+        nargs="+",
+        default=(1.0,),
+    )
     arguments = parser.parse_args()
     if min(arguments.epochs, arguments.batch) < 1:
         raise ValueError("Epochs and batch must be positive")
@@ -200,6 +212,8 @@ def main() -> None:
         raise ValueError("Smoke steps must be nonnegative")
     if arguments.learning_rate_scale <= 0:
         raise ValueError("Learning rate scale must be positive")
+    if any(not 0 < value <= 1 for value in arguments.content_scales):
+        raise ValueError("Content scales must be in (0, 1]")
     arguments.output = arguments.output.resolve()
     train(arguments)
 

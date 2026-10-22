@@ -1,0 +1,7 @@
+{
+  "version": "ir_hotspot_geometry_v1",
+  "reference_iou": 0.8,
+  "main_component_fraction": 0.95,
+  "simplify_ratio": 0.02,
+  "dedup_iou": 0.85
+}

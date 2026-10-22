@@ -1596,3 +1596,26 @@ F1_TIoU及TEXT亦超越現有全部已回報紀錄。加權總分計算.823393�
 以symlink保留，best/為明確入口。重現metadata及Git更新見
 MANUAL_LOCAL_REPRODUCIBILITY_20261022.md。推送前共用重複的評估／匯出
 函式；分類器重擬合與成因快取重播已還原相同候選與正式JSON。
+
+2026-10-22：使用者人工檢視指出灰階貼邊點、方塊、長條與同源縮放圖失敗。
+確認test_262左上兩片已有原始偵測，但9特徵LR分數.712/.814低於.919；
+test_432同區亦有67/69重複面板（IoU.876），不能把所有錯誤歸為偵測器。
+HGB7候選在人工檢視明顯較差，維持研究對照，不以較高局部F1升格最佳。
+已產出去重085候選（1881→1878）及獨立geom6候選（1881不變）；均未評分。
+幾何修復確認v6a mask分離碎片經masks.xy連接產生自交，非新分類器畫框。
+依使用者要求，主要研究轉回模型能力，幾何僅固定rulebase維護。
+
+新增control/diverse/multiscale等預算續訓比較，保留scored parent及encoder凍結。
+每組768views/epoch、15epochs、batch8，包含相同384真實views；
+diverse補貼邊點、亮點附近點、局部方塊和橫直短條，normal與point背景成對。
+multiscale另抽1/.75/.5倍率並同步變換所有GT框；原始loader的pixels/boxes/RNG
+一致性已驗。原230驗證不變，另384views診斷來自8個與fit不重疊的場景。
+舊模型完整1152次合成尺度測試已完成；灰local-box recall@.1從.4375降至
+半尺度.2431，彩從.4028降至.2292；此為IoU.5局部框指標，不是官方成績。
+
+使用者授權192.168.1.78 GPU0與/tmp2/richard/pv_detect；已搬移、驗證9174
+個主流程檔案與1922個診斷檔案，環境版本對齊，兩步smoke均通過。
+兩處理組正於GPU0併行，control後續自動跑，再重擬合9特徵分類器及預測。
+systemd背景執行，原機自動同步日誌、結果及完成權重（驗SHA）；新診斷另排
+背景接續。此時正式最高仍hotspot.46318，沒有新官方改善證據。
+細節及命令見HOTSPOT_POSITION_DIAGNOSTICS_20261022.md。
