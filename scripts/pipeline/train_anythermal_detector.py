@@ -209,11 +209,52 @@ class ThermalRoIAlign(torchvision.ops.MultiScaleRoIAlign):
         )
 
 
+class ThermalContextRoIAlign(ThermalRoIAlign):
+    """Pools small boxes with a fixed minimum square of image context."""
+
+    def __init__(self, context_pixels: int, aligned: bool = False) -> None:
+        if context_pixels < 1:
+            raise ValueError("Context window must be a positive pixel count")
+        super().__init__(aligned=aligned)
+        self.context_pixels = context_pixels
+
+    def forward(
+        self,
+        features: dict[str, torch.Tensor],
+        boxes: list[torch.Tensor],
+        image_shapes: list[tuple[int, int]],
+    ) -> torch.Tensor:
+        """Adds image context while retaining original boxes for regression."""
+        if len(boxes) != len(image_shapes):
+            raise ValueError("Box lists and image shapes must match")
+        context_boxes = []
+        for image_boxes, image_shape in zip(boxes, image_shapes):
+            if image_boxes.numel() == 0:
+                context_boxes.append(image_boxes)
+                continue
+            centers = (image_boxes[:, :2] + image_boxes[:, 2:]) / 2
+            sizes = (image_boxes[:, 2:] - image_boxes[:, :2]).clamp(
+                min=self.context_pixels,
+            )
+            corners = torch.cat((centers - sizes / 2, centers + sizes / 2), 1)
+            corners[:, [0, 2]] = corners[:, [0, 2]].clamp(
+                min=0,
+                max=image_shape[1],
+            )
+            corners[:, [1, 3]] = corners[:, [1, 3]].clamp(
+                min=0,
+                max=image_shape[0],
+            )
+            context_boxes.append(corners)
+        return super().forward(features, context_boxes, image_shapes)
+
+
 def make_model(
     checkpoint: pathlib.Path,
     min_size: int = 448,
     max_size: int = 640,
     roi_aligned: bool = False,
+    roi_context_pixels: int = 0,
 ) -> Any:
     """Creates a single-class detector with thermal normalization."""
     anchors = torchvision.models.detection.anchor_utils.AnchorGenerator(
@@ -235,7 +276,13 @@ def make_model(
             ),
         ),
     )
-    pooling = ThermalRoIAlign(aligned=roi_aligned)
+    pooling = (
+        ThermalRoIAlign(aligned=roi_aligned)
+        if roi_context_pixels == 0 else ThermalContextRoIAlign(
+            roi_context_pixels,
+            aligned=roi_aligned,
+        )
+    )
     return torchvision.models.detection.FasterRCNN(
         ThermalBackbone(checkpoint),
         num_classes=2,
@@ -273,6 +320,7 @@ def load_detector(
         min_size=configuration.get("min_size", 448),
         max_size=configuration.get("max_size", 640),
         roi_aligned=configuration.get("roi_aligned", False),
+        roi_context_pixels=configuration.get("roi_context_pixels", 0),
     ).to(device)
     checkpoint = torch.load(
         weights,

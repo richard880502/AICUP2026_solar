@@ -63,6 +63,16 @@ def configure_geometry(arguments: Any, model: Any) -> None:
         size for size in sizes if size != minimum
     ) + (minimum,)
     model.transform.max_size = maximum
+    context_pixels = arguments.roi_context_pixels
+    if context_pixels < 0:
+        raise ValueError("ROI context pixels must be nonnegative")
+    if context_pixels:
+        model.roi_heads.box_roi_pool = (
+            train_anythermal_detector.ThermalContextRoIAlign(
+                context_pixels,
+                aligned=model.roi_heads.box_roi_pool.aligned,
+            )
+        )
     arguments.min_size = minimum
     arguments.max_size = maximum
     arguments.train_min_sizes = list(model.transform.min_size)
@@ -238,6 +248,7 @@ def main() -> None:
     parser.add_argument("--max-size", type=int)
     parser.add_argument("--train-min-sizes", type=int, nargs="+")
     parser.add_argument("--batch-resolution", action="store_true")
+    parser.add_argument("--roi-context-pixels", type=int, default=0)
     parser.add_argument(
         "--content-scales",
         type=float,
@@ -251,6 +262,8 @@ def main() -> None:
         raise ValueError("Smoke steps must be nonnegative")
     if arguments.learning_rate_scale <= 0:
         raise ValueError("Learning rate scale must be positive")
+    if arguments.roi_context_pixels < 0:
+        raise ValueError("ROI context pixels must be nonnegative")
     if any(not 0 < value <= 1 for value in arguments.content_scales):
         raise ValueError("Content scales must be in (0, 1]")
     arguments.output = arguments.output.resolve()
