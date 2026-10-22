@@ -1,0 +1,135 @@
+# Hotspot scale diagnostics and the next controlled experiment
+
+The official best remains hotspot0.46318, reported by the user for
+`best/manual_local15_text8287.json`. None of the models below has a new
+official score. All reported F1/AP below are panel classification diagnostics,
+not platform TIoU. Historical212 is reused development with positives in only
+two scene groups; classifier OOF does not remove detector background ancestry.
+
+## Fixed-threshold paired views
+
+`scripts/analysis/evaluate_panel_views.py` uses the same212 images at full/half
+content size on a fixed canvas and gray/INFERNO appearance. Image content and
+all annotated polygons transform together. Each frozen native judge keeps
+its original training-OOF threshold. All detector calls use batch1; no fitting
+or test-count calibration occurs. Detector, judge, source and sample identities
+are pinned in each protocol. Panel IDs/labels, empty evidence and unchanged
+source polygons passed a runtime fixture check.
+
+| Frozen model | Gray full F1 | Gray half F1 | INFERNO full F1 | INFERNO half F1 |
+|---|---:|---:|---:|---:|
+| Scored parent | .59524 | .08421 | .65833 | .10778 |
+| Diverse morphology | .65574 | .09231 | .66939 | .10938 |
+| Diverse + content scales | .66667 | .09150 | .71366 | .11940 |
+| Diverse high-resolution | .52459 | .32407 | .55150 | .52137 |
+
+The original official IR images are operationally gray-like:834 training and
+212 historical images have95th-percentile RGB channel range<=5. This census
+does not describe EO images or prove that every actual test colour style is
+represented by INFERNO. On this paired diagnostic, scale degradation is
+larger than the single synthetic appearance shift.
+
+Half-gray errors,86 positive panels per model:
+
+| Model | Selected true panels | No center-mapped box | Has box, rejected | FP |
+|---|---:|---:|---:|---:|
+| Parent | 8 | 45 | 33 | 96 |
+| Diverse | 6 | 37 | 43 | 38 |
+| Content scales | 7 | 16 | 63 | 60 |
+| High-resolution | 35 | 2 | 49 | 95 |
+
+"Has box" means any detector center inside the annotated panel. It does not
+prove that the box hits the real hot region. On the separate synthetic local
+IoU0.5 diagnostic at confidence0.1, high-resolution half-gray recall is.25
+versus.38194 for content scales. Grid-point TP is4/24 versus3/24, and
+near-anchor TP6/24 versus3/24. High-resolution reduces raw normal-view boxes
+to59 versus280, but has not solved tiny point localization.
+
+The48 native training point targets have approximate short-side quartiles
+2.63/10.28/13.13/19.47/36.75pixels at the448 detector transform; only6/48
+are<=8pixels. The half-size diagnostic has19/48<=8pixels. Thus location
+diversity does not establish adequate coverage of very small targets.
+
+## Negative follow-ups
+
+The high-resolution model completed15epochs,96updates/epoch, fixed last.pt,
+encoder unchanged. Its native OOF AP/F1 is.64234/.64942 at threshold.94837001;
+historical AP/F1 is.62061/.52459. It selects1325 test panels, not a new best.
+
+High-resolution scale-augmented9 fitting also completed: all scales remain
+in the same scene fold, total sample weight1/original panel, threshold from
+pooled training OOF. Native/half historical F1 is.52000/.23116, so this
+classifier is not promoted. Exact same-cache native/augmented comparison is
+saved privately as `scale_augmented_judge/held_threshold_transfer.json`.
+
+Additional CPU exploratory fits were not exported:
+
+- Native rank3-only judges lose OOF precision: F1.27994 for content scales,
+  .33177 for high-resolution. Every scene having a best-ranked panel is
+  insufficient evidence of an anomaly.
+- Rank3 plus within-image standardized score/sum/mass contrast gives OOF
+  F1.41945/.50042 respectively. Some historical AP improves, but frozen
+  threshold precision remains insufficient; no test threshold was tuned.
+- Paired content-scale9 + high-resolution9, C.05, equal-weight scale training,
+  gives native/half historical F1.61765/.16923. This does not justify a new
+  paired submission. Whole-panel detector evidence alone is not enough.
+
+Actual polygons for five models are shown in red at
+`http://192.168.1.77:8765/resolution_compare/index.html`. It includes the
+scored parent, content scales, foreground, tiled and high-resolution outputs.
+It does not add missed targets, change geometry, or label ground truth.
+
+## Controlled network-resolution training
+
+The next experiment changes training network resize, rather than merely
+shrinking scene content inside a fixed canvas. Two arms share dataset,
+scored-parent checkpoint, optimizer reset, seed20261022, batch8,15epochs and
+96updates/epoch. Both use max_size1280 to avoid an aspect-ratio cap confound.
+
+- `control`: train/eval short side448.
+- `mixed`: train short sides448/672/896 uniformly, eval short side448.
+
+Both use the diverse768-view dataset with native content scale1.0 and a
+frozen AnyThermal encoder. Image exposure and update budgets match; compute
+budgets differ. This tests whether training across token-grid resolutions
+stabilizes the learned detector evidence. No improvement is claimed yet.
+
+Torchvision samples training min_size entries but uses the last for eval.
+`configure_geometry` places the native eval size last and stores both native
+reload geometry and the actual training list. A real torchvision-transform
+check observed all three training sizes and fixed448 evaluation, and rejected
+duplicate, missing-native, negative and oversized lists.
+
+Remote GPU0 on192.168.1.78 runs
+`pv-resolution-training-20261023.service` through
+`scripts/tools/run_resolution_training_20261023.sh`; both smoke checks
+passed before training. Local `pv-resolution-training-sync-20261023.service`
+uses `scripts/tools/sync_resolution_training_20261023.sh` to copy metadata
+and only immutable completed checkpoints, with SHA256 verification.
+Original user GPU services and GPU1 are untouched.
+
+## Candidate text, replay and implementation checks
+
+High-resolution research control is separately available as
+`history/candidates/pos_highres_text8287.json`, SHA256
+`63d62b2e63170dd6018024cf59e40a859213dc3b4ef2af888bddd0247f5c9904`.
+It has1325 hotspots,56cracks, preserved scored EO content and unchanged model
+IR decisions.385 fresh cause answers ran on8287; all other answers were reused.
+No fallback was used. Official format check and exact frozen cache replay
+passed. It is not promoted to the priority ready candidates.
+
+`pvdefect/models/vlm/thermal_reason.py` preserves the scored hotspot prompt,
+option order, grayscale input,256px context/panel tile and JPEG quality92.
+Six comparisons across three real polygons and both paired-crack flags
+produced identical prompt/JPEG content to the historical implementation.
+Unparseable responses raise an error. The VLM never selects hotspot panels.
+Private frozen base/cache/sentence bank/replay manifest live under
+`position_hotspots_20261023/text8287/highres_native/`.
+
+Nine-feature extraction now groups image indices in one pass rather than
+scanning all rows for each image. Its full26701-row official matrix is
+bit-identical to the previous implementation, including a separate interleaved
+tie fixture. This changes runtime only, not feature definitions or decisions.
+Changed Python files pass pylint and mypy; shell runners pass bash syntax
+checks. Source and research records are backed up without publishing images,
+raw per-panel predictions, submissions or model weights.

@@ -53,10 +53,19 @@ def configure_geometry(arguments: Any, model: Any) -> None:
         maximum = model.transform.max_size
     if not 0 < minimum <= maximum:
         raise ValueError("Image sizes must satisfy 0 < min_size <= max_size")
-    model.transform.min_size = (minimum,)
+    sizes = getattr(arguments, "train_min_sizes", None) or [minimum]
+    if minimum not in sizes or len(set(sizes)) != len(sizes):
+        raise ValueError("Training sizes must be unique and include eval size")
+    if any(not 0 < size <= maximum for size in sizes):
+        raise ValueError("Training sizes must be positive and <= max_size")
+    # Torchvision uses the last entry for evaluation and samples during fit.
+    model.transform.min_size = tuple(
+        size for size in sizes if size != minimum
+    ) + (minimum,)
     model.transform.max_size = maximum
     arguments.min_size = minimum
     arguments.max_size = maximum
+    arguments.train_min_sizes = list(model.transform.min_size)
     arguments.roi_aligned = model.roi_heads.box_roi_pool.aligned
 
 
@@ -219,6 +228,7 @@ def main() -> None:
     parser.add_argument("--smoke-steps", type=int, default=0)
     parser.add_argument("--min-size", type=int)
     parser.add_argument("--max-size", type=int)
+    parser.add_argument("--train-min-sizes", type=int, nargs="+")
     parser.add_argument(
         "--content-scales",
         type=float,

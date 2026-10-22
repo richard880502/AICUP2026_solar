@@ -38,7 +38,11 @@ def render(key: str, objects: list[Any], path: pathlib.Path) -> int:
     return count
 
 
-def build(root: pathlib.Path, destination: pathlib.Path) -> None:
+def build(
+    root: pathlib.Path,
+    destination: pathlib.Path,
+    include_highres: bool = False,
+) -> None:
     """Pins candidate hashes and renders a fixed set of difficult examples."""
     paths = {
         "scored_parent": pathlib.Path(
@@ -50,6 +54,10 @@ def build(root: pathlib.Path, destination: pathlib.Path) -> None:
         ),
         "tiles": root / "multiscale_tiles/evaluation/candidate_model.json",
     }
+    if include_highres:
+        paths["highres"] = (
+            root / "diverse_highres/evaluation/candidate_model.json"
+        )
     submissions = {
         name: hotspot_improvement_common.read(path)
         for name, path in paths.items()
@@ -96,8 +104,13 @@ def main() -> None:
     """Requires complete candidate artifacts and a fresh destination."""
     parser = argparse.ArgumentParser(description=__doc__)
     cli.add_required_paths(parser, ("--root", "--output"))
+    parser.add_argument("--include-highres", action="store_true")
     arguments = parser.parse_args()
-    build(arguments.root, arguments.output)
+    build(
+        arguments.root,
+        arguments.output,
+        arguments.include_highres,
+    )
 
 
 if __name__ == "__main__":

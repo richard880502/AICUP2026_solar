@@ -397,3 +397,8 @@ training and verifies final last.pt SHA256 after evaluation. Observation
 connection failures retry, without restarting training. The diagnostic
 runner is `scripts/tools/evaluate_tiled_scale_diagnostics_20261023.sh`.
 All work uses physical GPU0 on78, with no local GPU training.
+
+The high-resolution run and follow-up diagnostics have completed. Final
+paired-view metrics, rejected classifier probes, replayable research candidate
+and the next matched fixed/mixed-resolution experiment are recorded in
+`docs/HOTSPOT_SCALE_RESULTS_20261022.md`. The official best is unchanged.

@@ -9,6 +9,7 @@ within training only; the fixed 212-image development set is never fitted.
 """
 
 import argparse
+import collections
 import json
 import pathlib
 from typing import Any
@@ -51,10 +52,12 @@ def feature_matrix(rows: list[Any]) -> np.ndarray:
     for row in rows:
         values.append([row[column] for column in RAW_COLUMNS])
     raw = np.asarray(values, dtype=float)
-    images = np.array([row["image"] for row in rows])
+    grouped: dict[str, list[int]] = collections.defaultdict(list)
+    for index, row in enumerate(rows):
+        grouped[row["image"]].append(index)
     ranks = np.zeros((len(rows), 3))
-    for image in np.unique(images):
-        selected = np.flatnonzero(images == image)
+    for indices in grouped.values():
+        selected = np.array(indices)
         for column, raw_column in enumerate((
             0,
             2,
