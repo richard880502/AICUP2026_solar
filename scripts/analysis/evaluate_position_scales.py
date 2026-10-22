@@ -32,6 +32,11 @@ def digest(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def prediction_key(row: dict[str, Any]) -> str:
+    """Keeps original synthetic identity when physical paths are portable."""
+    return row.get("identity_path", row["image_path"])
+
+
 def scaled_view(
     image: PIL.Image.Image,
     boxes: torch.Tensor,
@@ -65,6 +70,10 @@ def predict(
     """Caches raw predictions and fixed IoU0.5 matches for one variant."""
     with PIL.Image.open(row["image_path"]) as opened:
         image = opened.convert("RGB")
+    if row.get("pixel_sha256") and (
+        hashlib.sha256(image.tobytes()).hexdigest() != row["pixel_sha256"]
+    ):
+        raise ValueError("Synthetic image pixels differ from the protocol")
     boxes = train_anythermal_detector.read_boxes(
         pathlib.Path(row["label_path"]),
         image.size,
@@ -78,7 +87,7 @@ def predict(
     )
     placement = row.get("placement") or {}
     return {
-        "image": row["image_path"],
+        "image": prediction_key(row),
         "background_id": row["background_id"],
         "scene": row["scene_group"],
         "domain": row["source"],
@@ -152,8 +161,8 @@ def load_model(arguments: argparse.Namespace) -> Any:
 def run(arguments: argparse.Namespace) -> None:
     """Resumes only an identical configuration and records every prediction."""
     protocol = json.loads(arguments.protocol.read_text(encoding="utf-8"))
-    if protocol.get("partition") != "calibration":
-        raise ValueError("Scale diagnostics require calibration-only data")
+    if protocol.get("partition", "fit") != arguments.partition:
+        raise ValueError("Requested partition differs from synthetic protocol")
     rows = protocol["records"]["diverse"]
     if arguments.limit:
         rows = rows[:arguments.limit]
@@ -167,6 +176,7 @@ def run(arguments: argparse.Namespace) -> None:
         "scales": list(SCALES),
         "batch_size": 1,
         "tiles": arguments.tiles,
+        "partition": arguments.partition,
         "expected_views": len(rows) * len(SCALES),
     }
     arguments.output.mkdir(parents=True, exist_ok=True)
@@ -189,7 +199,7 @@ def run(arguments: argparse.Namespace) -> None:
     model = load_model(arguments)
     for row in rows:
         for scale in SCALES:
-            if (row["image_path"], scale) in seen:
+            if (prediction_key(row), scale) in seen:
                 continue
             result = predict(model, row, scale, arguments.device)
             with destination.open("a", encoding="utf-8") as handle:
@@ -221,6 +231,11 @@ def main() -> None:
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--tiles", action="store_true")
+    parser.add_argument(
+        "--partition",
+        choices=("calibration", "fit"),
+        default="calibration",
+    )
     arguments = parser.parse_args()
     if arguments.limit < 0:
         raise ValueError("Limit must be nonnegative")

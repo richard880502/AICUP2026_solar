@@ -195,10 +195,11 @@ def save_episode(
 def generate(
     root: pathlib.Path,
     partition: str,
+    seed: int = SEED,
 ) -> dict[str, list[Any]]:
     """Creates equal-sized arms with matched point/normal pairs."""
     groups = prepare_manual_local_hotspots.normal_backgrounds(partition)
-    generator = np.random.default_rng(SEED + (partition != "fit"))
+    generator = np.random.default_rng(seed + (partition != "fit"))
     records: dict[str, list[Any]] = {"control": [], "diverse": []}
     for arm in records:
         (root / "synthetic" / arm).mkdir(parents=True)
@@ -209,7 +210,7 @@ def generate(
                 original, diverse, metadata = episode(
                     row,
                     index,
-                    SEED + 10000 * (partition != "fit"),
+                    seed + 10000 * (partition != "fit"),
                 )
             except ValueError as error:
                 if "Invisible synthetic heat" not in str(error):
@@ -219,7 +220,7 @@ def generate(
         else:
             raise ValueError(f"Invisible heat in 30 contexts at index {index}")
         row["kind"] = ("point", "strip", "area")[index // 48]
-        saved = save_episode(root, row, index, {
+        for arm, arm_records in save_episode(root, row, index, {
             "control": original,
             "diverse": diverse,
             "normal": metadata["normal"],
@@ -227,9 +228,8 @@ def generate(
                 key: value for key, value in metadata.items() if key != "normal"
             },
             "attempt": attempt,
-        })
-        for arm, arm_records in records.items():
-            arm_records.extend(saved[arm])
+        }).items():
+            records[arm].extend(arm_records)
     return records
 
 
@@ -302,6 +302,7 @@ def main() -> None:
     """Builds a complete, audited comparison dataset without training."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=pathlib.Path, required=True)
+    parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument(
         "--partition",
         choices=("fit", "calibration"),
@@ -309,7 +310,7 @@ def main() -> None:
     )
     arguments = parser.parse_args()
     arguments.output.mkdir(parents=True, exist_ok=False)
-    records = generate(arguments.output, arguments.partition)
+    records = generate(arguments.output, arguments.partition, arguments.seed)
     if arguments.partition == "fit":
         datasets(arguments.output, records)
     else:
@@ -319,7 +320,7 @@ def main() -> None:
     for arm, rows in records.items():
         counts[arm] = dict(collections.Counter(row["kind"] for row in rows))
     prepare_manual_local_hotspots.write(arguments.output / "protocol.json", {
-        "seed": SEED,
+        "seed": arguments.seed,
         "records": records,
         "counts": counts,
         "partition": arguments.partition,
