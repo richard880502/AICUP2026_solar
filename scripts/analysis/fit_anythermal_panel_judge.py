@@ -4,8 +4,9 @@ Example:
     python -m scripts.analysis.fit_anythermal_panel_judge --features REPORT \
         --output outputs/experiments/thermal_panel_judge
 
-Training uses 834 official images. Thresholds use group-held-out predictions
-within training only; the fixed 212-image development set is never fitted.
+The earlier development baseline fits 834 of the 1,046 labeled images.
+Thresholds use group-held-out predictions within that subset; the remaining
+212 images were reserved for historical development comparison.
 """
 
 import argparse
