@@ -143,6 +143,32 @@ All three training arms have the same dataset, parent, update budget and
 fixed native evaluation recipe. This extra arm tests the padding confound;
 it is not yet evidence of improvement.
 
+### Completed fixed versus per-image-mixed comparison
+
+Both original arms completed15epochs and their fixed native judges and
+paired-view evaluations. Batch1 historical F1:
+
+| Arm | Gray native | Gray half | INFERNO native | INFERNO half |
+|---|---:|---:|---:|---:|
+| Matched fixed448/max1280 | .58909 | .10448 | .63566 | .10853 |
+| Per-image mixed | .69333 | .11940 | .76555 | .13913 |
+
+OOF F1 is.69516/.69730 respectively. Native historical AP, however, falls
+from.70063 to.58146. The mixed model selects1178 test panels and still misses
+the user-identified left pair in test_255/262/432: selected object IDs are
+19/none/none respectively. These qualitative checks are not test labels for
+fitting or threshold selection. The mixed model is not promoted merely for
+its higher historical F1, and no new VLM package was generated for it.
+
+Both frozen checkpoints are also running the independent calibration-scene
+local shape/scale diagnostic through units
+`pv-resolution-control-scale-20261023.service` and
+`pv-resolution-mixed-scale-20261023.service`. This provides local target
+matching and normal-source counts alongside panel classification, rather
+than treating any box inside an abnormal panel as a correct heat detection.
+The batch-synchronized arm is still training, with actual per-epoch
+resolution counts saved; epoch4 used896/672/448 for31/38/27batches.
+
 ## Candidate text, replay and implementation checks
 
 High-resolution research control is separately available as
