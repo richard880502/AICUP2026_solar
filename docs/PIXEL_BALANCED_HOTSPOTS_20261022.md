@@ -151,3 +151,14 @@ python -m scripts.analysis.evaluate_position_scales \
   --protocol outputs/experiments/position_hotspots_20261023/pixel_balanced/remote_pixel_calibration_protocol.json \
   --output outputs/experiments/position_hotspots_20261023/pixel_balanced/pixel_scale_calibration/infer896
 ```
+
+此unit也已完成成功，兩份configuration的權重SHA完全相同。原尺寸灰階
+三組各16點，定位命中由0/1/6變成1/4/9；<=8px合計1/32→5/32。
+半尺寸48點由0→5，其中原定3–5px組仍0。這支持解析度會影響定位，但收益
+有限。原尺寸正常圖的conf>=.1局部框181→143，半尺寸卻203→334，不能
+直接把全圖解析度升高當成完整解法。
+
+`inference_resolution_comparison.json`保存相同來源、各尺寸組、內容尺度及
+正常圖框數。下一個優先驗證是固定面板尺度的局部判斷／裁切，以增加小
+熱區在encoder輸入中的像素占比，同時使用正常亮點負例控制誤報；目前只
+得到選擇實驗方向的證據，尚未證明此方法會提高官方成績。
