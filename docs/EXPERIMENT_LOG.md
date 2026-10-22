@@ -1633,3 +1633,7 @@ AnyThermal encoder凍結、從manual-local初始化，使用多尺度手工熱�
 待回報，不因少於最高分版的1881片便推定優劣。context-14 ROI pooling 同期
 15輪完成，但歷史212驗證F1 .55924，低於pixel-balanced，暫不採用。
 詳見 `PIXEL_BALANCED_ALL1046_CANDIDATE_20261023.md`。
+逐多邊形對照目前最高分版：新舊共有839片、舊版獨有1042片（偽彩783／灰259）、
+新版獨有85片（偽彩33／灰52）；淨減957片，兩版域比例接近。這些數量無法
+判定刪除的是誤報或漏檢。紅框抽樣網頁已產出並含先前人工指出的灰階難例，位置
+`outputs/experiments/manual_local_hotspots_20261022/submission_review/all_test/pixelbalanced1046_compare/index.html`。

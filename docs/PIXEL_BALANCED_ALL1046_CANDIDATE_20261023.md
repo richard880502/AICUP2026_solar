@@ -53,3 +53,15 @@ All artifacts are under
 Fit, export, and package commands are recorded in the experiment logs and
 text workspace manifests. The raw detector evaluation and judge report are
 under `outputs/experiments/position_hotspots_20261023/pixel_balanced/evaluation/`.
+
+## Comparison with the scored parent
+
+Exact polygon comparison found 839 shared selections, 1,042 parent-only
+selections, and 85 candidate-only selections. The parent-only set contains
+783 false-colour and 259 gray panels; candidate-only contains 33 false-colour
+and 52 gray panels. Net count falls by 957, with the modality mix staying
+similar (parent 1,437 colour / 444 gray; candidate 687 / 237). Counts alone
+cannot identify which removed panels are false positives or missed true
+hotspots. A red-polygon sample gallery, including the previously flagged gray
+cases, is available at
+`outputs/experiments/manual_local_hotspots_20261022/submission_review/all_test/pixelbalanced1046_compare/index.html`.
