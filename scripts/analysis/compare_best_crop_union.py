@@ -65,7 +65,7 @@ def load_models(root: pathlib.Path, best: pathlib.Path) -> dict[str, Any]:
         "best": {
             "x": old_x,
             "evidence": old_x[:, 1] > 0,
-            "path": best / "fit_anythermal_panel_judge.joblib",
+            "path": best / "judge.joblib",
             "threshold": read(best / "judge_report.json")[
                 "training_oof"
             ]["threshold"],
@@ -73,7 +73,7 @@ def load_models(root: pathlib.Path, best: pathlib.Path) -> dict[str, Any]:
         "fusion18": {
             "x": np.concatenate((field_x, crop_x), axis=1),
             "evidence": (field_x[:, 1] > 0) | (crop_x[:, 1] > 0),
-            "path": fusion_root / "fit_anythermal_panel_judge.joblib",
+            "path": fusion_root / "judge.joblib",
             "threshold": read(fusion_root / "complete.json")["threshold"],
         },
     }
