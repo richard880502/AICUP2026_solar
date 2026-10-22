@@ -17,6 +17,8 @@ import numpy as np
 import PIL.Image
 import torch
 
+from pvdefect.inference import thermal_foreground
+from pvdefect.inference import thermal_tiles
 from scripts.pipeline import train_anythermal_detector
 
 
@@ -28,6 +30,10 @@ def load_model(arguments: argparse.Namespace) -> tuple[Any, dict[str, float]]:
         legacy_pool=arguments.legacy_pool,
     )
     model.roi_heads.score_thresh = arguments.confidence
+    if getattr(arguments, "foreground", False):
+        model = thermal_foreground.ForegroundDetector(model).eval()
+    if getattr(arguments, "tiles", False):
+        model = thermal_tiles.TiledDetector(model).eval()
     return model, metrics
 
 
@@ -109,6 +115,8 @@ def main() -> None:
     parser.add_argument("--output", required=True)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--legacy-pool", action="store_true")
+    parser.add_argument("--foreground", action="store_true")
+    parser.add_argument("--tiles", action="store_true")
     parser.add_argument(
         "--confidence",
         type=float,

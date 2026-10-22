@@ -23,6 +23,8 @@ import sklearn.metrics
 import torch
 
 from pvdefect.datasets import labelme
+from pvdefect.inference import thermal_foreground
+from pvdefect.inference import thermal_tiles
 from scripts.analysis import anythermal_official_transfer
 from scripts.analysis import fit_anythermal_panel_judge
 from scripts.analysis import fit_joint_panel_judge
@@ -56,12 +58,24 @@ def official_rows(options: Any, destination: pathlib.Path) -> list[Any]:
         cached_weights = pathlib.Path(cached["weights"]).resolve()
         if cached_weights != options.weights.resolve():
             raise ValueError("Cached feature checkpoint differs from arm")
+        if cached.get("foreground", False) != getattr(
+            options,
+            "foreground",
+            False,
+        ):
+            raise ValueError("Cached feature preprocessing differs from arm")
+        if cached.get("tiles", False) != getattr(options, "tiles", False):
+            raise ValueError("Cached feature tiling differs from arm")
         rows = cached["rows"]
     else:
         model, _ = train_anythermal_detector.load_detector(
             options.weights,
             options.device,
         )
+        if getattr(options, "foreground", False):
+            model = thermal_foreground.ForegroundDetector(model).eval()
+        if getattr(options, "tiles", False):
+            model = thermal_tiles.TiledDetector(model).eval()
         rows = anythermal_official_transfer.infer_panels(
             model,
             labelme.load_train("data/raw/9_16_train_set/train", "IR"),
@@ -73,6 +87,8 @@ def official_rows(options: Any, destination: pathlib.Path) -> list[Any]:
         "weights": str(options.weights.resolve()),
         "weights_sha256": hotspot_improvement_common.digest(options.weights),
         "source_cache": str(options.features) if options.features else None,
+        "foreground": getattr(options, "foreground", False),
+        "tiles": getattr(options, "tiles", False),
         "rows": rows,
     })
     return rows
@@ -154,6 +170,8 @@ def raw_predictions(options: Any, destination: pathlib.Path) -> pathlib.Path:
             device=options.device,
             legacy_pool=False,
             confidence=0.01,
+            foreground=getattr(options, "foreground", False),
+            tiles=getattr(options, "tiles", False),
         ))
     manifest = hotspot_improvement_common.read(predictions / "manifest.json")
     arguments = manifest["arguments"]
@@ -162,6 +180,14 @@ def raw_predictions(options: Any, destination: pathlib.Path) -> pathlib.Path:
         raise ValueError("Raw detector checkpoint differs from arm")
     if arguments["legacy_pool"] or arguments["confidence"] != 0.01:
         raise ValueError("Raw detector geometry or native threshold differs")
+    if arguments.get("foreground", False) != getattr(
+        options,
+        "foreground",
+        False,
+    ):
+        raise ValueError("Raw detector preprocessing differs from arm")
+    if arguments.get("tiles", False) != getattr(options, "tiles", False):
+        raise ValueError("Raw detector tiling differs from arm")
     if len(manifest["counts"]) != 696:
         raise ValueError("Raw detector must cover all696 test images")
     return predictions

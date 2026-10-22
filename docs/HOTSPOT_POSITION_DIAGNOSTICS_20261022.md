@@ -193,3 +193,145 @@ training/evaluation completion, then benchmarks the scored parent and each
 fixed epoch15 arm on GPU0 with identical batch1 inference. The local sync
 service waits for these summaries too. This separates morphology, scale and
 normal-source detection counts without changing confidence thresholds.
+
+## Completed detector and native-judge results
+
+All three15-epoch arms, native judges, native test predictions and four
+GPU-matched diagnostic runs completed and synced. No official score exists.
+
+| Arm | Native grouped OOF F1 | Historical212 F1 | Test hotspots (gray/colour) |
+|---|---:|---:|---:|
+| Scored parent | .55702 | .59524 | 1881 (444/1437) |
+| Matched continuation control | .48485 | .36923 | 2490 (628/1862) |
+| Diverse morphology | .69388 | .65574 | 1369 (292/1077) |
+| Diverse + content scales | .68786 | .66667 | 936 (209/727) |
+
+The native OOF thresholds are .78469758(control), .97186607(diverse), and
+.96339637(multiscale). Counts are diagnostics, not calibration targets.
+The multiscale model selects the two user-identified left-top panels in
+test_262; it still misses one corresponding left-top panel in test_255.
+Thus the observed scale improvement is incomplete, and fewer selected panels
+must not be presented as better official accuracy.
+
+On half-scale synthetic gray diagnostics, local-box recall at conf0.1 is
+.2431(parent), .1806(control), .2222(diverse), .3819(multiscale). Normal-source
+raw detections are164,84,120,280 respectively across48normal views. The
+aggregate multiscale gain includes extended-area targets: tiny grid/anchor
+points remain weak, so the aggregate is not evidence of solving small spots.
+These scene groups derive from average-linkage image correlations; disjoint
+group IDs are not proof that all physical-scene duplicates have been found.
+
+Two separate candidates have complete vLLM text and exact cache replay:
+
+- `ready/pos_diverse_text8287.json`: SHA256
+  `0df0df2f8f87516b83f94603559e108dbfc53248f47b50eec24b6d3d1016484c`.
+- `ready/pos_multiscale_text8287.json`: SHA256
+  `26f409f8beccb9a279bd3bdf12555c21baf93a87b2d31405502a4569df23a1b9`.
+
+Both preserve the scored EO objects/text and the model's exact IR decisions.
+232new union VLM answers were obtained on8287, with known answers reused;
+no fallback was used. Official format checks passed for all1392images.
+Model comparison page: `http://192.168.1.77:8765/position_compare/index.html`.
+The original scored review page is unchanged. Neither candidate is promoted.
+
+## Scale-augmented classifier experiment
+
+`scripts/analysis/fit_scale_augmented_judge.py` fixes the multiscale detector
+and adds official-panel statistics at0.75/0.5 to the native training views.
+Each original panel has total weight1 across variants; original scene-fold
+assignments are fixed before augmentation. All versions of an image stay in
+the same fold. Classifier family and C remain unchanged. A single threshold
+comes from pooled scale OOF; each scale is reported separately. Historical212
+remains development, and the detector ancestry limitation still applies.
+
+The native control reproduced OOF F1/AP/threshold within1e-6 before remote
+launch. Pylint10/10 and mypy passed. This experiment is running as
+`pv-scale-augmented-judge-20261023.service` on remote GPU0. No detector weights
+are updated, and no test count or test feedback is used for fitting.
+
+That classifier experiment finished without a convincing improvement.
+Historical native F1 is .65560 versus .66667; at0.75 it is .51142 versus
+.48069, and at0.5 it is .09790 versus .09150. Half-scale recall stays7/86
+for both classifiers, despite70/86 positives having center-mapped detections.
+The new test selection is also936panels. It remains a research candidate,
+not a new ready submission or promoted best.
+
+The next pilot fixes all model weights and the native classifier, comparing
+full-canvas versus uniformly cropped foreground at1/.75/.5 on historical212.
+Rules are RGBmax>4/255, connected-component area>=64, and1%extent margin
+(minimum2pixels); empty masks retain the full canvas. It preserves actual
+pixels and restores detector box offsets before panel pooling. Both branches
+use batch1. No individual test IDs, test counts or fitting enter this pilot.
+Source: `pvdefect/inference/thermal_foreground.py` and
+`scripts/analysis/evaluate_foreground_scales.py`. Noise exclusion, component
+retention, pixel preservation, coordinate restoration, no-mutation and empty
+fallback checks passed; pylint10/10 and mypy passed. It runs on remote GPU0
+as `pv-foreground-scale-pilot-20261023.service`.
+
+## Foreground results and paired evidence
+
+The fixed-classifier foreground pilot completed. Historical212 panel F1 at
+native/.75/.5 is .66667/.48069/.09150 for full canvas and
+.60938/.56827/.56827 for cropped foreground. Half-scale recall rises from
+7/86 to77/86. All258 positive panel variants retain their annotated area
+within floating-point tolerance; none loses more than5% to the crop.
+This shows a scale sensitivity, not an unconditional improvement.
+
+Refitting the same nine-feature classifier with foreground normalization
+for both official features and test inference completed on78 GPU0 as
+`pv-foreground-judge-20261023.service`. The wrapper uses single-image
+detector calls even when its caller batches samples, avoiding crop-aspect
+padding differences between classifier fit and test prediction.
+Detector weights remain the exact multiscale epoch15 checkpoint.
+
+| Input / judge | Training scene OOF F1 | Historical212 AP / F1 | Test count |
+|---|---:|---:|---:|
+| Full canvas, native9 | .68786 | .74430 / .66667 | 936 |
+| Foreground, refitted9 | .66667 | .58009 / .55973 | 1295 |
+| Paired full+foreground18 | .67643 | .65834 / .57951 | Not exported |
+
+The paired classifier keeps C0.1, balanced logistic and the same five scene
+folds, zeroing probability only if both views have no center-mapped box.
+It verifies panel IDs, labels and checkpoint identity before joining views.
+Neither foreground classifier improved historical precision/F1, so neither
+is promoted or packaged with VLM text. The ready diverse/multiscale files
+and scored best remain unchanged. These development comparisons do not
+establish an official score.
+
+Reproduction from the experiment parent root:
+
+```bash
+.venv/bin/python -m scripts.analysis.evaluate_manual_local_hotspots \
+  --root outputs/experiments/position_hotspots_20261023/multiscale_foreground \
+  --device cuda:0 --foreground
+.venv/bin/python -m scripts.analysis.fit_foreground_evidence \
+  --root outputs/experiments/position_hotspots_20261023
+```
+
+Create each new variant root with a relative `detector -> ../multiscale/detector`
+symlink first. Evaluation and paired-output destinations must not already
+exist. Actual remote root is `/tmp2/richard/pv_detect`, local mirror is
+`/tmp2/richard/pv_defect`. Artifacts and raw feature rows remain private.
+
+## Fixed overlapping-tile experiment
+
+The next frozen-detector experiment runs as
+`pv-tiled-judge-20261023.service` on78 GPU0. Every image uses full canvas
+plus four corner crops, each60% width/height. Crops run individually,
+boxes return to original coordinates, and class-aware NMS IoU0.5 suppresses
+cross-view duplicates. Rules are identical for all official and test images;
+no per-test-ID rule or test-count calibration is used. The same official834
+training split refits native9, with threshold selected by scene OOF.
+
+```bash
+.venv/bin/python -m scripts.analysis.evaluate_manual_local_hotspots \
+  --root outputs/experiments/position_hotspots_20261023/multiscale_tiles \
+  --device cuda:0 --tiles
+```
+
+`pvdefect/inference/thermal_tiles.py` implements these fixed views. Runtime
+checks cover single-image calls, restored corner coordinates, cross-view
+NMS, tiny-image fallback and batch ordering. Foreground checks also cover
+coordinate restoration, no pixel mutation and empty-mask fallback.
+All eight changed Python modules passed pylint10/10 and mypy. The local
+git hook remains configured through `.githooks` as previously authorized.

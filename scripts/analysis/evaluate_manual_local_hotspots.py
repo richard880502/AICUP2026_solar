@@ -106,6 +106,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=pathlib.Path, required=True)
     parser.add_argument("--device", default="cuda:1")
+    parser.add_argument("--foreground", action="store_true")
+    parser.add_argument("--tiles", action="store_true")
     options = parser.parse_args()
     torch.set_num_threads(3)
     complete = hotspot_improvement_common.read(
