@@ -19,6 +19,7 @@ import numpy as np
 import PIL.Image
 import torch
 
+from pvdefect.inference import thermal_tiles
 from scripts.pipeline import train_anythermal_detector
 
 
@@ -137,6 +138,17 @@ def report(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return {key: metrics(value) for key, value in grouped.items()}
 
 
+def load_model(arguments: argparse.Namespace) -> Any:
+    """Restores one frozen detector with optional fixed zoom views."""
+    model, _ = train_anythermal_detector.load_detector(
+        arguments.weights,
+        arguments.device,
+    )
+    if arguments.tiles:
+        return thermal_tiles.TiledDetector(model).eval()
+    return model
+
+
 def run(arguments: argparse.Namespace) -> None:
     """Resumes only an identical configuration and records every prediction."""
     protocol = json.loads(arguments.protocol.read_text(encoding="utf-8"))
@@ -154,6 +166,7 @@ def run(arguments: argparse.Namespace) -> None:
         "limit": arguments.limit,
         "scales": list(SCALES),
         "batch_size": 1,
+        "tiles": arguments.tiles,
         "expected_views": len(rows) * len(SCALES),
     }
     arguments.output.mkdir(parents=True, exist_ok=True)
@@ -173,10 +186,7 @@ def run(arguments: argparse.Namespace) -> None:
     if len(seen) != len(completed):
         raise ValueError("Duplicate cached benchmark variants")
     torch.set_num_threads(3)
-    model, _ = train_anythermal_detector.load_detector(
-        arguments.weights,
-        arguments.device,
-    )
+    model = load_model(arguments)
     for row in rows:
         for scale in SCALES:
             if (row["image_path"], scale) in seen:
@@ -210,6 +220,7 @@ def main() -> None:
     parser.add_argument("--output", type=pathlib.Path, required=True)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--tiles", action="store_true")
     arguments = parser.parse_args()
     if arguments.limit < 0:
         raise ValueError("Limit must be nonnegative")

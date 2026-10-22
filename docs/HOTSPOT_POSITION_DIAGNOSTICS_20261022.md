@@ -335,3 +335,65 @@ NMS, tiny-image fallback and batch ordering. Foreground checks also cover
 coordinate restoration, no pixel mutation and empty-mask fallback.
 All eight changed Python modules passed pylint10/10 and mypy. The local
 git hook remains configured through `.githooks` as previously authorized.
+
+## Completed tiling diagnostics and high-resolution training
+
+The tiled multiscale classifier completed with OOF AP/F1 .56289/.56608,
+historical212 AP/F1 .55513/.55670, and threshold .93631474. It selects930
+test panel groups. This is worse than native multiscale historical F1
+.66667; it is not packaged as a ready submission.
+
+Matched synthetic scale diagnostics completed for both scored parent and
+multiscale detectors, with identical tiled rules and confidence0.1:
+
+| Detector/input | Gray native recall | Gray half recall | Half normal boxes |
+|---|---:|---:|---:|
+| Scored parent/native | .43750 | .24306 | 164 |
+| Scored parent/tiled | .56250 | .46528 | 566 |
+| Multiscale/native | .63194 | .38194 | 280 |
+| Multiscale/tiled | .70833 | .63194 | 794 |
+
+Each recall denominator is144 positive targets; normal boxes are raw detector
+outputs across48 normal views, not unique panels or submission hotspots.
+At half scale, scored-parent grid-point TP increases4/24→13/24 and
+near-anchor-point TP2/24→6/24. Multiscale tiled counts are11/24 and8/24.
+Thus magnification can recover local signals while amplifying false boxes.
+
+Actual submitted research polygons, in red with one-based object numbers:
+`http://192.168.1.77:8765/zoom_compare/index.html`. The renderer pins each
+source JSON SHA256 and makes no prediction changes. On test_255, the tiled
+candidate selects the user-identified left-top pair; on test_262 it also
+selects the pair. On test_114 it selects a lower panel, **not** the upper
+square anomaly. On test_063 it selects the bottom target-like region and
+another panel. These qualitative checks do not supply ground truth scores.
+
+A CPU exploratory concatenation of scored-parent9 + multiscale9 gave
+training OOF AP/F1 .61974/.64212 and historical AP/F1 .75415/.68085 at
+threshold .96984910. Despite the small historical gain, OOF F1 fell versus
+native multiscale; this exploratory fit was not exported as a candidate.
+
+The next controlled training arm is `diverse_highres`: identical diverse
+768-view dataset, scored-parent initialization, seed20261022, batch8,
+learning-rate multiplier.25 and15epochs, changing only min/max resize from
+448/640 to896/1280. Content scales remain1.0. Encoder parameters are frozen;
+only the existing detector trainable parameters update. This differs from
+inference-only tiling because the head learns positive and normal evidence
+at the new resolution. It does not guarantee a higher official score.
+
+The high-resolution smoke passed two updates, unchanged encoder and updated
+neck, with peak allocated CUDA memory2,184,842,240bytes. It ran concurrently
+with the final diagnostic task without exceeding available GPU0 memory.
+First full epoch completed96updates in80.13seconds, with encoder unchanged.
+Actual resize and ROI alignment are saved in args.json and restored by the
+existing detector loader. Inheritance, explicit overrides and invalid-size
+rejection were checked before launch; pylint10/10 and mypy passed.
+
+Remote background runner `pv-highres-position-20261023.service` executes
+`scripts/tools/run_highres_position_20261023.sh`, then refits the same9-feature
+judge and exports the research candidate. Local
+`pv-highres-position-sync-20261023.service` runs
+`scripts/tools/sync_highres_position_20261023.sh`; it syncs metadata during
+training and verifies final last.pt SHA256 after evaluation. Observation
+connection failures retry, without restarting training. The diagnostic
+runner is `scripts/tools/evaluate_tiled_scale_diagnostics_20261023.sh`.
+All work uses physical GPU0 on78, with no local GPU training.

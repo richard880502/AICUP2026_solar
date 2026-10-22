@@ -43,6 +43,23 @@ def encoder_digest(model: Any) -> str:
     return digest.hexdigest()
 
 
+def configure_geometry(arguments: Any, model: Any) -> None:
+    """Resolves inherited geometry and records the actual reload settings."""
+    minimum = arguments.min_size
+    maximum = arguments.max_size
+    if minimum is None:
+        minimum = model.transform.min_size[0]
+    if maximum is None:
+        maximum = model.transform.max_size
+    if not 0 < minimum <= maximum:
+        raise ValueError("Image sizes must satisfy 0 < min_size <= max_size")
+    model.transform.min_size = (minimum,)
+    model.transform.max_size = maximum
+    arguments.min_size = minimum
+    arguments.max_size = maximum
+    arguments.roi_aligned = model.roi_heads.box_roi_pool.aligned
+
+
 def validation_loaders(data: pathlib.Path, batch: int) -> list[Any]:
     """Keeps original110 batching independent of synthetic image padding."""
     dataset = train_anythermal_detector.HotspotImages(data, "valid")
@@ -89,11 +106,6 @@ def train(arguments: Any) -> None:
     torch.manual_seed(arguments.seed)
     torch.set_num_threads(3)
     arguments.output.mkdir(parents=True, exist_ok=False)
-    write(arguments.output / "args.json", {
-        **vars(arguments),
-        "output": str(arguments.output),
-        "encoder_frozen": True,
-    })
     training = scale_hotspot_training.ScaledHotspotImages(
         pathlib.Path(arguments.data),
         "train",
@@ -118,6 +130,12 @@ def train(arguments: Any) -> None:
         pathlib.Path(arguments.initial_weights),
         arguments.device,
     )
+    configure_geometry(arguments, model)
+    write(arguments.output / "args.json", {
+        **vars(arguments),
+        "output": str(arguments.output),
+        "encoder_frozen": True,
+    })
     model.backbone.encoder.requires_grad_(False)
     initial_digest = encoder_digest(model)
     initial_neck = model.backbone.neck.weight.detach().cpu().clone()
@@ -199,6 +217,8 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=20261022)
     parser.add_argument("--learning-rate-scale", type=float, default=0.25)
     parser.add_argument("--smoke-steps", type=int, default=0)
+    parser.add_argument("--min-size", type=int)
+    parser.add_argument("--max-size", type=int)
     parser.add_argument(
         "--content-scales",
         type=float,
