@@ -85,3 +85,69 @@ python -m scripts.pipeline.prepare_pixel_balanced_hotspots \
 output必須不存在。遠端傳送dataset時解參照symlink，保持原PNG/JPG bytes，
 不重壓縮；新校準protocol僅改實體路徑，保留identity與像素SHA，每次推論前
 驗證像素。`pylint` 10/10、`mypy`與三份Bash腳本語法檢查通過。
+
+## 完成結果：原尺寸增益未延伸到小尺度
+
+三個unit皆終止成功。15輪編碼器hash均不變，完整同步後last.pt SHA為
+`4fdfa5fd111fa33e4be2d291170ca4b443f18ee964e8c65dea420e2502d21ab7`。
+原九特徵分類器OOF F1=.69630、門檻=.9785077108548457。
+
+| 歷史212張，同一固定分類器門檻 | 原多尺度 | 小點擴增 |
+|---|---:|---:|
+| 原尺寸灰階F1 | .66667 | .75897 |
+| 半尺寸灰階F1 | .09150 | .03008 |
+| 原尺寸INFERNO F1 | .71366 | .81865 |
+| 半尺寸INFERNO F1 | .11940 | .06838 |
+| 原尺寸灰階AP | .74430 | .72895 |
+
+原尺寸F1提升包含較少預測：154片（80TP/74FP）變成109片（74TP/35FP）。
+以同109片比較的純診斷：原多尺度F1=.73846，新版=.75897，僅多2片TP；
+沒有以此同數量分析設定部署門檻。真實資料的縮小泛化仍不足，未升為首選。
+
+新小點校準，原尺寸灰階局部熱區IoU>=.5且conf>=.1：
+
+| 輸入熱區長邊 | 幾何數 | 原多尺度命中 | 小點擴增命中 |
+|---|---:|---:|---:|
+| 3–5px | 16 | 0 | 0 |
+| 6–8px | 16 | 0 | 1 |
+| 9–16px | 16 | 4 | 6 |
+
+半尺寸48點兩模型均0合格命中。不能因9–16px增加就宣稱極小熱區解決。
+原尺寸正常灰階48圖的局部conf>=.1框數從231降到181；完整面板正常圖
+誤報從11/48降至5/48，但新增小點校準完整面板F1只從.25490到.31088。
+同圖亮點附近的合格局部點兩者都只有2/24，仍是弱項。
+
+IoU對小框很嚴格，另查<=8px的32點：conf>=.01框中心落入真熱區為原模型
+15/32、新版16/32，conf>=.1則都是5片。新版不是完全沒有反應，但多數信心弱，
+且嚴格定位不足；不能全歸咎分類器。私有`pixel_size_diagnostic.json`與
+`small_point_center_diagnostic.json`保留完整分組數字和口徑。
+
+模型選出866片test hotspot。255只選67、262只選80；114/130/137/155仍未
+選到。保留既有完整面板多邊形／.9去重，432的67/68/69近重複沒有順便改。
+研究候選通過1392張官方格式，文字尚為placeholder，不提供直接上傳。
+
+十張實際紅框比較：
+`http://192.168.1.77:8765/pixel_balanced_compare/index.html`。
+這輪否定「只補小點合成就能解決灰階縮小熱點」。後續優先驗證固定面板
+尺度的裁切，或提升局部特徵解析度；需要兼顧小點召回與正常亮點誤報。
+
+## 固定權重的解析度診斷
+
+為區分資料量與輸入解析度問題，另在78 GPU0啟動
+`pv-pixel-infer896-20261023.service`：相同last.pt、不更新任何參數，僅將
+推論resize設為896/1280，在相同384張新尺寸校準圖與三種內容尺度抽框。
+輸出為`pixel_scale_calibration/infer896/`。參考尺寸組仍指448/640下的原定
+分組，不能把組名誤當成實際896輸入下的物體尺寸。
+
+`evaluate_position_scales` 支援明確的`--min-size`、`--max-size`，將override
+記入configuration。沒有override時保留原checkpoint幾何；預設、有效與
+非法範圍的檢查皆通過，pylint 10/10、mypy通過。這份只作局部框診斷，
+不能直接套原448分類器並宣告正式面板效果。
+
+```bash
+python -m scripts.analysis.evaluate_position_scales \
+  --weights outputs/experiments/position_hotspots_20261023/pixel_balanced/detector/last.pt \
+  --device cuda:0 --min-size 896 --max-size 1280 \
+  --protocol outputs/experiments/position_hotspots_20261023/pixel_balanced/remote_pixel_calibration_protocol.json \
+  --output outputs/experiments/position_hotspots_20261023/pixel_balanced/pixel_scale_calibration/infer896
+```

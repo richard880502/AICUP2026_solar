@@ -153,6 +153,14 @@ def load_model(arguments: argparse.Namespace) -> Any:
         arguments.weights,
         arguments.device,
     )
+    minimum = getattr(arguments, "min_size", None)
+    maximum = getattr(arguments, "max_size", None)
+    if minimum is not None:
+        model.transform.min_size = (minimum,)
+    if maximum is not None:
+        model.transform.max_size = maximum
+    if not 0 < model.transform.min_size[0] <= model.transform.max_size:
+        raise ValueError("Resize override must satisfy 0 < min <= max")
     if arguments.tiles:
         return thermal_tiles.TiledDetector(model).eval()
     return model
@@ -177,6 +185,8 @@ def run(arguments: argparse.Namespace) -> None:
         "batch_size": 1,
         "tiles": arguments.tiles,
         "partition": arguments.partition,
+        "min_size_override": getattr(arguments, "min_size", None),
+        "max_size_override": getattr(arguments, "max_size", None),
         "expected_views": len(rows) * len(SCALES),
     }
     arguments.output.mkdir(parents=True, exist_ok=True)
@@ -231,6 +241,8 @@ def main() -> None:
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--tiles", action="store_true")
+    parser.add_argument("--min-size", type=int)
+    parser.add_argument("--max-size", type=int)
     parser.add_argument(
         "--partition",
         choices=("calibration", "fit"),
