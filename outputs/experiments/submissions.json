@@ -705,5 +705,38 @@
     "panel": 0.89192,
     "F1_TEXT": 1.0,
     "score": 0.834646
+  },
+  {
+    "#": null,
+    "file": "hybrid4_grayCrossfit4seed_colourCrossfitRankAtB_twins.json",
+    "change": "User-reported 2026-10-24. Same as hybrid3 except pseudo-colour images: top 1437 panels by 4-seed cross-fit score instead of manual_local15 picks (334 swapped, same count). Hotspot -0.0766 vs hybrid3: cross-fit ranking on real pseudo-colour test images is much worse than manual_local15; keep manual_local15 for colour. 51 fallback reasons did not change F1_TEXT. Last upload is this lower file; re-upload hybrid3.",
+    "F1_TIoU": 0.73826,
+    "crack": 0.9036,
+    "hotspot": 0.41926,
+    "panel": 0.89192,
+    "F1_TEXT": 1.0,
+    "score": 0.816782
+  },
+  {
+    "#": null,
+    "file": "hybrid3_eoeps0002.json",
+    "change": "User-reported 2026-10-25. hybrid3 with EO panel and crack outlines re-drawn by the same production EO YOLO (same detections, conf 0.5, polygon NMS) but simplify epsilon 0.002 instead of 0.02 (max 49 vertices). Scene-grouped OOF predicted crack +0.008 and EO panel +0.018. IR identical to hybrid3. NEW BEST: crack +0.0113, panel +0.0110.",
+    "F1_TIoU": 0.77123,
+    "crack": 0.91493,
+    "hotspot": 0.49581,
+    "panel": 0.90296,
+    "F1_TEXT": 1.0,
+    "score": 0.839861
+  },
+  {
+    "#": null,
+    "file": "hybrid3_eoeps0002_ireps0001.json",
+    "change": "User-reported 2026-10-25. hybrid3_eoeps0002 with IR panel and hotspot-twin outlines re-drawn from the same #25 IR YOLO best.pt detections (27980/28090 units reproduced at IoU>0.999) using simplify epsilon 0.001 instead of 0.02 (capped at 100 vertices); 110 unmatched units kept. EO, labels, reasons and order unchanged. NEW BEST: hotspot +0.0147 (first above 0.5), panel +0.0093.",
+    "F1_TIoU": 0.77925,
+    "crack": 0.91493,
+    "hotspot": 0.51055,
+    "panel": 0.91226,
+    "F1_TEXT": 1.0,
+    "score": 0.845475
   }
 ]

@@ -272,3 +272,118 @@ F1_TEXT 1.0、F1_TIoU 0.76378、hotspot 0.49581、panel 0.89192、crack 0.90360�
 
 研究用分析腳本（排行榜反推、ens17、TTA、半監督等）放在本機 `outputs/experiments/lb_probe_20261023/`，未納入 Git；
 權重、特徵快取、提交檔與競賽影像依 .gitignore 不納入。.78 的大型輸出已移到 `/home/richard/pv_detect_outputs/`（原路徑為連結）。
+
+## 官方結果：hybrid4（10-24，負面）
+
+偽彩色改用 4 組交叉擬合排序、同 1437 片（與 hybrid3 互換 334 片），其餘相同。
+F1_TIoU 0.73826、hotspot 0.41926（hybrid3 0.49581，**−0.0766**）、F1_TEXT 1.0（51 片備援句不影響文字）。
+→ 交叉擬合在真實偽彩色 test 上的**排序**本身就明顯比 manual_local15 差，不只是門檻問題；偽彩色維持 manual_local15。
+交叉擬合的偽彩色只來自官方灰階圖的 cv2 INFERNO 轉換，與 test 真實偽彩色差距大；manual_local15 的成對程序熱區（灰／INFERNO）在偽彩色上明顯較好。
+排行榜反推先前認為「交叉擬合偽彩色排序大致正確」，再次錯誤。
+注意：此為最後一次上傳時，公開榜顯示此較低分；需重新上傳 hybrid3。
+
+## 追加：全部 1046 張交叉擬合、加入印度 UAV 灰階（10-24，皆無提升）
+
+.78：`prepare_crossfit_real_hotspots.py --all-official`（444 熱點、10 塗掉）→ `run_crossfit_all_20261024.sh`；
+加 `--extra-pool data/processed/yolo/india_gray_20261024`（Manish UAV Plot16/17 有原始 gray.png 的 779 張、F1 局部框，Plot18 排除）
+→ `run_crossfit_all_india_20261024.sh`。兩者都用 seed E、F（2026107k／2026108k），差異只有印度資料。
+比較：`lb_probe_20261023/compare_1046.py`，1046 張官方圖的乾淨分數（新版為 1046 OOF；舊版為 834 OOF＋212 盲測拼接）。
+
+| | 1046 AP | 最佳 F1 | 歷史212 AP | 原834 AP |
+|---|---|---|---|---|
+| 舊版 A+B+C+D（hybrid3） | 0.862 | 0.832 | 0.934 | 0.846 |
+| 1046 張 E+F | 0.863 | 0.874 | 0.978 | 0.839 |
+| 1046＋印度 E+F | 0.858 | 0.866 | 0.964 | 0.837 |
+
+- 多用 212 張：唯一可公平比較的「原834」欄持平；F1／全體提升多半來自舊版兩種分數刻度拼接的比較偏差 → 無明確提升。
+- 印度灰階：四項全部略降（第三次嘗試，結論同前）。可能原因：背景未遮（test 黑底）、熱點標註定義不同。
+- 不產生新候選，維持 hybrid3。產物在 .78 `/home/richard/pv_detect_outputs/crossfit_all*_20261024`。
+
+## 追加：Solar 類別消融（Anomaly、Diode 是否當熱點；10-24，無提升）
+
+依據：官方 444 熱點中 38 個（9%）根因為「旁路二極體或電池串」，外觀為整條長條發熱 → 官方 hotspot 含二極體型。
+Solar thermal image defects（空拍偽彩色）原本只用 Hotspot 類（train 109 張原圖、163 框），Anomaly 94、Diode 1359 框被當背景。
+.78：`scripts/pipeline/prepare_solar_class_arms.py`、`scripts/tools/run_solar_class_arms_20261024.sh`；pixel_balanced 配方，seed 20261311／12；
+對照＝原資料；A＝Hotspot＋Anomaly 為正例、含 Diode 的 43 張圖整張排除（62 列）；B＝三類全為正例。Solar valid 69 張不訓練，作偽彩色檢查。
+
+| 2 seed 平均 | 灰階 OOF AP | 歷史212 AP | Solar 偽彩色 AP50 |
+|---|---|---|---|
+| 對照 | 0.570 | 0.420 | 0.041 |
+| A | 0.614 | 0.385 | 0.041 |
+| B | 0.504 | 0.299 | 0.053 |
+
+對照組兩 seed 的 OOF 就差 0.13，組間差異大多在雜訊內。B 明確傷灰階（OOF −0.07、歷史 −0.12），偽彩色代理指標僅 +0.012 且數值極低。
+不產生候選，維持 hybrid3。產物 .78 `/home/richard/pv_detect_outputs/solar_class_arms_20261024/`（含 compare.py）。
+
+## crack 研究（10-25）：場景分組驗證、診斷與嘗試
+
+舊 EO_fold1 驗證集 37 個場景群組中 36 個也在訓練集 → 嚴重洩漏（驗證 crack 0.962、預測數＝真值數），看不出問題。
+改為全部 1046 張 EO 依交叉擬合（1046 版）同一場景分組 5 折，每折模型只預測未看過的一折，後處理與提交完全相同
+（conf、polygon NMS 0.5/0.8、simplify 0.02），官方 TIoU 公式。.78：`scripts/analysis/eo_crack_cv.py`、
+`scripts/tools/run_eo_crack_cv_20261024.sh`（ultralytics 8.4.172 已裝入 .78 venv，opencv 只留 headless）。
+
+**基準（現行設定 YOLO11s-seg 960 batch4）OOF**：crack F1 0.851（召回 0.761、精確 0.966，預測 283／真值 352）；EO panel 0.893。
+- 漏掉的 59 個 crack **全部被判成 solar_panel**（panel 信心中位數 0.964、crack 信心 <0.01），偵測到了但類別錯。
+- 其中 **58 個來自群組 22**（一個場景 189 個 crack，占 54%，整片細密網狀裂紋）；其他 12 個場景只漏 1 個，已近上限。
+- 門檻 0.5→0.25：F1 0.851→0.873，精確率不變；但多抓回的 13 個中 12 個也來自群組 22。TTA 對 ultralytics 分割模型無效（結果完全相同）。
+
+**變體（第 0 折＝群組 22 所在，208 crack）**：960 batch4 0.768；**960 batch1 0.875**；1280 batch1 0.891；x-seg 960 0.835。
+1280 batch1 補齊 5 折後整體反而 **0.754**（第 2 折最後一輪崩潰：mask mAP 0.992→0.614）。
+→ crack 結果對訓練隨機性（batch、seed、最後一輪）高度敏感；第 0 折的大幅提升主要不是解析度，不可靠。正式 1280 模型已停止。
+
+**結論**：在一般場景 crack 已近上限；剩餘誤差集中在群組 22 型網狀裂紋，且受訓練隨機性主導，未找到可靠的大幅提升。
+唯一低風險改動：門檻 0.25（任何場景都未增加誤報）→ `candidates/hybrid3_crack025.json`（56→64 crack，其餘與 hybrid3 逐位元相同；
+門檻 0.5 時重現 hybrid3 逐位元相同）。`scripts/analysis/eo_crack_test.py`。
+- 追加：960 batch1 補齊 5 折（各折最後一輪未崩潰，mask mAP 0.91–0.98）→ 整體 crack **0.709**（召回 0.573）、EO panel 0.874，
+  明顯低於現行 batch4 的 0.851／0.893。第 0 折的 +0.1 確認為隨機性。現行設定（960、batch 4）仍是最佳；crack 未找到可靠的大幅提升。
+
+### crack 多 seed 集成與最終結論（10-25）
+
+同設定（960、batch4）每折加 seed 1、2（`scripts/tools/run_eo_crack_seeds_20261025.sh`，`scripts/analysis/eo_crack_ensemble.py`）：
+5 折 OOF crack F1：seed0 0.851、seed1 0.957、seed2 0.959、多數決 0.958 —— 但**排除群組 22** 後三個 seed 皆約 0.952–0.955、
+多數決 0.955，差異完全來自群組 22（占 OOF crack 54%）。全資料正式模型在 test 上 crack 數：seed0 54、seed1 30、seed2 27（現行 56），
+多數決只剩 29（保留 27、刪 29、加 2）→ **未產生提交，避免大幅退步**。
+test 反推：crack 0.904、56 個預測、IoU 品質約 0.95 → test 真 crack 約 51–62 個、已抓到約 51–56 個，召回已近 90–100%，
+剩餘損失主要是框重疊品質。因此 crack 門檻 0.25 候選（56→64）多半新增誤報，**不建議上傳 hybrid3_crack025.json**。
+**crack 最終結論**：OOF 上的大落差是單一場景造成的驗證假象；test 上 crack 已近上限，沒有可得的大幅提升。現行 crack 維持不變。
+
+### EO 輪廓貼合度（10-25，有效的小幅改進）
+
+快取 5 折 OOF 原始遮罩輪廓（`.78 /home/richard/pv_detect_outputs/eo_crack_cv_20261024/baseline960/oof_contours.pkl`），
+排除群組 22，官方 TIoU。遮罩無系統性大小偏差（預測／答案面積中位數約 0.98）；外擴、內縮多半變差；四邊擬合不如原始輪廓。
+**提交用的 simplify epsilon 0.02 會損失精度**：
+
+| epsilon（上限 100 頂點） | 最多頂點 | crack F1 | EO panel F1 |
+|---|---|---|---|
+| 0.02（現行） | 15 | 0.952 | 0.892 |
+| **0.002** | 56 | **0.960** | **0.910** |
+| 0.001 | 98 | 0.960 | 0.910 |
+
+test：`scripts/analysis/eo_shape_test.py`（正式 EO 模型重推論，偵測、門檻、NMS 不變，只改 epsilon；epsilon 0.02 重現檢查：
+36271 物件中 99.6% IoU≥0.99，差異來自 GPU 數值）。候選 `candidates/hybrid3_eoeps0002.json`：EO panel 36215、crack 56 數量不變，
+最多 49 頂點，IR 與 hybrid3 逐字相同，crack 根因分布不變，格式檢查通過（10.95MB）。粗估 panel 約 +0.01、crack 約 +0.008、總分約 +0.004。
+**官方結果（10-25，新最佳）**：hybrid3_eoeps0002 → F1_TIoU 0.77123、crack 0.91493（+0.0113，自 #1 首次變動）、panel 0.90296（+0.0110）、
+hotspot 0.49581、F1_TEXT 1.0，總分（0.7/0.3 計算）0.839861（hybrid3 0.834646）。
+
+### IR 輪廓貼合度（10-25）
+
+IR 幾何（28090 片）29738 個多邊形中 28140 個只有 4 頂點。重現：#25 IR 模型 IR_f1_640_transplantv6a_flipud/weights/best.pt、
+data/processed/test_ir_gray、imgsz 640、panel conf 0.5／hotspot conf 0.1、polygon NMS 0.5/0.8、simplify 0.02
+→ 27980/28090 片 IoU>0.999（last.pt 不能重現）。IR_fold1 val（有場景洩漏，只比同一批偵測的輪廓）：
+simplify 0.02 → panel 0.950／hotspot 幾何 0.954；0.002 → 0.965／0.965；0.001 → 0.967／0.967。
+候選 candidates/hybrid3_eoeps0002_ireps0001.json：27980 片換成 0.001 輪廓（上限 100 頂點），110 片保留；hotspot 雙胞胎同步；
+EO 與 hybrid3_eoeps0002 逐字相同，類別、根因、順序不變；格式檢查通過（15.38MB）。
+腳本：outputs/experiments/lb_probe_20261023/ 下的 ir_redraw_probe.py、ir_eps_val.py、ir_redraw_apply.py。
+**官方結果（10-25，新最佳）**：hybrid3_eoeps0002_ireps0001 → F1_TIoU 0.77925、hotspot 0.51055（+0.0147，首次超過 0.5）、
+panel 0.91226（+0.0093）、crack 0.91493、F1_TEXT 1.0，總分（0.7/0.3 計算）0.845475。EO＋IR 輪廓兩次合計總分 +0.0108（0.8346→0.8455）。
+
+## 重現 hybrid3_eoeps0002_ireps0001（目前最佳，F1_TIoU 0.77925）
+
+以 hybrid3（見上節「重現 hybrid3」）為底，兩步只改輪廓，不改偵測結果、類別、根因與物件順序：
+1. EO：`python -m scripts.analysis.eo_shape_test --weights outputs/checkpoints/yolo11s_EO_f1_960/weights/last.pt --base hybrid3.json --epsilon 0.002 --output eo.json`
+   （同一 EO YOLO、conf 0.5、polygon NMS 0.5/0.8，simplify 0.02→0.002，crack 根因沿用重疊最大的原 crack）。
+2. IR：`python -m scripts.analysis.ir_shape_redraw --base eo.json --epsilon 0.001 --output final.json`
+   （#25 IR YOLO best.pt、test_ir_gray、imgsz 640，原多邊形對回 simplify 0.02 的同一偵測，IoU>0.999 者換成 0.001 輪廓，上限 100 頂點）。
+已驗證：第 1 步在 .78（RTX 4090）輸出 sha256 7e3cd3d6…，第 2 步在 .77（RTX 3090）輸出 sha256 15d3ee2c…，均與上傳檔逐位元相同。
+不同 GPU 可能有極小數值差（EO 0.02 重現時 99.6% 物件 IoU≥0.99）。
+驗證工具：`scripts/analysis/eo_crack_cv.py`（EO 場景分組 5 折 OOF：prepare／train／evaluate）。
