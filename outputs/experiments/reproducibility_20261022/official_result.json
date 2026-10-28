@@ -1,0 +1,34 @@
+{
+  "file": "/tmp2/richard/pv_defect/outputs/submissions/candidates/manual_local15_text8287.json",
+  "sha256": "6dc9354bfcea786d194161fb5c60a0d2881130cd6b5a1924015e029a3503cee9",
+  "official_test_scores": {
+    "F1_TEXT": 0.99035,
+    "F1_TIoU": 0.75184,
+    "TIoU_crack": 0.9036,
+    "TIoU_hotspot": 0.46318,
+    "TIoU_solar_panel": 0.88874
+  },
+  "detector": "/tmp2/richard/pv_defect/outputs/experiments/manual_local_hotspots_20261022/augmented/detector/last.pt",
+  "detector_sha256": "526adb72201550e893dd487d30fc8d0f2090a00d4dfe2d1439574cd699d7a663",
+  "encoder_frozen_and_bitwise_parent": true,
+  "epoch": 15,
+  "classifier": "9 statistics, StandardScaler + balanced LogisticRegression C0.1",
+  "classifier_threshold": 0.9192132234260088,
+  "threshold_source": "official834 grouped5fold classifier OOF",
+  "labels": {
+    "solar_panel": 62424,
+    "hotspot": 1881,
+    "crack": 56
+  },
+  "images": 1392,
+  "score_source": "user_report",
+  "reported_date": "2026-10-22",
+  "selection_uses_llm": false,
+  "reason_uses_vlm": true,
+  "vlm_answers": 1937,
+  "fallback_count": 12,
+  "scored_judge_sha256": "d655b068ab3e31b73e18457e1016139a53ac877ae063df4f9b20893d7fa067f6",
+  "score": null,
+  "derived_weighted_score": 0.823393,
+  "derived_weighted_score_source": "computed 0.7*F1_TIoU +0.3*F1_TEXT, overall not directly reported"
+}

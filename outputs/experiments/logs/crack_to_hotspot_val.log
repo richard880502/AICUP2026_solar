@@ -1,0 +1,13 @@
+fold 1: 233 pairs | EO crack detections 198
+IR scale 1.0: GT hotspots 114 | mapped-from-crack 198
+  IR YOLO hotspot alone    predicted  114 | TP  114 | P 1.00 R 1.00 F1 1.00
+  EO crack -> IR panel     predicted  198 | TP   95 | P 0.48 R 0.83 F1 0.61
+  union of both            predicted  217 | TP  114 | P 0.53 R 1.00 F1 0.69
+IR scale 0.5: GT hotspots 114 | mapped-from-crack 198
+  IR YOLO hotspot alone    predicted   48 | TP   48 | P 1.00 R 0.42 F1 0.59
+  EO crack -> IR panel     predicted  198 | TP   94 | P 0.47 R 0.82 F1 0.60
+  union of both            predicted  228 | TP  111 | P 0.49 R 0.97 F1 0.65
+IR scale 0.35: GT hotspots 114 | mapped-from-crack 198
+  IR YOLO hotspot alone    predicted    6 | TP    6 | P 1.00 R 0.05 F1 0.10
+  EO crack -> IR panel     predicted  198 | TP   94 | P 0.47 R 0.82 F1 0.60
+  union of both            predicted  204 | TP  100 | P 0.49 R 0.88 F1 0.63

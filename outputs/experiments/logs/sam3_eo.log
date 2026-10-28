@@ -1,0 +1,13 @@
+/tmp2/richard/sam3_work/env/lib/python3.12/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+0 train_0011 191
+10 train_0088 25
+20 train_0205 32
+30 train_0276 33
+40 train_0387 53
+50 train_0496 27
+60 train_0625 20
+70 train_0736 32
+80 train_0879 33
+90 train_0951 33
+sam3 3770 panels on 100 images

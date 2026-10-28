@@ -1,0 +1,15 @@
+[04:58:02] build
+IR fold 1: {'train': 813, 'val': 233} -> /tmp2/richard/pv_defect/data/processed/yolo/IR_fold1_clahe/data.yaml
+test CLAHE done
+[04:59:05] train
+[05:47:17] predict
+official format check: OK
+official format check: OK
+驗證 mask mAP50-95（最後）0.968（A 為 0.970）
+版本                   hotspot     密集圖每張         偽彩色每100片    灰階每100片
+#11 A 0.25              856      2.94             3.47       2.37
+CLAHE 0.25             1159      4.73             6.42       0.39
+   -> final_official_clahe_c0.25: 異常 1215（文字安全）| 官方檢查 exit 0
+CLAHE 0.5               771      3.14             4.45       0.13
+   -> final_official_clahe_c0.5: 異常 827（文字安全）| 官方檢查 exit 0
+完成 05:53:12

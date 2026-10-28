@@ -1,0 +1,17 @@
+  [train/orig] 10150 crops
+  [train/rt_rand] 10150 crops
+  [train/colour_rand] 10150 crops
+train crops 30450 (5328 positive)
+  [all-data aug] step 0/1500 loss 3.2336 (74s)
+  [all-data aug] step 300/1500 loss 0.0113 (152s)
+  [all-data aug] step 600/1500 loss 0.0000 (230s)
+  [all-data aug] step 900/1500 loss 0.0000 (308s)
+  [all-data aug] step 1200/1500 loss 0.0000 (386s)
+per-image best logit percentiles (10/50/90): [-21.69, -10.34, 1.73]
+top-1 per image, prob >= 0.9: 68 hotspots -> outputs/predictions/det_effnet_top1_p0.9.json
+top-1 per image, prob >= 0.5: 86 hotspots -> outputs/predictions/det_effnet_top1_p0.5.json
+top-1 per image, prob >= 0.1: 118 hotspots -> outputs/predictions/det_effnet_top1_p0.1.json
+final_official_effnet_top1_p0.9: crack 56 + hotspot 68 = 異常 124 | 官方檢查 exit 0
+final_official_effnet_top1_p0.5: crack 56 + hotspot 86 = 異常 142 | 官方檢查 exit 0
+final_official_effnet_top1_p0.1: crack 56 + hotspot 118 = 異常 174 | 官方檢查 exit 0
+完成 19:35:43

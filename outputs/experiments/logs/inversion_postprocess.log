@@ -1,0 +1,9 @@
+=== 基準模型 IRd35_base（灰階訓練），分組 35：改良反推能不能不重訓就補回來
+original                   conf 0.50: hotspot 預測   89 (真值 77) P 0.85 R 0.99 F1 0.92 | 面板 F1 1.00
+round-trip plain           conf 0.50: hotspot 預測   89 (真值 77) P 0.85 R 0.99 F1 0.92 | 面板 F1 1.00
+round-trip stretch         conf 0.50: hotspot 預測  163 (真值 77) P 0.47 R 1.00 F1 0.64 | 面板 F1 1.00
+round-trip stretch+JPEG90  conf 0.50: hotspot 預測  244 (真值 77) P 0.32 R 1.00 F1 0.48 | 面板 F1 1.00
+stretch+JPEG90 + med       conf 0.50: hotspot 預測  198 (真值 77) P 0.39 R 1.00 F1 0.56 | 面板 F1 1.00
+stretch+JPEG90 + hm        conf 0.50: hotspot 預測  144 (真值 77) P 0.53 R 1.00 F1 0.70 | 面板 F1 1.00
+stretch+JPEG90 + med+hm    conf 0.50: hotspot 預測  126 (真值 77) P 0.61 R 1.00 F1 0.76 | 面板 F1 1.00
+完成 16:02:26

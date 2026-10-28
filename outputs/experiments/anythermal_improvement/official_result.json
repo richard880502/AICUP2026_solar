@@ -1,0 +1,23 @@
+{
+  "candidate": "final_official_anythermal_local448_panel_judge_dedup_same.json",
+  "candidate_attribution": "Conversation context; user did not repeat filename",
+  "reported_by": "user",
+  "reported_date": "2026-10-18",
+  "submission_number": null,
+  "scores": {
+    "F1_TEXT": 0.69311,
+    "F1_TIoU": 0.74356,
+    "crack": 0.9036,
+    "hotspot": 0.43993,
+    "panel": 0.88715
+  },
+  "delta_vs_current_best": {
+    "F1_TIoU": -0.00423,
+    "hotspot": -0.00634,
+    "panel": -0.00635
+  },
+  "delta_vs_external_yolo": {
+    "F1_TIoU": 0.02167,
+    "hotspot": 0.05853
+  }
+}

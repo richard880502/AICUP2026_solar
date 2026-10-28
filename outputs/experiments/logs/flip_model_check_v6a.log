@@ -1,0 +1,2 @@
+IR_f1_640_scale065 {"hotspots": 949, "false_colour": 628, "grey": 321, "images_with_hotspot": 313, "per_positive_image": 3.03, "dense_vertical_p25_50_75": [0.51, 0.83, 0.99], "flip_retention": 0.282}
+IR_f1_640_transplantv6a_flipud {"hotspots": 1702, "false_colour": 1581, "grey": 121, "images_with_hotspot": 283, "per_positive_image": 6.01, "dense_vertical_p25_50_75": [0.32, 0.65, 0.84], "flip_retention": 0.626, "official_check_exit": 0, "candidate": "outputs/submissions/candidates/final_official_IR_f1_640_transplantv6a_flipud_c0.1.json"}

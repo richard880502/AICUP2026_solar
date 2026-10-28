@@ -25,3 +25,49 @@ runs/
 *.joblib
 *.npz
 archive/artifacts/
+data/processed/yolo_strict/
+outputs/experiments/dino_test_hotspots_*.json
+data/processed/test_ir_gray/
+data/processed/yolo_*/
+outputs/experiments/hotspot_gt_examples.jpg
+outputs/experiments/quad_fit_check.jpg
+outputs/experiments/hf_seyeddd_samples.jpg
+outputs/experiments/transplant_examples.jpg
+outputs/experiments/transplant_v1_test_pred.jpg
+outputs/experiments/vlm_verify/
+outputs/experiments/fp_examples.jpg
+# derived from competition test images / test predictions (do not publish)
+data/processed/test_ir_*/
+outputs/experiments/panel_hotspot_nearest_pairs*.jpg
+outputs/experiments/consistency_test_det.json
+outputs/experiments/peer_template_test_scores.json
+outputs/experiments/domain/test_shift_examples.jpg
+outputs/experiments/domain/test_shift_support.json
+outputs/experiments/test_ir_vis/
+outputs/experiments/test_ir_vis_*/
+outputs/experiments/crack_vis/
+outputs/experiments/test_ir_vis_compare/
+outputs/experiments/test_ir_vis_hybrid/
+outputs/experiments/test_ir_vis_v4/
+outputs/experiments/sam3_panel/
+
+# competition-image crops of the panel feature-space analysis; external dataset (5.2 GB, own licence)
+outputs/experiments/panel_space/
+data/external/
+
+# judgments / pool derived from test images
+outputs/experiments/vlm/
+
+# external-source inspection paired with competition test images
+outputs/experiments/external_domain_probe_20261018/nearest_pairs.jpg
+
+# local image-derived manual-hotspot artifacts; publish metadata separately
+outputs/experiments/manual_local_hotspots_20261022/
+
+# Private diagnostic predictions and competition-image derivatives
+outputs/experiments/hotspot_f1_probe_20261022/
+outputs/experiments/hotspot_training_failures_20261022/
+outputs/experiments/small_panel_tile_probe_cpu_20261022/
+outputs/experiments/position_hotspots_20261023/
+data/processed/yolo/position_hotspots_20261023/
+data/processed/yolo/position_hotspots_calibration_20261023/

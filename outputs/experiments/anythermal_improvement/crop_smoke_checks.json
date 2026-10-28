@@ -1,0 +1,7 @@
+{
+  "outside_pixel_invariance": true,
+  "translation_invariance": true,
+  "invisible_polygon_rejected": true,
+  "real_encoder_finite_2x768": true,
+  "identical_crops_equal_embeddings": true
+}

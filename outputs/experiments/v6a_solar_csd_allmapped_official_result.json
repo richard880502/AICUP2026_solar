@@ -1,0 +1,16 @@
+{
+  "reported_date": "2026-10-17",
+  "source": "user_reported_official_metrics",
+  "submission_id": null,
+  "candidate": "outputs/submissions/candidates/final_official_v6a_solar_csd_hotspot_allmapped_c001_dedup.json",
+  "candidate_sha256": "0726ed02b9ce598ce8c89745804b6093ae9d1190703bba47e6d1c0a981e60905",
+  "metrics": {
+    "F1_TEXT": 0.69311,
+    "F1_TIoU": 0.72189,
+    "TIoU_crack": 0.90360,
+    "TIoU_hotspot": 0.38140,
+    "TIoU_solar_panel": 0.88067
+  },
+  "decision": "keep_best_submission_29",
+  "attribution_limit": "Data, detector and postprocessing changed together; no grayscale/color breakdown provided."
+}

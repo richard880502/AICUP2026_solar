@@ -1,0 +1,50 @@
+{
+  "training_oof_mixed": {
+    "average_precision": 0.7329438062633878,
+    "auroc": 0.9024037196277821,
+    "precision": 0.7540983606557377,
+    "recall": 0.7067039106145251,
+    "f1": 0.7296322999279019,
+    "threshold": 0.8987507632345306
+  },
+  "training_oof_original": {
+    "average_precision": 0.7138807034288677,
+    "auroc": 0.8946862545028158,
+    "precision": 0.7569230769230769,
+    "recall": 0.6871508379888268,
+    "f1": 0.7203513909224012,
+    "threshold": 0.8987507632345306
+  },
+  "training_oof_synthetic": {
+    "average_precision": 0.7521606030259402,
+    "auroc": 0.9100525725353529,
+    "precision": 0.7514450867052023,
+    "recall": 0.7262569832402235,
+    "f1": 0.7386363636363636,
+    "threshold": 0.8987507632345306
+  },
+  "validation_gray": {
+    "average_precision": 0.945002757105266,
+    "auroc": 0.9993268712977921,
+    "precision": 0.672,
+    "recall": 0.9767441860465116,
+    "f1": 0.7962085308056872,
+    "threshold": 0.8987507632345306
+  },
+  "validation_synthetic": {
+    "average_precision": 0.9115524867513554,
+    "auroc": 0.9993879225056668,
+    "precision": 0.8155339805825242,
+    "recall": 0.9767441860465116,
+    "f1": 0.8888888888888888,
+    "threshold": 0.8987507632345306
+  },
+  "augmentation": {
+    "cache": "outputs/experiments/anythermal_appearance_colour_all",
+    "added_training_panels": 19187,
+    "policy": "train only; paired image variants share scene group",
+    "validation_augmented": false
+  },
+  "validation_partition_unchanged": true,
+  "official_scores": null
+}

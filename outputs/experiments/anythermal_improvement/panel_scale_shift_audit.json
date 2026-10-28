@@ -1,0 +1,110 @@
+{
+  "scope": "Panel axis-aligned bounding-box sizes; 640x512 images resize to 560x448, stride14, so original pixels/16. Not detector hotspot-box sizes. Test labels unavailable.",
+  "summaries": {
+    "valid": {
+      "panels": 7514,
+      "median_short_side_tokens": 2.0625,
+      "p10_short_side_tokens": 1.75,
+      "p90_short_side_tokens": 6.25,
+      "fraction_under_1_token": 0.0006654245408570668,
+      "fraction_under_2_tokens": 0.24727175938248602
+    },
+    "valid_hotspot": {
+      "panels": 86,
+      "median_short_side_tokens": 2.0625,
+      "p10_short_side_tokens": 1.75,
+      "p90_short_side_tokens": 2.196492805755394,
+      "fraction_under_1_token": 0.0,
+      "fraction_under_2_tokens": 0.22093023255813954
+    },
+    "train": {
+      "panels": 19187,
+      "median_short_side_tokens": 1.4166679382324219,
+      "p10_short_side_tokens": 0.625,
+      "p90_short_side_tokens": 9.0625,
+      "fraction_under_1_token": 0.27800072966070777,
+      "fraction_under_2_tokens": 0.577630687444624
+    },
+    "train_hotspot": {
+      "panels": 358,
+      "median_short_side_tokens": 8.654483986265902,
+      "p10_short_side_tokens": 0.75,
+      "p90_short_side_tokens": 10.0625,
+      "fraction_under_1_token": 0.15363128491620112,
+      "fraction_under_2_tokens": 0.23743016759776536
+    },
+    "test": {
+      "panels": 28090,
+      "median_short_side_tokens": 2.1875,
+      "p10_short_side_tokens": 1.125,
+      "p90_short_side_tokens": 4.625,
+      "fraction_under_1_token": 0.052616589533641865,
+      "fraction_under_2_tokens": 0.19729441082235671
+    },
+    "test_old_selected": {
+      "panels": 2126,
+      "median_short_side_tokens": 2.25,
+      "p10_short_side_tokens": 2.0625,
+      "p90_short_side_tokens": 5.3125,
+      "fraction_under_1_token": 0.0042333019755409216,
+      "fraction_under_2_tokens": 0.05174035747883349
+    },
+    "test_new_selected": {
+      "panels": 174,
+      "median_short_side_tokens": 2.25,
+      "p10_short_side_tokens": 1.9375,
+      "p90_short_side_tokens": 4.5,
+      "fraction_under_1_token": 0.022988505747126436,
+      "fraction_under_2_tokens": 0.10344827586206896
+    }
+  },
+  "test_selection_by_size": {
+    "2-4": {
+      "panels": 17613,
+      "old_selected": 1451,
+      "new_selected": 105,
+      "old_only": 1361,
+      "new_only": 15,
+      "shared": 90,
+      "retained_fraction_of_old_selected": 0.06202618883528601
+    },
+    "1-2": {
+      "panels": 4064,
+      "old_selected": 101,
+      "new_selected": 14,
+      "old_only": 93,
+      "new_only": 6,
+      "shared": 8,
+      "retained_fraction_of_old_selected": 0.07920792079207921
+    },
+    ">=4": {
+      "panels": 4935,
+      "old_selected": 565,
+      "new_selected": 51,
+      "old_only": 526,
+      "new_only": 12,
+      "shared": 39,
+      "retained_fraction_of_old_selected": 0.06902654867256637
+    },
+    "<1": {
+      "panels": 1478,
+      "old_selected": 9,
+      "new_selected": 4,
+      "old_only": 6,
+      "new_only": 1,
+      "shared": 3,
+      "retained_fraction_of_old_selected": 0.3333333333333333
+    }
+  },
+  "prediction_agreement": {
+    "old_only": 1986,
+    "new_only": 34,
+    "shared": 140
+  },
+  "interpretation": "Overall test panel sizes are not smaller than training; validation and test medians are similar. New-model rejection spans size bands. Size alone does not explain the selection collapse. Training positives are larger than the full training cohort, a possible confound. Prioritize a controlled normalized panel-crop encoder with neighbour comparisons to reduce whole-image style/position dependence; this is a hypothesis, not a proven cause. Never train on old test predictions as labels.",
+  "next_experiment": {
+    "input": "fixed-size panel crop embeddings plus neighbour contrast, same frozen encoder",
+    "evaluation": "same scene GroupKFold; preprocessing fitted inside training folds; no test label tuning",
+    "status": "not started in this audit turn"
+  }
+}

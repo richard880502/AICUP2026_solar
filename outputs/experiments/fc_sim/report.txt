@@ -1,0 +1,18 @@
+[calib] median / p5-p95 range of non-black pixels (medians over images): train held-out 161 / 104 | real false-colour test 203 / 150
+[calib] stretch pct    0: sim median 164 range 116 | KS(median)+KS(range) vs real = 1.33
+[calib] stretch pct  0.5: sim median 178 range 158 | KS(median)+KS(range) vs real = 1.20
+[calib] stretch pct    1: sim median 173 range 174 | KS(median)+KS(range) vs real = 1.64
+[calib] stretch pct    2: sim median 169 range 192 | KS(median)+KS(range) vs real = 1.80
+[calib] stretch pct    5: sim median 164 range 214 | KS(median)+KS(range) vs real = 1.96
+[calib] chosen stretch percentile 0.5 with JPEG 95
+
+[eval] held-out fold 1: 233 images, 114 GT hotspot panels; hotspot P/R/F1 at IoU 0.5; 'kept' = GT hotspots found on the original that are still found on the simulated image
+A (#19 0.219)                    | c0.1 orig n 113 P1.00 R0.99 F1 1.00 | c0.1 simu n 124 P0.91 R0.99 F1 0.95 | c0.25 orig n 113 P1.00 R0.99 F1 1.00 | c0.25 simu n 121 P0.93 R0.99 F1 0.96 | kept 113/113 new 0
+shuffle (#20 0.221)              | c0.1 orig n 121 P0.93 R0.99 F1 0.96 | c0.1 simu n 118 P0.97 R1.00 F1 0.98 | c0.25 orig n 119 P0.95 R0.99 F1 0.97 | c0.25 simu n 117 P0.97 R1.00 F1 0.99 | kept 113/113 new 1
+v2 (#21 0.307)                   | c0.1 orig n 111 P0.99 R0.96 F1 0.98 | c0.1 simu n 125 P0.89 R0.97 F1 0.93 | c0.25 orig n 110 P1.00 R0.96 F1 0.98 | c0.25 simu n 125 P0.89 R0.97 F1 0.93 | kept 110/110 new 1
+v3big (#22 0.325)                | c0.1 orig n 111 P1.00 R0.97 F1 0.99 | c0.1 simu n 130 P0.88 R1.00 F1 0.93 | c0.25 orig n 111 P1.00 R0.97 F1 0.99 | c0.25 simu n 128 P0.89 R1.00 F1 0.94 | kept 111/111 new 3
+A1 (not uploaded)                | c0.1 orig n 107 P1.00 R0.94 F1 0.97 | c0.1 simu n 116 P0.96 R0.97 F1 0.97 | c0.25 orig n 107 P1.00 R0.94 F1 0.97 | c0.25 simu n 116 P0.96 R0.97 F1 0.97 | kept 107/107 new 4
+v5 ALL-TRAIN leak (#24 0.332)    | c0.1 orig n 110 P0.99 R0.96 F1 0.97 | c0.1 simu n 123 P0.92 R0.99 F1 0.95 | c0.25 orig n 110 P0.99 R0.96 F1 0.97 | c0.25 simu n 123 P0.92 R0.99 F1 0.95 | kept 109/109 new 4
+v6a ALL-TRAIN leak (#25 0.349)   | c0.1 orig n 116 P0.98 R1.00 F1 0.99 | c0.1 simu n 123 P0.93 R1.00 F1 0.96 | c0.25 orig n 116 P0.98 R1.00 F1 0.99 | c0.25 simu n 123 P0.93 R1.00 F1 0.96 | kept 114/114 new 0
+[dino] original  held-out panels (2275): 10-NN domain vote  train 92% | test grey 8% | test false-colour 0%
+[dino] simulated held-out panels (2275): 10-NN domain vote  train 84% | test grey 14% | test false-colour 2%

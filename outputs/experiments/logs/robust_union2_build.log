@@ -1,0 +1,1 @@
+robust_union2（全彩色 ∪ 往返增強，不含 EfficientNet）: crack 56 + hotspot 343 = 異常 399 | 被1個模型 295、2個模型 48 | 官方檢查 exit 0

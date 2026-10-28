@@ -1,0 +1,11 @@
+{
+  "classification_refit_threshold": 0.9192132234260088,
+  "same_candidate_all_objects_and_fields": true,
+  "hotspots": 1881,
+  "official_format_exit": 0,
+  "spatial_head_initialization_bitwise_same_for_channels": [
+    1,
+    3
+  ],
+  "source_scored_json_sha256": "6dc9354bfcea786d194161fb5c60a0d2881130cd6b5a1924015e029a3503cee9"
+}

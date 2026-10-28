@@ -1,0 +1,12 @@
+models: ['v22_v3big', 'A1_area_preserve', 'v4', 'v5_v4plusArea']
+  test_293 false-colour [8, 4, 26, 6]
+  test_151 false-colour [8, 6, 17, 5]
+  test_335 false-colour [4, 4, 7, 4]
+  test_625 false-colour [5, 3, 3, 3]
+  test_065 false-colour [4, 3, 15, 8]
+  test_075 grey [0, 0, 0, 0]
+  test_595 grey [2, 2, 2, 2]
+  test_099 grey [0, 0, 1, 0]
+  test_432 grey [4, 0, 2, 2]
+  test_667 grey [2, 2, 2, 2]
+POST_DONE

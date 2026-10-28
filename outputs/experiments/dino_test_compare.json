@@ -1,0 +1,46 @@
+{
+ "train_hotspot_sqrt_area_median": 125.77975866798872,
+ "sources": {
+  "dino": {
+   "polygons": 229,
+   "images_with_hotspot": 145,
+   "images": 696,
+   "sqrt_area_median": 18.801595676963167,
+   "sqrt_area_p10_p90": [
+    6.73046143170545,
+    52.036582389261525
+   ],
+   "max_per_image": 6
+  },
+  "yolo": {
+   "polygons": 172,
+   "images_with_hotspot": 94,
+   "images": 696,
+   "sqrt_area_median": 44.203827633447375,
+   "sqrt_area_p10_p90": [
+    24.70085960171337,
+    232.68530879716914
+   ],
+   "max_per_image": 8
+  },
+  "crack": {
+   "polygons": 51,
+   "images_with_hotspot": 51,
+   "images": 696,
+   "sqrt_area_median": 88.45337754998393,
+   "sqrt_area_p10_p90": [
+    85.02940667792525,
+    244.04098016521732
+   ],
+   "max_per_image": 1
+  }
+ },
+ "overlap_iou0.5": {
+  "dino->yolo": 0,
+  "dino->crack": 0,
+  "yolo->dino": 0,
+  "yolo->crack": 0,
+  "crack->dino": 0,
+  "crack->yolo": 0
+ }
+}

@@ -1,0 +1,123 @@
+{
+  "anythermal_v6a_solar_csd_hotspot_b8": {
+    "epochs": 15,
+    "best": {
+      "external": 0.014360937945331737,
+      "csd": 0.03269601350349259,
+      "macro_ap50": 0.023528475724412162,
+      "epoch": 15,
+      "training_loss": 0.02647681210727654
+    },
+    "arguments": {
+      "data": "data/processed/yolo/v6a_solar_csd_hotspot_mix",
+      "output": "outputs/checkpoints/anythermal_v6a_solar_csd_hotspot_b8",
+      "checkpoint": "data/external/anythermal",
+      "device": "cuda:1",
+      "epochs": 15,
+      "batch": 8,
+      "smoke_steps": 0
+    }
+  },
+  "anythermal_v6a_solar_csd_roi14_b8": {
+    "epochs": 15,
+    "best": {
+      "external": 0.05434587462005947,
+      "csd": 0.10069194028730945,
+      "macro_ap50": 0.07751890745368446,
+      "epoch": 15,
+      "training_loss": 0.018206204308360806
+    },
+    "arguments": {
+      "data": "data/processed/yolo/v6a_solar_csd_hotspot_mix",
+      "output": "outputs/checkpoints/anythermal_v6a_solar_csd_roi14_b8",
+      "checkpoint": "data/external/anythermal",
+      "device": "cuda:1",
+      "epochs": 15,
+      "batch": 8,
+      "smoke_steps": 0
+    }
+  },
+  "anythermal_solar_csd_local_roi14_b8": {
+    "epochs": 15,
+    "best": {
+      "external": 0.03925693094149821,
+      "csd": 0.0880490646397792,
+      "macro_ap50": 0.06365299779063871,
+      "epoch": 14,
+      "training_loss": 0.06545136145183018
+    },
+    "arguments": {
+      "data": "data/processed/yolo/solar_csd_local_hotspots",
+      "output": "outputs/checkpoints/anythermal_solar_csd_local_roi14_b8",
+      "checkpoint": "data/external/anythermal",
+      "device": "cuda:0",
+      "epochs": 15,
+      "batch": 8,
+      "smoke_steps": 0
+    }
+  },
+  "anythermal_solar_csd_local_roi14_896_b2": {
+    "epochs": 15,
+    "best": {
+      "external": 0.07785099323662123,
+      "csd": 0.346825935418336,
+      "macro_ap50": 0.2123384643274786,
+      "epoch": 13,
+      "training_loss": 0.10102512110169147
+    },
+    "arguments": {
+      "data": "data/processed/yolo/solar_csd_local_hotspots",
+      "output": "outputs/checkpoints/anythermal_solar_csd_local_roi14_896_b2",
+      "checkpoint": "data/external/anythermal",
+      "device": "cuda:0",
+      "min_size": 896,
+      "max_size": 1280,
+      "epochs": 15,
+      "batch": 2,
+      "smoke_steps": 0
+    }
+  },
+  "anythermal_solar_csd_gray_roi14_b8": {
+    "epochs": 15,
+    "best": {
+      "external": 0.024692277221393492,
+      "csd": 0.10724081943938998,
+      "macro_ap50": 0.06596654833039174,
+      "epoch": 12,
+      "training_loss": 0.06654740135584558
+    },
+    "arguments": {
+      "data": "data/processed/yolo/solar_csd_local_gray",
+      "output": "outputs/checkpoints/anythermal_solar_csd_gray_roi14_b8",
+      "checkpoint": "data/external/anythermal",
+      "device": "cuda:1",
+      "min_size": 448,
+      "max_size": 640,
+      "epochs": 15,
+      "batch": 8,
+      "smoke_steps": 0
+    }
+  },
+  "anythermal_solar_csd_local_aligned_b8": {
+    "epochs": 15,
+    "best": {
+      "external": 0.03909112575663833,
+      "csd": 0.14199339582973527,
+      "macro_ap50": 0.09054226079318681,
+      "epoch": 11,
+      "training_loss": 0.0647283958537238
+    },
+    "arguments": {
+      "data": "data/processed/yolo/solar_csd_local_hotspots",
+      "output": "outputs/checkpoints/anythermal_solar_csd_local_aligned_b8",
+      "checkpoint": "data/external/anythermal",
+      "device": "cuda:0",
+      "min_size": 448,
+      "max_size": 640,
+      "roi_aligned": true,
+      "epochs": 15,
+      "batch": 8,
+      "smoke_steps": 0
+    }
+  }
+}

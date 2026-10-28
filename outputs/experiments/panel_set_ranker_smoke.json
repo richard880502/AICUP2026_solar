@@ -1,0 +1,142 @@
+{
+  "0": {
+    "clean": {
+      "positive_images": 120,
+      "top1_correct": 16,
+      "top1_accuracy": 0.13333333333333333,
+      "decision_tp": 4,
+      "decision_fp": 17,
+      "decision_fn": 116,
+      "decision_precision": 0.19047619047619047,
+      "decision_recall": 0.03333333333333333,
+      "decision_f1": 0.05673758865248227,
+      "panel_auc": 0.7293263684241128,
+      "panel_ap": 0.13432187979669355
+    },
+    "roundtrip_stress": {
+      "positive_images": 120,
+      "top1_correct": 66,
+      "top1_accuracy": 0.55,
+      "decision_tp": 5,
+      "decision_fp": 13,
+      "decision_fn": 115,
+      "decision_precision": 0.2777777777777778,
+      "decision_recall": 0.041666666666666664,
+      "decision_f1": 0.07246376811594202,
+      "panel_auc": 0.9244295108956763,
+      "panel_ap": 0.3050205666634121
+    }
+  },
+  "1": {
+    "clean": {
+      "positive_images": 85,
+      "top1_correct": 55,
+      "top1_accuracy": 0.6470588235294118,
+      "decision_tp": 32,
+      "decision_fp": 30,
+      "decision_fn": 53,
+      "decision_precision": 0.5161290322580645,
+      "decision_recall": 0.3764705882352941,
+      "decision_f1": 0.43537414965986393,
+      "panel_auc": 0.9719821918322876,
+      "panel_ap": 0.5794981665378238
+    },
+    "roundtrip_stress": {
+      "positive_images": 85,
+      "top1_correct": 74,
+      "top1_accuracy": 0.8705882352941177,
+      "decision_tp": 70,
+      "decision_fp": 22,
+      "decision_fn": 15,
+      "decision_precision": 0.7608695652173914,
+      "decision_recall": 0.8235294117647058,
+      "decision_f1": 0.7909604519774012,
+      "panel_auc": 0.985894040149779,
+      "panel_ap": 0.7809124871422818
+    }
+  },
+  "2": {
+    "clean": {
+      "positive_images": 112,
+      "top1_correct": 98,
+      "top1_accuracy": 0.875,
+      "decision_tp": 31,
+      "decision_fp": 11,
+      "decision_fn": 81,
+      "decision_precision": 0.7380952380952381,
+      "decision_recall": 0.2767857142857143,
+      "decision_f1": 0.40259740259740256,
+      "panel_auc": 0.9327398450026724,
+      "panel_ap": 0.4483052586917744
+    },
+    "roundtrip_stress": {
+      "positive_images": 112,
+      "top1_correct": 99,
+      "top1_accuracy": 0.8839285714285714,
+      "decision_tp": 55,
+      "decision_fp": 15,
+      "decision_fn": 57,
+      "decision_precision": 0.7857142857142857,
+      "decision_recall": 0.49107142857142855,
+      "decision_f1": 0.6043956043956044,
+      "panel_auc": 0.9372864491868367,
+      "panel_ap": 0.5190922820094813
+    }
+  },
+  "3": {
+    "clean": {
+      "positive_images": 50,
+      "top1_correct": 44,
+      "top1_accuracy": 0.88,
+      "decision_tp": 11,
+      "decision_fp": 19,
+      "decision_fn": 39,
+      "decision_precision": 0.36666666666666664,
+      "decision_recall": 0.22,
+      "decision_f1": 0.27499999999999997,
+      "panel_auc": 0.977951592042865,
+      "panel_ap": 0.5033767274901407
+    },
+    "roundtrip_stress": {
+      "positive_images": 50,
+      "top1_correct": 44,
+      "top1_accuracy": 0.88,
+      "decision_tp": 39,
+      "decision_fp": 12,
+      "decision_fn": 11,
+      "decision_precision": 0.7647058823529411,
+      "decision_recall": 0.78,
+      "decision_f1": 0.7722772277227723,
+      "panel_auc": 0.9683670012933423,
+      "panel_ap": 0.644450059784726
+    }
+  },
+  "4": {
+    "clean": {
+      "positive_images": 61,
+      "top1_correct": 54,
+      "top1_accuracy": 0.8852459016393442,
+      "decision_tp": 38,
+      "decision_fp": 27,
+      "decision_fn": 23,
+      "decision_precision": 0.5846153846153846,
+      "decision_recall": 0.6229508196721312,
+      "decision_f1": 0.6031746031746033,
+      "panel_auc": 0.9830755021934887,
+      "panel_ap": 0.7555272118837278
+    },
+    "roundtrip_stress": {
+      "positive_images": 61,
+      "top1_correct": 57,
+      "top1_accuracy": 0.9344262295081968,
+      "decision_tp": 54,
+      "decision_fp": 19,
+      "decision_fn": 7,
+      "decision_precision": 0.7397260273972602,
+      "decision_recall": 0.8852459016393442,
+      "decision_f1": 0.8059701492537313,
+      "panel_auc": 0.9902793812052644,
+      "panel_ap": 0.8042360618689074
+    }
+  }
+}

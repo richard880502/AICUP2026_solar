@@ -1,0 +1,142 @@
+{
+  "0": {
+    "clean": {
+      "positive_images": 120,
+      "top1_correct": 44,
+      "top1_accuracy": 0.36666666666666664,
+      "decision_tp": 13,
+      "decision_fp": 12,
+      "decision_fn": 107,
+      "decision_precision": 0.52,
+      "decision_recall": 0.10833333333333334,
+      "decision_f1": 0.1793103448275862,
+      "panel_auc": 0.8484306003102995,
+      "panel_ap": 0.2765316600615273
+    },
+    "roundtrip_stress": {
+      "positive_images": 120,
+      "top1_correct": 36,
+      "top1_accuracy": 0.3,
+      "decision_tp": 15,
+      "decision_fp": 1,
+      "decision_fn": 105,
+      "decision_precision": 0.9375,
+      "decision_recall": 0.125,
+      "decision_f1": 0.22058823529411764,
+      "panel_auc": 0.8078315446736499,
+      "panel_ap": 0.32604466662303927
+    }
+  },
+  "1": {
+    "clean": {
+      "positive_images": 85,
+      "top1_correct": 81,
+      "top1_accuracy": 0.9529411764705882,
+      "decision_tp": 67,
+      "decision_fp": 12,
+      "decision_fn": 18,
+      "decision_precision": 0.8481012658227848,
+      "decision_recall": 0.788235294117647,
+      "decision_f1": 0.8170731707317074,
+      "panel_auc": 0.9931059097569223,
+      "panel_ap": 0.8948144355774059
+    },
+    "roundtrip_stress": {
+      "positive_images": 85,
+      "top1_correct": 75,
+      "top1_accuracy": 0.8823529411764706,
+      "decision_tp": 71,
+      "decision_fp": 7,
+      "decision_fn": 14,
+      "decision_precision": 0.9102564102564102,
+      "decision_recall": 0.8352941176470589,
+      "decision_f1": 0.8711656441717791,
+      "panel_auc": 0.9851942993826002,
+      "panel_ap": 0.8478070320648273
+    }
+  },
+  "2": {
+    "clean": {
+      "positive_images": 112,
+      "top1_correct": 89,
+      "top1_accuracy": 0.7946428571428571,
+      "decision_tp": 43,
+      "decision_fp": 1,
+      "decision_fn": 69,
+      "decision_precision": 0.9772727272727273,
+      "decision_recall": 0.38392857142857145,
+      "decision_f1": 0.5512820512820513,
+      "panel_auc": 0.9147777162709018,
+      "panel_ap": 0.5798604838738416
+    },
+    "roundtrip_stress": {
+      "positive_images": 112,
+      "top1_correct": 95,
+      "top1_accuracy": 0.8482142857142857,
+      "decision_tp": 52,
+      "decision_fp": 3,
+      "decision_fn": 60,
+      "decision_precision": 0.9454545454545454,
+      "decision_recall": 0.4642857142857143,
+      "decision_f1": 0.6227544910179641,
+      "panel_auc": 0.9361757463541269,
+      "panel_ap": 0.6359474197549817
+    }
+  },
+  "3": {
+    "clean": {
+      "positive_images": 50,
+      "top1_correct": 47,
+      "top1_accuracy": 0.94,
+      "decision_tp": 30,
+      "decision_fp": 11,
+      "decision_fn": 20,
+      "decision_precision": 0.7317073170731707,
+      "decision_recall": 0.6,
+      "decision_f1": 0.6593406593406594,
+      "panel_auc": 0.9874745950606638,
+      "panel_ap": 0.6888311157097247
+    },
+    "roundtrip_stress": {
+      "positive_images": 50,
+      "top1_correct": 45,
+      "top1_accuracy": 0.9,
+      "decision_tp": 37,
+      "decision_fp": 6,
+      "decision_fn": 13,
+      "decision_precision": 0.8604651162790697,
+      "decision_recall": 0.74,
+      "decision_f1": 0.7956989247311828,
+      "panel_auc": 0.9778592104452792,
+      "panel_ap": 0.7339394090130095
+    }
+  },
+  "4": {
+    "clean": {
+      "positive_images": 61,
+      "top1_correct": 48,
+      "top1_accuracy": 0.7868852459016393,
+      "decision_tp": 28,
+      "decision_fp": 13,
+      "decision_fn": 33,
+      "decision_precision": 0.6829268292682927,
+      "decision_recall": 0.45901639344262296,
+      "decision_f1": 0.5490196078431373,
+      "panel_auc": 0.9750686266964262,
+      "panel_ap": 0.6304946587517728
+    },
+    "roundtrip_stress": {
+      "positive_images": 61,
+      "top1_correct": 52,
+      "top1_accuracy": 0.8524590163934426,
+      "decision_tp": 47,
+      "decision_fp": 10,
+      "decision_fn": 14,
+      "decision_precision": 0.8245614035087719,
+      "decision_recall": 0.7704918032786885,
+      "decision_f1": 0.7966101694915254,
+      "panel_auc": 0.9897226711819185,
+      "panel_ap": 0.8415624552003951
+    }
+  }
+}

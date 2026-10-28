@@ -1,0 +1,14 @@
+IR_f1_640_transplantv23_area_flipud mid epochs: 12
+IR_f1_640_transplantv5area_flipud mid epochs: 14
+models: ['v22_v3big', 'A1_midtrain', 'v5_midtrain']
+  test_293 false-colour [8, 12, 13]
+  test_151 false-colour [8, 14, 13]
+  test_335 false-colour [4, 8, 7]
+  test_625 false-colour [5, 9, 6]
+  test_065 false-colour [4, 5, 7]
+  test_075 grey [0, 0, 0]
+  test_595 grey [2, 2, 1]
+  test_099 grey [0, 0, 0]
+  test_432 grey [4, 3, 1]
+  test_667 grey [2, 1, 2]
+MID_DONE

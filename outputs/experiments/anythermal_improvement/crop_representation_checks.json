@@ -1,0 +1,5 @@
+{
+  "existing_whole_image_cache_accepted": true,
+  "crop_cache_with_whole_image_classifier_rejected": true,
+  "scope": "Semantic input contract; no classifier fitting or test labels"
+}

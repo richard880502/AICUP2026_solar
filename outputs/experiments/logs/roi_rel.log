@@ -1,0 +1,7 @@
+  0/1046 images, 16 crops
+  200/1046 images, 10260 crops
+  400/1046 images, 19954 crops
+  600/1046 images, 30540 crops
+  800/1046 images, 40852 crops
+  1000/1046 images, 51244 crops
+saved outputs/checkpoints/roi_feats_rel.npz (53402, 1536)

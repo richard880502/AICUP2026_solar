@@ -1,0 +1,36 @@
+  view identity done
+  view gamma0.7 done
+  view gamma1.4 done
+  view gain0.8 done
+  view gain1.2 done
+  view stretch done
+  view blur done
+  view jpeg60 done
+
+[原圖] 偵測 100 個（真值 77）：TP 77、FP 23 | 票數（最多 8）：TP 中位數 8、FP 中位數 4 | 票數對 TP 的 AUC 0.996 | 原始信心對 TP 的 AUC 0.982
+   votes>=1（且信心>=0.5）: 預測   89 | P 0.85 R 0.99 F1 0.92
+   votes>=2（且信心>=0.5）: 預測   89 | P 0.85 R 0.99 F1 0.92
+   votes>=3（且信心>=0.5）: 預測   89 | P 0.85 R 0.99 F1 0.92
+   votes>=4（且信心>=0.5）: 預測   88 | P 0.86 R 0.99 F1 0.92
+   votes>=5（且信心>=0.5）: 預測   83 | P 0.92 R 0.99 F1 0.95
+   votes>=6（且信心>=0.5）: 預測   82 | P 0.93 R 0.99 F1 0.96
+   votes>=7（且信心>=0.5）: 預測   80 | P 0.95 R 0.99 F1 0.97
+   votes>=8（且信心>=0.5）: 預測   75 | P 1.00 R 0.97 F1 0.99
+  view identity done
+  view gamma0.7 done
+  view gamma1.4 done
+  view gain0.8 done
+  view gain1.2 done
+  view stretch done
+  view blur done
+  view jpeg60 done
+
+[拉伸+JPEG 往返] 偵測 285 個（真值 77）：TP 77、FP 208 | 票數（最多 8）：TP 中位數 8、FP 中位數 6 | 票數對 TP 的 AUC 0.959 | 原始信心對 TP 的 AUC 0.955
+   votes>=1（且信心>=0.5）: 預測  244 | P 0.32 R 1.00 F1 0.48
+   votes>=2（且信心>=0.5）: 預測  244 | P 0.32 R 1.00 F1 0.48
+   votes>=3（且信心>=0.5）: 預測  244 | P 0.32 R 1.00 F1 0.48
+   votes>=4（且信心>=0.5）: 預測  244 | P 0.32 R 1.00 F1 0.48
+   votes>=5（且信心>=0.5）: 預測  231 | P 0.33 R 1.00 F1 0.50
+   votes>=6（且信心>=0.5）: 預測  202 | P 0.38 R 1.00 F1 0.55
+   votes>=7（且信心>=0.5）: 預測  160 | P 0.48 R 1.00 F1 0.65
+   votes>=8（且信心>=0.5）: 預測   94 | P 0.82 R 1.00 F1 0.90

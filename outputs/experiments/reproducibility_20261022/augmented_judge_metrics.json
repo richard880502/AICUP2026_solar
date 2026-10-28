@@ -1,0 +1,19 @@
+{
+  "training_oof": {
+    "average_precision": 0.38197371281393133,
+    "auroc": 0.8684594754733205,
+    "precision": 0.4884210526315789,
+    "recall": 0.6480446927374302,
+    "f1": 0.5570228091236494,
+    "threshold": 0.9192132234260088
+  },
+  "validation": {
+    "average_precision": 0.4428259949743532,
+    "auroc": 0.9929744148476538,
+    "precision": 0.45180722891566266,
+    "recall": 0.872093023255814,
+    "f1": 0.5952380952380952,
+    "threshold": 0.9192132234260088
+  },
+  "scope": "Historical final212, never used as synthetic backgrounds. Classifier-only OOF: fit636 background ancestry seen by detector."
+}

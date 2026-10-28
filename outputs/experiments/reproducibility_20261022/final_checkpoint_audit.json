@@ -1,0 +1,22 @@
+{
+  "augmented": {
+    "pass": true,
+    "sha256": "526adb72201550e893dd487d30fc8d0f2090a00d4dfe2d1439574cd699d7a663",
+    "epoch": 15,
+    "state_tensors": 239,
+    "keys_and_shapes_match_parent": true,
+    "all_floating_tensors_finite": true,
+    "encoder_bitwise_equals_scored_parent": true,
+    "neck_mean_absolute_delta": 0.002549905562773347
+  },
+  "control": {
+    "pass": true,
+    "sha256": "cc8484ff13573556ee035bd1d88a14d70eb70ddae8543630ed7a0bc78d7ee533",
+    "epoch": 15,
+    "state_tensors": 239,
+    "keys_and_shapes_match_parent": true,
+    "all_floating_tensors_finite": true,
+    "encoder_bitwise_equals_scored_parent": true,
+    "neck_mean_absolute_delta": 0.0013795256381854415
+  }
+}

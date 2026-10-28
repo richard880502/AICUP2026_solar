@@ -1,0 +1,14 @@
+/tmp2/richard/pv_defect/.venv/lib/python3.11/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/tmp2/richard/pv_defect/.venv/lib/python3.11/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+100 張留出 IR 圖；GT 面板 988 片；提示詞：solar panel
+
+方法                            預測 | IoU>=0.5: P / R / F1 | IoU>=0.75: P / R / F1 | IoU>=0.9: P / R / F1 | 命中的平均 IoU
+YOLO A（conf 0.25）            990 |   1.00 / 1.00 / 1.00 |   1.00 / 1.00 / 1.00 |   0.96 / 0.96 / 0.96 | 0.966
+SAM3 輪廓 score>=0.3            63 |   0.95 / 0.06 / 0.11 |   0.95 / 0.06 / 0.11 |   0.76 / 0.05 / 0.09 | 0.918
+SAM3 矩形 score>=0.3            63 |   0.95 / 0.06 / 0.11 |   0.94 / 0.06 / 0.11 |   0.87 / 0.06 / 0.10 | 0.937
+SAM3 輪廓 score>=0.5            26 |   1.00 / 0.03 / 0.05 |   1.00 / 0.03 / 0.05 |   0.73 / 0.02 / 0.04 | 0.910
+SAM3 矩形 score>=0.5            26 |   1.00 / 0.03 / 0.05 |   1.00 / 0.03 / 0.05 |   0.96 / 0.03 / 0.05 | 0.943
+SAM3 輪廓 score>=0.7             0 |   0.00 / 0.00 / 0.00 |   0.00 / 0.00 / 0.00 |   0.00 / 0.00 / 0.00 | nan
+SAM3 矩形 score>=0.7             0 |   0.00 / 0.00 / 0.00 |   0.00 / 0.00 / 0.00 |   0.00 / 0.00 / 0.00 | nan

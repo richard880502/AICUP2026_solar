@@ -1,0 +1,15 @@
+{
+ "threshold": 1.7812671661376953,
+ "cv_best_f1_x0.5": 0.8759776536312849,
+ "test_polygons": 18855,
+ "hotspots_emitted": 260,
+ "images_with_hotspot": 149,
+ "train_hotspot_rate_per_polygon": 0.016628590689487285,
+ "test_share_above_threshold": 0.005409705648369133,
+ "test_score_percentiles": {
+  "10": -15.083149337768555,
+  "50": -10.172337532043457,
+  "90": -5.2870285987854,
+  "99": -0.08148042678835632
+ }
+}

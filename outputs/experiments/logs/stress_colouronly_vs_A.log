@@ -1,0 +1,13 @@
+=== A（灰階訓練，反推灰階後預測）— 留出 fold 1
+original                   conf 0.50: hotspot 預測    0 (真值 114) P 0.00 R 0.00 F1 0.00 | 面板 F1 0.00
+round-trip plain           conf 0.50: hotspot 預測  112 (真值 114) P 1.00 R 0.98 F1 0.99 | 面板 F1 1.00
+round-trip stretch         conf 0.50: hotspot 預測  118 (真值 114) P 0.93 R 0.96 F1 0.95 | 面板 F1 1.00
+round-trip stretch+JPEG90  conf 0.50: hotspot 預測  121 (真值 114) P 0.93 R 0.99 F1 0.96 | 面板 F1 1.00
+
+=== colouronly（彩色訓練，直接吃彩色）— 留出 fold 1
+original                   conf 0.50: hotspot 預測    0 (真值 114) P 0.00 R 0.00 F1 0.00 | 面板 F1 0.00
+round-trip plain           conf 0.50: hotspot 預測  112 (真值 114) P 1.00 R 0.98 F1 0.99 | 面板 F1 1.00
+round-trip stretch         conf 0.50: hotspot 預測  114 (真值 114) P 0.98 R 0.98 F1 0.98 | 面板 F1 1.00
+round-trip stretch+JPEG90  conf 0.50: hotspot 預測  115 (真值 114) P 0.99 R 1.00 F1 1.00 | 面板 F1 1.00
+
+全部完成 10:02:49

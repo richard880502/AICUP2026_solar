@@ -1,0 +1,10 @@
+converted 200 false-colour images
+official format check: OK
+official format check: OK
+版本                       hotspot     密集圖每張          偽彩色圖每100片    灰階每100片
+#11 A 0.25（原還原）             856      2.94               3.47       2.37
+A 0.25（改良還原）                970      3.27               4.13       2.37
+   -> final_official_A_grayv2_c0.25: 異常 1026（≥338 文字安全）| 官方檢查 exit 0
+A 0.5（改良還原）                 656      2.21               2.94       1.46
+   -> final_official_A_grayv2_c0.5: 異常 712（≥338 文字安全）| 官方檢查 exit 0
+完成 04:57:18

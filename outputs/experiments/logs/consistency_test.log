@@ -1,0 +1,11 @@
+  view identity done
+  view gamma0.7 done
+  view gamma1.4 done
+  view gain0.8 done
+  view gain1.2 done
+  view stretch done
+  view blur done
+  view jpeg60 done
+test：A 模型 conf>=0.25 的 hotspot 856 個，票數分布（1..8 票）: [3, 36, 83, 125, 164, 165, 175, 105]
+top354（票數 >= 6 起算）: hotspot 354（偽彩色圖 239）+ crack 56 = 異常 410 | 官方檢查 exit 0 -> outputs/submissions/candidates/final_official_consistency_top354.json
+top500（票數 >= 5 起算）: hotspot 500（偽彩色圖 341）+ crack 56 = 異常 556 | 官方檢查 exit 0 -> outputs/submissions/candidates/final_official_consistency_top500.json
