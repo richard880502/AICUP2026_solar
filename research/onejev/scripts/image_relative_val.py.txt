@@ -1,0 +1,78 @@
+"""Scene-grouped (leave-one-group-out) check of within-image relative features on top of OneJev FT (+ judge)."""
+import collections, json, pathlib, sys
+import numpy as np, sklearn.metrics as M
+from sklearn.linear_model import LogisticRegression
+sys.path.insert(0, "/tmp2/richard/models"); sys.path.insert(0, ".")
+import onejev_score as S
+from pvdefect.datasets import labelme
+head = open("/tmp2/richard/models/onejev_oof_eval.py").read().split('line("ALL pooled"')[0]
+exec(head)
+samples = {x.sample_id: x for x in labelme.load_train(S.ROOT, "IR")}
+def area(k):
+    pts = np.asarray(dict(S.panels_of(samples[k[0]]))[k[1]].points)
+    a, b = pts[:, 0], pts[:, 1]
+    return 0.5 * abs(np.dot(a, np.roll(b, 1)) - np.dot(b, np.roll(a, 1)))
+ar = np.log(np.array([area(k) for k in keys]) + 1)
+feats_ = json.loads((E/"manual_local_hotspots_20261022/augmented/evaluation/official_features.json").read_text())["rows"]
+index = {(r["image"], r["object"]): i for i, r in enumerate(feats_)}
+proto = json.loads((E/"lb_probe_20261023/crossfit/outputs/experiments/crossfit_real_20261023/protocol.json").read_text())["fold_of"]
+jk = sorted(k for k in index if k[0] in proto)
+judge = dict(zip(jk, np.load(E/"crossfit_peer_20261101/oof_native9.npz")["probability"]))
+sub = np.array([k in judge for k in keys]); jp = np.array([judge.get(k, .5) for k in keys])
+lg = lambda a: np.log(np.clip(a, 1e-6, 1-1e-6)/(1-np.clip(a, 1e-6, 1-1e-6)))
+zs = lambda a: (lg(a)-lg(a[sub]).mean())/lg(a[sub]).std()
+ens = zs(jp) + zs(s)
+ft = lg(s)
+
+def relative(score, mask):
+    """Within-image features from one score vector; only panels in mask."""
+    n = len(score); F = np.zeros((n, 5))
+    byimg = collections.defaultdict(list)
+    for i in np.flatnonzero(mask): byimg[img[i]].append(i)
+    for idx in byimg.values():
+        v = score[idx]; o = np.argsort(-v); top, second = v[o[0]], (v[o[1]] if len(v) > 1 else v[o[0]])
+        rank = np.empty(len(v)); rank[o] = np.arange(len(v))
+        for j, i in enumerate(idx):
+            F[i] = [score[i], float(rank[j] == 0), score[i]-top, score[i]-np.median(v), np.log(len(v))]
+    return F
+def design(score, mask, kind):
+    F = relative(score, mask)
+    if kind == "base": return F[:, :1]
+    if kind == "rel": return F[:, :4]
+    if kind == "rel+size": return np.column_stack([F[:, :4], F[:, 4], ar])
+def f1_cut(yy, p):
+    o = np.argsort(-p); h = np.cumsum(yy[o]); f = 2*h/(np.arange(1, len(yy)+1)+yy.sum()); k = int(f.argmax())
+    return p[o][k]
+def cap2(sel_idx, p):
+    best = collections.defaultdict(list)
+    for i in sel_idx: best[img[i]].append(i)
+    out = []
+    for v in best.values(): out += sorted(v, key=lambda i: -p[i])[:2]
+    return out
+def run(name, score, mask, kind):
+    X = design(score, mask, kind); X = (X - X[mask].mean(0)) / (X[mask].std(0) + 1e-9)
+    ix = np.flatnonzero(mask); P = np.zeros(len(y)); picked = np.zeros(len(y), bool)
+    for gg in sorted(set(g[ix])):
+        te = ix[g[ix] == gg]; tr = ix[g[ix] != gg]
+        if y[te].sum() == 0 and False: continue
+        clf = LogisticRegression(C=1.0, max_iter=2000, class_weight="balanced").fit(X[tr], y[tr])
+        ptr = clf.predict_proba(X[tr])[:, 1]; cut = f1_cut(y[tr], ptr)
+        P[te] = clf.predict_proba(X[te])[:, 1]; picked[te] = P[te] >= cut
+    yy = y[ix]; tp = (picked[ix] & (yy == 1)).sum(); n = picked[ix].sum()
+    sel2 = cap2(np.flatnonzero(picked & mask), P); tp2 = sum(y[i] for i in sel2)
+    f_best, kb = bf1(yy, P[ix])
+    print("%-26s AP %.4f  pooledBestF1 %.3f | honest F1 (cut from train groups) %.3f (n=%d tp %d) | +cap2/img %.3f (n=%d)" % (
+        name, M.average_precision_score(yy, P[ix]), f_best, 2*tp/(n+yy.sum()), n, tp, 2*tp2/(len(sel2)+yy.sum()), len(sel2)))
+    for gg in (14, 16, 22):
+        m = ix[g[ix] == gg]; t = (picked[m] & (y[m] == 1)).sum(); nn = picked[m].sum()
+        print("      g%-3d honest F1 %.3f (n=%d, tp %d, pos %d)" % (gg, 2*t/(nn+y[m].sum()), nn, t, y[m].sum()))
+    m = ix[~np.isin(g[ix], (14, 16, 22))]; t = (picked[m] & (y[m] == 1)).sum(); nn = picked[m].sum()
+    print("      rest honest F1 %.3f (n=%d, tp %d, pos %d)" % (2*t/(nn+y[m].sum()), nn, t, y[m].sum()))
+    return P
+print("== subset with judge (834 images): ensemble z-avg ==")
+for k in ("base", "rel", "rel+size"): run("ens/" + k, ens, sub, k)
+print("== subset: FT logit only ==")
+for k in ("base", "rel", "rel+size"): run("FT/" + k, ft, sub, k)
+allm = np.ones(len(y), bool)
+print("== all 26,185 panels (no judge): FT logit only ==")
+for k in ("base", "rel", "rel+size"): run("FTall/" + k, ft, allm, k)

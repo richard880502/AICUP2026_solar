@@ -1,0 +1,63 @@
+"""OOF evaluation of the 3-fold fine-tuned OneJev over all official panels."""
+import collections, json, pathlib
+import numpy as np, sklearn.metrics as M
+E = pathlib.Path("outputs/experiments")
+pool = {(p["image"], p["object"]): p for p in json.loads((E/"onejev_ab_20261102/all_panels.json").read_text())}
+def rd(f):
+    out = {}
+    for l in (E/"onejev_ab_20261102"/f).read_text().splitlines():
+        try: r = json.loads(l)
+        except Exception: continue
+        out[(r["image"], r["object"])] = r["p"]
+    return out
+p = {}
+for f in ("scores_tile_all_ft_g16_inc.jsonl","scores_tile_all_ft_foldB.jsonl","scores_tile_all_ft_foldC.jsonl"):
+    p.update(rd(f))
+zero = rd("scores_tile_all.jsonl")
+keys = sorted(k for k in pool if k in p)
+print("panels", len(keys), "of", len(pool))
+y = np.array([pool[k]["label"] for k in keys]); g = np.array([pool[k]["group"] for k in keys])
+img = np.array([k[0] for k in keys]); s = np.array([p[k] for k in keys]); z = np.array([zero.get(k, 0) for k in keys])
+def bf1(y, s):
+    o = np.argsort(-s); h = np.cumsum(y[o]); f = 2*h/(np.arange(1, len(y)+1)+y.sum()); k = int(f.argmax())
+    return f[k], k+1
+def line(n, m):
+    if y[m].sum() == 0: print(n, "no positives"); return
+    f, k = bf1(y[m], s[m])
+    print("%-14s pan %5d pos %3d AUROC %.4f AP %.4f bestF1 %.3f (n=%d) | zero-shot AP %.3f" % (n, m.sum(), y[m].sum(),
+      M.roc_auc_score(y[m], s[m]), M.average_precision_score(y[m], s[m]), f, k, M.average_precision_score(y[m], z[m])))
+line("ALL pooled", np.ones(len(y), bool))
+for gg in (16, 14, 22):
+    line("group %d" % gg, g == gg)
+line("rest46", ~np.isin(g, (16, 14, 22)))
+# within-fold calibrated pooled: per-fold best-threshold is optimistic; use fixed global cut from pooled
+for cut in (0.1, 0.3, 0.5, 0.7):
+    sel = s >= cut; tp = (sel & (y == 1)).sum()
+    print("cut %.1f select %d prec %.3f rec %.3f F1 %.3f" % (cut, sel.sum(), tp/max(sel.sum(),1), tp/y.sum(), 2*tp/(sel.sum()+y.sum())))
+# per-group F1 at a fixed cut .5
+print("per group at cut .5 (groups with >=3 positives):")
+for gg in sorted(set(g)):
+    m = g == gg
+    if y[m].sum() >= 3:
+        sel = (s >= .5) & m; tp = (sel & (y == 1)).sum()
+        print(" g%-3d pos %3d sel %3d tp %3d F1 %.3f AP %.3f" % (gg, y[m].sum(), sel.sum(), tp, 2*tp/(sel.sum()+y[m].sum()), M.average_precision_score(y[m], s[m])))
+# judge ensemble on 834-image subset
+feats = json.loads((E/"manual_local_hotspots_20261022/augmented/evaluation/official_features.json").read_text())["rows"]
+index = {(r["image"], r["object"]): i for i, r in enumerate(feats)}
+proto = json.loads((E/"lb_probe_20261023/crossfit/outputs/experiments/crossfit_real_20261023/protocol.json").read_text())["fold_of"]
+jk = sorted(k for k in index if k[0] in proto)
+judge = dict(zip(jk, np.load(E/"crossfit_peer_20261101/oof_native9.npz")["probability"]))
+sub = np.array([k in judge for k in keys]); jp = np.array([judge.get(k, 0.5) for k in keys])
+lg = lambda a: np.log(np.clip(a, 1e-6, 1-1e-6)/(1-np.clip(a, 1e-6, 1-1e-6)))
+zs = lambda a: (lg(a)-lg(a[sub]).mean())/lg(a[sub]).std()
+print("\n== subset with judge OOF (panels %d, pos %d) ==" % (sub.sum(), y[sub].sum()))
+for name, sc in (("judge", jp), ("FT OOF", s), ("ens z-avg", zs(jp)+zs(s))):
+    f, k = bf1(y[sub], sc[sub])
+    print("%-10s AP %.4f bestF1 %.3f (n=%d)" % (name, M.average_precision_score(y[sub], sc[sub]), f, k))
+for gg in (14, 16, 22):
+    m = sub & (g == gg)
+    for name, sc in (("judge", jp), ("FT", s), ("ens", zs(jp)+zs(s))):
+        f, k = bf1(y[m], sc[m]); print("  g%d %-6s AP %.3f F1 %.3f" % (gg, name, M.average_precision_score(y[m], sc[m]), f))
+m = sub & ~np.isin(g, (14, 16, 22))
+for name, sc in (("judge", jp), ("FT", s), ("ens", zs(jp)+zs(s))):
+    f, k = bf1(y[m], sc[m]); print("  rest %-6s pos %d AP %.3f F1 %.3f" % (name, y[m].sum(), M.average_precision_score(y[m], sc[m]), f))

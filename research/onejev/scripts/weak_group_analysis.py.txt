@@ -1,0 +1,88 @@
+import collections, json, pathlib, sys
+import numpy as np, sklearn.metrics as M
+sys.path.insert(0, "/tmp2/richard/models"); sys.path.insert(0, ".")
+import onejev_score as S
+from pvdefect.datasets import labelme
+exec(open("/tmp2/richard/models/onejev_oof_eval.py").read().split("# per-group F1")[0].split("line(\"ALL pooled\"")[0])
+samples = {s.sample_id: s for s in labelme.load_train(S.ROOT, "IR")}
+def area(k):
+    sh = S.panels_of(samples[k[0]]); pts = np.asarray(dict(sh)[k[1]].points)
+    x, y_ = pts[:,0], pts[:,1]
+    return 0.5*abs(np.dot(x, np.roll(y_,1))-np.dot(y_, np.roll(x,1)))
+ar = np.array([area(k) for k in keys])
+hot_img = np.array([pool[k]["hot_image"] for k in keys])
+# judge ensemble
+feats = json.loads((E/"manual_local_hotspots_20261022/augmented/evaluation/official_features.json").read_text())["rows"]
+index = {(r["image"], r["object"]): i for i, r in enumerate(feats)}
+proto = json.loads((E/"lb_probe_20261023/crossfit/outputs/experiments/crossfit_real_20261023/protocol.json").read_text())["fold_of"]
+jk = sorted(k for k in index if k[0] in proto)
+judge = dict(zip(jk, np.load(E/"crossfit_peer_20261101/oof_native9.npz")["probability"]))
+sub = np.array([k in judge for k in keys]); jp = np.array([judge.get(k,.5) for k in keys])
+lg = lambda a: np.log(np.clip(a,1e-6,1-1e-6)/(1-np.clip(a,1e-6,1-1e-6)))
+zs = lambda a: (lg(a)-lg(a[sub]).mean())/lg(a[sub]).std()
+ens = zs(jp)+zs(s)
+def diag(name, m, score):
+    f, n = bf1(y[m], score[m]); o = np.argsort(-score[m])[:n]
+    sel = np.zeros(m.sum(), bool); sel[o] = True
+    yy = y[m]; a = ar[m]; im = img[m]; hi = hot_img[m]
+    print("== %s: panels %d pos %d, best-F1 %.3f select %d" % (name, m.sum(), yy.sum(), f, n))
+    print("  TP %d FP %d FN %d" % ((sel&(yy==1)).sum(), (sel&(yy==0)).sum(), (~sel&(yy==1)).sum()))
+    print("  area median pos %.0f neg %.0f | FP %.0f FN %.0f TP %.0f" % (np.median(a[yy==1]), np.median(a[yy==0]),
+          np.median(a[sel&(yy==0)]) if (sel&(yy==0)).any() else 0, np.median(a[~sel&(yy==1)]) if (~sel&(yy==1)).any() else 0,
+          np.median(a[sel&(yy==1)]) if (sel&(yy==1)).any() else 0))
+    fp = sel & (yy==0)
+    print("  FP in images that have a hotspot: %d / %d; FP images %d" % ((fp&hi).sum(), fp.sum(), len(set(im[fp]))))
+    pos_im = collections.Counter(im[yy==1])
+    fnm = ~sel & (yy==1)
+    print("  FN spread over %d images (pos per image of FN: %s)" % (len(set(im[fnm])), sorted(collections.Counter(im[fnm]).values(), reverse=True)[:8]))
+    # images with >=1 FP that also contain TP/FN
+    imgs_pos = set(im[yy==1]); print("  images with hotspots: %d, with FP only (no hotspot): %d" % (len(imgs_pos), len(set(im[fp]) - imgs_pos)))
+    # per-image top1
+    hit=tot=0
+    for u in imgs_pos:
+        mm = im==u; tot+=1; hit += yy[mm][np.argmax(score[m][mm])]
+    print("  top-1 panel of hotspot image is hotspot: %d/%d" % (hit, tot))
+    # image-level error: how many images have FN at all
+    print("  per-image pos counts of images (all): %s" % sorted(pos_im.values(), reverse=True)[:12])
+diag("g14 ensemble", sub & (g==14), ens)
+diag("g14 FT alone", g==14, s)
+rest = sub & ~np.isin(g,(14,16,22))
+diag("rest ensemble", rest, ens)
+# rest per group counts
+cnt = collections.Counter(g[rest & (y==1)]); print("rest positives per group:", dict(sorted(cnt.items())))
+print("rest groups with pos:", len(cnt), " groups total in rest:", len(set(g[rest])))
+# area vs recall in g14 and rest, FT AP by area tercile
+for nm, m in (("g14", g==14), ("rest", ~np.isin(g,(14,16,22)))):
+    q = np.quantile(ar[m & (y==1)], [.33,.66])
+    for lab, lo, hi_ in (("small", 0, q[0]), ("mid", q[0], q[1]), ("large", q[1], 1e12)):
+        mm = m & (y==1) & (ar>=lo) & (ar<hi_)
+        print("  %s pos %-5s n=%d FT score median %.3f, share FT>=.5 %.2f" % (nm, lab, mm.sum(), np.median(s[mm]), (s[mm]>=.5).mean()))
+# score separation of the FT in FP pool: highest negatives in g14 by image
+m14 = np.flatnonzero(g==14); o = m14[np.argsort(-s[m14])][:25]
+print("top-25 FT-scored g14 panels (label, score, image, obj, area):")
+for i in o: print("  ", y[i], round(float(s[i]),3), keys[i][0], keys[i][1], int(ar[i]))
+print("\n#### extra")
+m = (g==14)
+ims = sorted(set(img[m])); print("g14 images", len(ims), "hot images", len(set(img[m & (hot_img)])), "pos images", len(set(img[m&(y==1)])))
+pa = np.array([len(np.flatnonzero(img==u)) for u in ims]); print("panels per image median", np.median(pa))
+for nm, sc in (("FT", s), ("ens", ens)):
+    # per-image top1 for every image in g14 with detector prob threshold on image max
+    best=[]
+    for cut in (0.0, 0.05, 0.2, 0.5):
+        tp=n=0
+        for u in ims:
+            mm = np.flatnonzero(img==u); j = mm[np.argmax(sc[mm])]
+            if sc[j] >= (cut if nm=="FT" else (lg(np.array([cut]))[0]*2 if cut>0 else -1e9)):
+                n += 1; tp += y[j]
+        print("  g14 %s top-1 per image, image-max cut %.2f: select %d tp %d F1 %.3f" % (nm, cut, n, tp, 2*tp/(n+81)))
+# small-panel positives: are they ranked first in their image?
+sm = m & (y==1) & (ar < np.quantile(ar[m&(y==1)], .33))
+rk=[]
+for i in np.flatnonzero(sm):
+    mm = np.flatnonzero(img==img[i]); rk.append(int((s[mm] > s[i]).sum())+1)
+print("small g14 positives: FT rank within image:", sorted(rk))
+# FP examples with high score & rest FP images
+rm = np.flatnonzero(rest & (y==0)); o = rm[np.argsort(-ens[rm])][:12]
+print("rest top FP (ens z, FT p, judge p, image, obj, area):")
+for i in o: print("  ", round(float(ens[i]),2), round(float(s[i]),3), round(float(jp[i]),3), keys[i][0], keys[i][1], int(ar[i]), "group", g[i])
+print("rest images: total", len(set(img[rest])), "with hotspot", len(set(img[rest&(y==1)])))

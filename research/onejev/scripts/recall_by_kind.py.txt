@@ -1,0 +1,45 @@
+"""Recall of fine-tuned OneJev OOF / judge / ensemble by hotspot kind (point/spread/area)."""
+import collections, json, sys
+import numpy as np, cv2
+sys.path.insert(0, "/tmp2/richard/models"); sys.path.insert(0, "scripts/pipeline"); sys.path.insert(0, ".")
+import onejev_score as S
+from make_transplant import hotspot_type
+from pvdefect.datasets import labelme
+exec(open("/tmp2/richard/models/onejev_oof_eval.py").read().split('line("ALL pooled"')[0])
+samples = {x.sample_id: x for x in labelme.load_train(S.ROOT, "IR")}
+feats_ = json.loads((E/"manual_local_hotspots_20261022/augmented/evaluation/official_features.json").read_text())["rows"]
+index = {(r["image"], r["object"]): i for i, r in enumerate(feats_)}
+proto = json.loads((E/"lb_probe_20261023/crossfit/outputs/experiments/crossfit_real_20261023/protocol.json").read_text())["fold_of"]
+jk = sorted(k for k in index if k[0] in proto)
+judge = dict(zip(jk, np.load(E/"crossfit_peer_20261101/oof_native9.npz")["probability"]))
+kind = {}
+cache = {}
+for i in np.flatnonzero(y == 1):
+    im, ob = keys[i]
+    sm = samples[im]; shapes = S.panels_of(sm)
+    if im not in cache: cache[im] = cv2.imread(str(sm.image_path), 0)
+    kind[keys[i]] = hotspot_type(cache[im], [s for _, s in shapes], sm.shapes[ob])
+sub = np.array([k in judge for k in keys]); jp = np.array([judge.get(k, .5) for k in keys])
+lg = lambda a: np.log(np.clip(a, 1e-6, 1-1e-6)/(1-np.clip(a, 1e-6, 1-1e-6)))
+zs = lambda a: (lg(a)-lg(a[sub]).mean())/lg(a[sub]).std()
+ens = zs(jp) + zs(s)
+def topn_cut(sc, m, n):
+    return np.sort(sc[m])[::-1][n-1]
+kinds = ["point", "spread", "area", "none"]
+print("positives by kind (all 440):", dict(collections.Counter(kind.values())))
+print("by kind in judge subset (354):", dict(collections.Counter(kind[keys[i]] for i in np.flatnonzero((y == 1) & sub))))
+print("by kind per group:", {gg: dict(collections.Counter(kind[keys[i]] for i in np.flatnonzero((y == 1) & (g == gg)))) for gg in (14, 16, 22)})
+def recall(name, sc, m, n):
+    cut = topn_cut(sc, m, n); out = []
+    for kd in kinds:
+        idx = [i for i in np.flatnonzero((y == 1) & m) if kind[keys[i]] == kd]
+        if idx: out.append("%s %d/%d=%.2f" % (kd, sum(sc[i] >= cut for i in idx), len(idx), np.mean([sc[i] >= cut for i in idx])))
+    print("%-24s top-%d recall by kind: %s" % (name, n, " | ".join(out)))
+allm = np.ones(len(y), bool)
+recall("FT OOF all panels", s, allm, 475)
+recall("FT p>=0.5 equiv", s, allm, int((s >= .5).sum()))
+for n in (330, 380):
+    recall("judge subset", jp, sub, n); recall("FT subset", s, sub, n); recall("ens subset", ens, sub, n)
+# score medians by kind
+for nm, sc, m in (("FT", s, allm), ("judge", jp, sub), ("ens(z)", ens, sub)):
+    print(nm, "median score by kind:", {kd: round(float(np.median([sc[i] for i in np.flatnonzero((y == 1) & m) if kind[keys[i]] == kd])), 3) for kd in kinds if any(kind[keys[i]] == kd for i in np.flatnonzero((y == 1) & m))})

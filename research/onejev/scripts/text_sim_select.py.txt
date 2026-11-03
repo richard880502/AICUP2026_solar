@@ -1,0 +1,84 @@
+"""Offline F1_TEXT proxy of detector selections on train: only true-positive panels count; sentence = cached zero-shot VLM answer."""
+import collections, json, os, sys
+from pathlib import Path
+import numpy as np
+os.environ.setdefault("HF_HOME", "/tmp2/richard/hf_cache")
+sys.path.insert(0, "/tmp2/richard/models"); sys.path.insert(0, "scripts/pipeline"); sys.path.insert(0, ".")
+sys.path.insert(0, "scripts/text"); sys.path.insert(0, "aicup_pv_baseline/reason")
+import onejev_score as S
+from pvdefect.datasets import labelme
+exec(open("/tmp2/richard/models/onejev_oof_eval.py").read().split('line("ALL pooled"')[0])
+from fewshot_eval import bert_matrix, load_items
+CACHE = Path("data/cache/text_vlm")
+cf = lambda it: CACHE / f"train_{it['mod']}_{it['stem']}_{abs(hash(tuple(map(tuple, it['points'])))) % 10**9}.json"
+hot = [i for i in load_items() if i["label"] == "hotspot" and i["mod"] == "IR"]
+pk = lambda stem, pts: (stem, tuple(tuple(round(float(v), 1) for v in p) for p in pts))
+by_key = {pk(i["stem"], i["points"]): i for i in hot}
+samples = {x.sample_id: x for x in labelme.load_train(S.ROOT, "IR")}
+groups = sorted({i["group"] for i in hot})
+sents = sorted({i["reason"] for i in hot}); idx = {s: n for n, s in enumerate(sents)}; B = bert_matrix(sents)
+med = {g: max({i["reason"] for i in hot if i["group"] == g}, key=lambda s: np.mean([B[idx[s], idx[i["reason"]]] for i in hot if i["group"] == g])) for g in groups}
+def item_score(it, pred):
+    refs = [j["reason"] for j in hot if j["group"] == it["group"] and j is not it]
+    return max(B[idx[med[pred]], idx[r]] for r in refs)
+panel_item = {}
+for n, k in enumerate(keys):
+    if y[n] == 1:
+        pts = samples[k[0]].shapes[k[1]].points
+        it = by_key.get(pk(k[0], pts))
+        if it is not None: panel_item[n] = it
+print("positive panels linked to a text item:", len(panel_item), "of", int(y.sum()))
+tp_info = {n: (groups.index(it["group"]), item_score(it, json.load(open(cf(it)))["group"]), json.load(open(cf(it)))["group"] == it["group"])
+           for n, it in panel_item.items()}
+ids = {im: j for j, im in enumerate(sorted(set(img)))}; im_of = np.array([ids[i] for i in img])
+def raw_of(sel):
+    per = collections.defaultdict(list)
+    for n in sel:
+        if n in tp_info: per[tp_info[n][0]].append(tp_info[n][1])
+    if len(per) < len(groups): m = {gi: np.mean(v) for gi, v in per.items()}
+    else: m = {gi: np.mean(v) for gi, v in per.items()}
+    vals = [max(m[gi], 1e-3) for gi in range(len(groups)) if gi in m]
+    return len(vals) / sum(1 / v for v in vals), {groups[gi].split("/")[1][:5]: (len(per[gi]), round(float(np.mean(per[gi])), 3)) for gi in sorted(per)}
+def describe(name, sel):
+    raw, d = raw_of(sel); tp = sum(1 for n in sel if n in tp_info)
+    acc = np.mean([tp_info[n][2] for n in sel if n in tp_info])
+    print("%-26s N=%3d TP=%3d  raw %.4f -> TEXT %.4f  VLM group acc on TPs %.3f | %s" % (name, len(sel), tp, raw, np.clip((raw - .3) / .4, 0, 1), acc, d))
+    return raw
+def topn(sc, m, n):
+    ix = np.flatnonzero(m); return set(ix[np.argsort(-sc[ix])[:n]].tolist())
+sub = np.array([k in judge for k in keys]) if "judge" in dir() else None
+feats_ = json.loads((E/"manual_local_hotspots_20261022/augmented/evaluation/official_features.json").read_text())["rows"]
+index = {(r["image"], r["object"]): i for i, r in enumerate(feats_)}
+proto = json.loads((E/"lb_probe_20261023/crossfit/outputs/experiments/crossfit_real_20261023/protocol.json").read_text())["fold_of"]
+jk = sorted(k for k in index if k[0] in proto)
+judge = dict(zip(jk, np.load(E/"crossfit_peer_20261101/oof_native9.npz")["probability"]))
+sub = np.array([k in judge for k in keys]); jp = np.array([judge.get(k, .5) for k in keys])
+lg = lambda a: np.log(np.clip(a, 1e-6, 1-1e-6)/(1-np.clip(a, 1e-6, 1-1e-6)))
+zs = lambda a: (lg(a)-lg(a[sub]).mean())/lg(a[sub]).std()
+ens = zs(jp) + zs(s)
+allp = set(np.flatnonzero(y == 1).tolist())
+print("\n== all train positives (every GT hotspot detected, VLM sentence) ==")
+describe("oracle detection", allp & set(panel_item))
+print("\n== selections on the 834-image subset ==")
+pos_sub = {n for n in allp if sub[n]}
+describe("oracle (subset)", pos_sub & set(panel_item))
+sels = {}
+for N in (240, 335, 420):
+    sels["judge top%d" % N] = topn(jp, sub, N); sels["FT top%d" % N] = topn(s, sub, N); sels["ens top%d" % N] = topn(ens, sub, N)
+    sels["union j|ft %d" % N] = sels["judge top%d" % N] | sels["FT top%d" % N]
+for k, v in sels.items(): describe(k, v)
+# paired image bootstrap: ens vs judge, N=335
+def boot(a, b, reps=500):
+    rng = np.random.default_rng(0); ims = sorted(set(im_of[np.flatnonzero(sub)])); out = []
+    members = collections.defaultdict(list)
+    for n in np.flatnonzero(sub): members[im_of[n]].append(n)
+    fa = collections.defaultdict(list)
+    for _ in range(reps):
+        pick = rng.choice(len(ims), len(ims))
+        pool_ = [n for p in pick for n in members[ims[p]]]
+        sa = [n for n in pool_ if n in a]; sb = [n for n in pool_ if n in b]
+        out.append(raw_of(sa)[0] - raw_of(sb)[0])
+    return np.mean(out), np.quantile(out, [.025, .975]).round(4).tolist()
+print("\nbootstrap raw difference (ens335 - judge335):", boot(sels["ens top335"], sels["judge top335"]))
+print("bootstrap raw difference (FT335 - judge335):", boot(sels["FT top335"], sels["judge top335"]))
+print("bootstrap raw difference (union335 - judge335):", boot(sels["union j|ft 335"], sels["judge top335"]))

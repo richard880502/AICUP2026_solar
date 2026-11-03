@@ -1,0 +1,231 @@
+"""Adds the highest-scoring detector's extra data to a OneJev training set.
+
+Usage:
+    python build_onejev_incremental.py --dataset DIR --holdout-group 16
+
+DIR is a build_onejev_train.py output (train.jsonl plus media/). Reads the
+diverse manifest of the best (hybrid3) detector: 192 + 60 gray and colour
+synthetic hotspots painted on official panels, plus external real hotspot
+boxes (solar_thermal_defects, CSD). Each is turned into the same three-part
+panel tiles and typed questions as the official rows:
+  synthetic  host panel = the official panel holding the added-heat mask;
+             colour versions are restored with the nearest-palette inverse.
+  external   panels come from the #25 IR detector, a panel is positive when
+             a hotspot box covers at least half of it, negative when no box
+             touches it (and, for solar_thermal_defects, no Anomaly or Diode
+             box either).
+Synthetic records whose background lies in the held-out corrected group are
+dropped. Writes DIR/train_plus.jsonl (official + incremental, shuffled).
+"""
+
+import argparse
+import collections
+import json
+import pathlib
+import sys
+
+import cv2
+import numpy as np
+import scipy.spatial
+import shapely.geometry
+
+sys.path.insert(0, "/tmp2/richard/models")
+sys.path.insert(0, "scripts/pipeline")
+sys.path.insert(0, ".")
+import build_onejev_train as T  # noqa: E402
+import onejev_score as S  # noqa: E402
+from panel_crops import image_panels, normalise  # noqa: E402
+from scripts.analysis.eo_crack_cv import nms_contours, predict_one  # noqa: E402
+from scripts.analysis.vlm_tiles import tile  # noqa: E402
+
+from pvdefect.datasets import labelme  # noqa: E402
+from pvdefect.inference.polygon import simplify  # noqa: E402
+
+MANIFEST = pathlib.Path("data/processed/yolo/pixel_balanced_hotspots_20261023/"
+                        "datasets/diverse/manifest.json")
+WEIGHTS = "outputs/checkpoints/IR_f1_640_transplantv6a_flipud/weights/best.pt"
+KIND_TO_TYPE = {"point": "point", "strip": "spread", "block": "spread",
+                "spread": "spread", "area": "area", "whole": "area"}
+_LUT = cv2.applyColorMap(np.arange(256, dtype=np.uint8).reshape(256, 1),
+                         cv2.COLORMAP_INFERNO).reshape(256, 3).astype(np.float32)
+_TREE = scipy.spatial.cKDTree(_LUT)
+
+
+def restore(colour):
+    """Nearest-palette inverse used for the test colour images."""
+    gray = _TREE.query(colour.reshape(-1, 3).astype(np.float32))[1]
+    gray = gray.reshape(colour.shape[:2]).astype(np.uint8)
+    gray[colour.sum(axis=2) < 30] = 0
+    return gray
+
+
+def write_tile(options, gray, polygons, index, name):
+    """Writes one enlarged tile and returns its media info."""
+    crops, contexts, quads, _ = image_panels(gray, polygons)
+    image = tile(gray, quads[index].reshape(4, 2),
+                 (crops[index], contexts[index]), "")
+    image = cv2.resize(image, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
+    directory = options.dataset / "media" / "inc"
+    directory.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(directory / f"{name}.png"), image)
+    return (f"media/inc/{name}.png", image.shape[1], image.shape[0])
+
+
+def synthetic(options, items, mapping, samples, rng):
+    """Rows from the painted synthetic hotspots."""
+    rows, kinds, skipped = [], collections.Counter(), collections.Counter()
+    for number, item in enumerate(items):
+        background = item["background_id"]
+        if item["kind"] in options.exclude_kinds:
+            skipped["excluded kind " + item["kind"]] += 1
+            continue
+        if mapping.get(background) in T.held_groups(options):
+            skipped["held-out background"] += 1
+            continue
+        sample = samples[background]
+        shapes = S.panels_of(sample)
+        polygons = [s.points for _, s in shapes]
+        if len(polygons) < 3:
+            skipped["few panels"] += 1
+            continue
+        mask = cv2.imread(item["mask_path"], 0)
+        raw = cv2.imread(item["image_path"], cv2.IMREAD_COLOR)
+        gray = restore(raw) if item["source"] == "manual_colour" else cv2.cvtColor(
+            raw, cv2.COLOR_BGR2GRAY)
+        if mask is None or gray.shape != mask.shape:
+            skipped["bad mask"] += 1
+            continue
+        overlaps = []
+        for _, shape in shapes:
+            canvas = np.zeros(mask.shape, np.uint8)
+            cv2.fillPoly(canvas, [np.round(np.asarray(shape.points)).astype(np.int32)], 1)
+            overlaps.append(int(((mask > 0) & (canvas > 0)).sum()))
+        host = int(np.argmax(overlaps))
+        if overlaps[host] == 0:
+            skipped["mask outside panels"] += 1
+            continue
+        normalised = normalise(gray)
+        kind = KIND_TO_TYPE.get(item["kind"], "spread")
+        kinds[item["kind"]] += 1
+        group = int(mapping.get(background, -2))
+        others = [j for j, (_, s) in enumerate(shapes)
+                  if j != host and s.label != "hotspot"]
+        negatives = [others[i] for i in rng.permutation(len(others))[:2]]
+        for j, label in [(host, 1)] + [(j, 0) for j in negatives]:
+            name = f"syn{number}_{item['source']}_{j}"
+            info = write_tile(options, normalised, polygons, j, name)
+            panel = {"image": f"syn_{background}_{item['source']}", "object": j,
+                     "group": group}
+            rows.append(T.row(panel, item["source"], info, T.HOT,
+                              {"yes": float(label), "no": 1.0 - label}, "train"))
+            if label:
+                rows.append(T.row(panel, item["source"], info, T.KIND,
+                                  {kind: 1.0}, "train"))
+    print("synthetic:", len(rows), "rows; kinds", dict(kinds), "skipped",
+          dict(skipped), flush=True)
+    return rows
+
+
+def boxes_of(path, size, keep=None):
+    """Pixel boxes (x0, y0, x1, y1) from a YOLO label file."""
+    width, height = size
+    found = []
+    if path and pathlib.Path(path).exists():
+        for line in pathlib.Path(path).read_text().split("\n"):
+            values = line.split()
+            if len(values) >= 5 and (keep is None or int(values[0]) in keep):
+                cx, cy, w, h = (float(v) for v in values[1:5])
+                found.append((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2))
+    return [shapely.geometry.box(a * width, b * height, c * width, d * height)
+            for a, b, c, d in found]
+
+
+def external(options, items, model, rng):
+    """Rows from the external real hotspot boxes."""
+    rows, counts, per_source = [], collections.Counter(), collections.Counter()
+    for number, item in enumerate(items):
+        raw = cv2.imread(item["image_path"], 0)
+        if raw is None:
+            continue
+        result = predict_one(model, item["image_path"], imgsz=640, conf=0.01,
+                             retina_masks=True, verbose=False, device="cpu")
+        contours = nms_contours(result, model.names, {"solar_panel": 0.5})
+        polygons = [np.asarray(simplify(c, 0.02)) for c in contours.get("solar_panel", [])
+                    if len(c) >= 3]
+        polygons = [p for p in polygons if cv2.contourArea(p.astype(np.float32)) >= 150]
+        height, width = raw.shape
+        hot = boxes_of(item["label"], (width, height))
+        if len(polygons) < 3 or not hot:
+            counts["skipped image"] += 1
+            continue
+        other = []
+        if item["source"] == "external":
+            original = pathlib.Path(item["image_path"]).parent.parent / "labels" / (
+                pathlib.Path(item["image_path"]).stem + ".txt")
+            other = boxes_of(original, (width, height), keep={0, 1})
+        positives, negatives = [], []
+        for j, polygon in enumerate(polygons):
+            shape = shapely.geometry.Polygon(polygon)
+            if not shape.is_valid:
+                shape = shape.buffer(0)
+            fractions = [shape.intersection(b).area / max(b.area, 1e-6) for b in hot]
+            touched = any(shape.intersection(b).area > 0 for b in hot + other)
+            if max(fractions) >= 0.5:
+                positives.append(j)
+            elif not touched:
+                negatives.append(j)
+        if not positives or per_source[item["source"]] >= options.external_cap:
+            continue
+        negatives = [negatives[i] for i in rng.permutation(len(negatives))[:3 * len(positives)]]
+        per_source[item["source"]] += len(positives)
+        for variant in ("plain", "inferno"):
+            source = T.round_trip(raw) if variant == "inferno" else raw
+            gray = normalise(source)
+            for j, label in [(j, 1) for j in positives] + [(j, 0) for j in negatives]:
+                name = f"ext{number}_{item['source']}_{variant}_{j}"
+                info = write_tile(options, gray, polygons, j, name)
+                panel = {"image": f"ext_{item['source']}_{number}", "object": j,
+                         "group": -3}
+                rows.append(T.row(panel, variant, info, T.HOT,
+                                  {"yes": float(label), "no": 1.0 - label}, "train"))
+        counts["used image"] += 1
+    print("external rows:", len(rows), dict(counts), "positive panels per source",
+          dict(per_source), flush=True)
+    return rows
+
+
+def main():
+    """Appends the incremental rows to a shuffled train_plus.jsonl."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", type=pathlib.Path, required=True)
+    parser.add_argument("--holdout-group", type=int, default=-1)
+    parser.add_argument("--holdout-groups", type=int, nargs="+")
+    parser.add_argument("--external-cap", type=int, default=250)
+    parser.add_argument("--exclude-kinds", nargs="*", default=["point"])
+    parser.add_argument("--seed", type=int, default=0)
+    options = parser.parse_args()
+    rng = np.random.default_rng(options.seed + 7)
+    manifest = json.loads(MANIFEST.read_text())
+    items = manifest["train"] + manifest["valid"]
+    mapping = {p["image"]: p["group"] for p in json.loads(pathlib.Path(
+        "outputs/experiments/onejev_ab_20261102/all_panels.json").read_text())}
+    samples = {s.sample_id: s for s in labelme.load_train(S.ROOT, "IR")}
+    from ultralytics import YOLO  # pylint: disable=import-outside-toplevel
+    model = YOLO(WEIGHTS)
+    rows = synthetic(options, [i for i in items if i["source"].startswith("manual")],
+                     mapping, samples, rng)
+    rows += external(options, [i for i in items if i["source"] in ("external", "csd")],
+                     model, rng)
+    official = [json.loads(line) for line in
+                (options.dataset / "train.jsonl").read_text().splitlines()]
+    combined = official + rows
+    order = rng.permutation(len(combined))
+    (options.dataset / "train_plus.jsonl").write_text(
+        "\n".join(json.dumps(combined[i]) for i in order) + "\n")
+    print("train_plus rows: official %d + incremental %d = %d; yes-targets: %d" % (
+        len(official), len(rows), len(combined),
+        sum(r["target"].get("yes", 0) == 1 for r in combined if r["question"]["type"] == "noul")))
+
+
+if __name__ == "__main__":
+    main()

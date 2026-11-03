@@ -1,0 +1,260 @@
+"""Scores official IR panels with OneJev: panel tile alone, or full image + tile.
+
+Usage:
+    python onejev_score.py sample --output DIR --positives 300 --negatives 900
+    python onejev_score.py score  --output DIR --mode tile|full+tile \
+        --api http://127.0.0.1:8777 [--all]
+    python onejev_score.py report --output DIR
+
+`sample` fixes a panel list (positives plus half same-image, half random
+negatives, seed 0). `score` renders each panel exactly like vlm_tiles.tile
+(blank header) and asks OneJev for the yes probability, appending one JSON
+line per panel so a rerun resumes. `--all` scores every official panel.
+In `full+tile` mode the whole contrast-normalised thermal image is the first
+picture (identical for every panel of that image) and the tile the second.
+No test image is used.
+"""
+
+import argparse
+import base64
+import collections
+import concurrent.futures
+import json
+import pathlib
+import sys
+import threading
+
+import cv2
+import numpy as np
+
+sys.path.insert(0, "scripts/pipeline")
+sys.path.insert(0, ".")
+from panel_crops import image_panels, normalise  # noqa: E402
+from scripts.analysis import peer_study_common  # noqa: E402
+from scripts.analysis import vlm_auto  # noqa: E402
+from scripts.analysis.vlm_tiles import tile  # noqa: E402
+
+from pvdefect.datasets import labelme  # noqa: E402
+
+ROOT = "data/raw/9_16_train_set/train"
+
+
+def panels_of(sample):
+    """(object index, shape) of the panels the tile code accepts."""
+    return [(i, s) for i, s in enumerate(sample.shapes)
+            if s.label in ("solar_panel", "hotspot")
+            and cv2.contourArea(np.asarray(s.points, np.float32)) >= 150]
+
+
+def png(image, scale):
+    """Data URL of an enlarged bicubic PNG."""
+    if scale != 1:
+        image = cv2.resize(image, None, fx=scale, fy=scale,
+                           interpolation=cv2.INTER_CUBIC)
+    return "data:image/png;base64," + base64.b64encode(
+        cv2.imencode(".png", image)[1].tobytes()).decode()
+
+
+def make_sample(options):
+    """Fixed positives plus hard and random negatives."""
+    mapping, _ = peer_study_common.corrected_groups()
+    pool = []
+    for sample in labelme.load_train(ROOT, "IR"):
+        hot_image = any(s.label == "hotspot" for s in sample.shapes)
+        for index, shape in panels_of(sample):
+            pool.append({"image": sample.sample_id, "object": index,
+                         "label": int(shape.label == "hotspot"),
+                         "hot_image": hot_image,
+                         "group": int(mapping[sample.sample_id])})
+    rng = np.random.default_rng(0)
+    positives = [p for p in pool if p["label"]]
+    hard = [p for p in pool if not p["label"] and p["hot_image"]]
+    easy = [p for p in pool if not p["label"] and not p["hot_image"]]
+    chosen = (
+        [positives[i] for i in rng.permutation(len(positives))[:options.positives]]
+        + [hard[i] for i in rng.permutation(len(hard))[:options.negatives // 2]]
+        + [easy[i] for i in rng.permutation(len(easy))[:options.negatives // 2]])
+    options.output.mkdir(parents=True, exist_ok=True)
+    (options.output / "sample.json").write_text(json.dumps(chosen))
+    (options.output / "all_panels.json").write_text(json.dumps(pool))
+    print("sample", len(chosen), "positives", sum(p["label"] for p in chosen),
+          "of pool", len(pool))
+
+
+def ask(api, mode, full, tile_url, criteria=False):
+    """One typed yes/no question; the first picture is the full image."""
+    definition = vlm_auto.CRITERION.rsplit("\n", 1)[0]
+    if mode == "tile":
+        state = {"task": definition, "screen": "<image:1>"}
+        media = [{"type": "image", "data": tile_url}]
+    else:
+        state = {"task": definition + "\nThe first picture is the whole "
+                 "thermal image the panel belongs to (for context: how many "
+                 "panels are warm, whether a whole array is uniformly warm). "
+                 "The second picture is the panel view described above.",
+                 "full_image": "<image:1>", "panel_view": "<image:2>"}
+        media = [{"type": "image", "data": full},
+                 {"type": "image", "data": tile_url}]
+    import requests
+    question = {"type": "noul",
+                "instructions": "The outlined panel is a hotspot panel"}
+    if criteria:
+        question["criteria"] = {
+            "true": "The outlined panel is a hotspot panel.",
+            "false": "The outlined panel is not a hotspot panel."}
+    body = {"state": state, "media": media, "questions": {"hotspot": question}}
+    response = requests.post(api + "/v1/systemone", json=body, timeout=600)
+    response.raise_for_status()
+    return float(response.json()["answers"]["hotspot"]["noul"])
+
+
+def score(options):
+    """Resumable scoring, grouped by image so the full picture is reused."""
+    wanted = json.loads((options.output / (
+        "all_panels.json" if options.all else "sample.json")).read_text())
+    if options.group is not None:
+        wanted = [p for p in wanted if p["group"] == options.group]
+    if options.groups:
+        wanted = [p for p in wanted if p["group"] in set(options.groups)]
+    path = options.output / (f"scores_{options.mode}"
+                             f"{'_all' if options.all else ''}{options.tag}.jsonl")
+    done = set()
+    if path.exists():
+        for line in path.read_text().splitlines():
+            row = json.loads(line)
+            done.add((row["image"], row["object"]))
+    by_image = collections.defaultdict(list)
+    for p in wanted:
+        if (p["image"], p["object"]) not in done:
+            by_image[p["image"]].append(p)
+    samples = {s.sample_id: s for s in labelme.load_train(ROOT, "IR")}
+    lock, count = threading.Lock(), [len(done)]
+
+    def work(name):
+        sample = samples[name]
+        shapes = panels_of(sample)
+        gray = normalise(cv2.imread(str(sample.image_path), 0))
+        crops, contexts, quads, _ = image_panels(gray, [s.points for _, s in shapes])
+        slot = {index: j for j, (index, _) in enumerate(shapes)}
+        full = png(cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR), 1.5)
+        lines = []
+        for p in by_image[name]:
+            j = slot[p["object"]]
+            image = tile(gray, quads[j].reshape(4, 2),
+                         (crops[j], contexts[j]), "")
+            value = ask(options.api, options.mode, full, png(image, 2),
+                        options.criteria)
+            lines.append(json.dumps({"image": name, "object": p["object"],
+                                     "label": p["label"], "group": p["group"],
+                                     "p": value}))
+        with lock:
+            with path.open("a") as handle:
+                handle.write("\n".join(lines) + "\n")
+            count[0] += len(lines)
+            print("SCORED", count[0], len(wanted), flush=True)
+
+    with concurrent.futures.ThreadPoolExecutor(options.workers) as pool:
+        list(pool.map(work, sorted(by_image)))
+
+
+def score_test(options):
+    """Scores every unique test panel of a submission, tile only, resumable."""
+    best = json.loads(pathlib.Path(options.submission).read_text())
+    colour = set(json.loads(pathlib.Path(
+        "outputs/experiments/test_IR_false_colour_images.json").read_text()))
+    path = options.output / f"scores_test_tile{options.tag}.jsonl"
+    done = set()
+    if path.exists():
+        for line in path.read_text().splitlines():
+            row = json.loads(line)
+            done.add((row["image"], row["object"]))
+    keys = sorted(k for k in best if "/IR/" in k)
+    lock, count = threading.Lock(), [len(done)]
+
+    def work(key):
+        items = [(i, o) for i, o in enumerate(best[key])
+                 if o["label"] == "solar_panel" and len(o["points"]) >= 3
+                 and cv2.contourArea(np.asarray(o["points"], np.float32)) >= 150]
+        if not items or all((key, i) in done for i, _ in items):
+            return
+        gray = normalise(cv2.imread("data/processed/test_ir_gray/" + key, 0))
+        crops, contexts, quads, _ = image_panels(
+            gray, [o["points"] for _, o in items])
+        lines = []
+        for j, (index, _) in enumerate(items):
+            if (key, index) in done:
+                continue
+            image = tile(gray, quads[j].reshape(4, 2),
+                         (crops[j], contexts[j]), "")
+            value = ask(options.api, "tile", None, png(image, 2),
+                        options.criteria)
+            lines.append(json.dumps({
+                "image": key, "object": index, "p": value,
+                "domain": "colour" if key in colour else "gray"}))
+        with lock:
+            with path.open("a") as handle:
+                handle.write("\n".join(lines) + "\n")
+            count[0] += len(lines)
+            print("SCORED_TEST", count[0], flush=True)
+
+    options.output.mkdir(parents=True, exist_ok=True)
+    with concurrent.futures.ThreadPoolExecutor(options.workers) as pool:
+        list(pool.map(work, keys))
+
+
+def report(options):
+    """AUROC, AP and group bootstrap per scored mode on the common panels."""
+    import sklearn.metrics
+    tables = {}
+    for mode in ("tile", "full+tile"):
+        path = options.output / f"scores_{mode}.jsonl"
+        if path.exists():
+            tables[mode] = {(r["image"], r["object"]): r for r in
+                            map(json.loads, path.read_text().splitlines())}
+    common = sorted(set.intersection(*[set(t) for t in tables.values()]))
+    labels = np.array([tables[next(iter(tables))][k]["label"] for k in common])
+    groups = np.array([tables[next(iter(tables))][k]["group"] for k in common])
+    rng = np.random.default_rng(0)
+    members = [np.flatnonzero(groups == g) for g in np.unique(groups)]
+    scores = {m: np.array([t[k]["p"] for k in common]) for m, t in tables.items()}
+    for mode, value in scores.items():
+        print("%-10s panels %d positives %d AUROC %.4f AP %.4f" % (
+            mode, len(common), labels.sum(),
+            sklearn.metrics.roc_auc_score(labels, value),
+            sklearn.metrics.average_precision_score(labels, value)))
+    if len(scores) == 2:
+        a, b = scores["tile"], scores["full+tile"]
+        deltas = []
+        for _ in range(1999):
+            pick = np.concatenate([members[i] for i in rng.integers(len(members), size=len(members))])
+            if 0 < labels[pick].sum() < len(pick):
+                deltas.append(sklearn.metrics.roc_auc_score(labels[pick], b[pick])
+                              - sklearn.metrics.roc_auc_score(labels[pick], a[pick]))
+        print("AUROC full+tile minus tile: %+.4f  95%% group bootstrap %s  positive %.2f" % (
+            sklearn.metrics.roc_auc_score(labels, b) - sklearn.metrics.roc_auc_score(labels, a),
+            np.quantile(deltas, [0.025, 0.975]).round(4).tolist(),
+            float((np.array(deltas) > 0).mean())))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["sample", "score", "report", "test"])
+    parser.add_argument("--output", type=pathlib.Path, required=True)
+    parser.add_argument("--mode", choices=["tile", "full+tile"], default="tile")
+    parser.add_argument("--api", default="http://127.0.0.1:8777")
+    parser.add_argument("--all", action="store_true")
+    parser.add_argument("--group", type=int)
+    parser.add_argument("--groups", type=int, nargs="+")
+    parser.add_argument("--tag", default="")
+    parser.add_argument("--criteria", action="store_true")
+    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--submission", default="outputs/submissions/best/current.json")
+    parser.add_argument("--positives", type=int, default=300)
+    parser.add_argument("--negatives", type=int, default=900)
+    options = parser.parse_args()
+    {"sample": make_sample, "score": score, "report": report,
+     "test": score_test}[options.command](options)
+
+
+if __name__ == "__main__":
+    main()

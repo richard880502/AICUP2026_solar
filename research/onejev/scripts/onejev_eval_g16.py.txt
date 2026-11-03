@@ -1,0 +1,148 @@
+"""Held-out scene group evaluation: zero-shot, fine-tuned, judge and ensembles.
+
+Usage:
+    python onejev_eval_g16.py --finetuned scores_tile_all_ft_g16.jsonl
+
+Compares, on the panels of the held-out corrected scene group (never seen in
+fine-tuning), OneJev zero-shot, OneJev fine-tuned, the hybrid3 nine-feature
+cross-fit judge's out-of-fold probabilities, and equal-weight ensembles
+(rank average and standardized-logit average, no fitted weights). The judge
+exists only for the 834 cross-fit images, so ensembles use that subset. A
+weight sweep is printed as a sensitivity curve, not as a selected model.
+Uncertainty resamples images. No test image or label is used.
+"""
+
+import argparse
+import json
+import pathlib
+
+import numpy as np
+import scipy.stats
+import sklearn.metrics
+
+E = pathlib.Path("outputs/experiments")
+
+
+def read_scores(path):
+    """{(image, object): probability}."""
+    return {(r["image"], r["object"]): r["p"]
+            for r in map(json.loads, pathlib.Path(path).read_text().splitlines())}
+
+
+def best_f1(labels, scores):
+    """Best F1 over thresholds and the number of panels selected."""
+    order = np.argsort(-scores)
+    hits = np.cumsum(labels[order])
+    f1 = 2 * hits / (np.arange(1, len(labels) + 1) + labels.sum())
+    k = int(f1.argmax())
+    return float(f1[k]), k + 1, float(hits[k] / (k + 1)), float(hits[k] / labels.sum())
+
+
+def precision_at_positives(labels, scores):
+    """Precision among the top-k panels, k equal to the positive count."""
+    order = np.argsort(-scores)[:int(labels.sum())]
+    return float(labels[order].mean())
+
+
+def top_one_hit(images, labels, scores):
+    """Share of hotspot images whose highest-scored panel is a hotspot."""
+    hit = total = 0
+    for image in np.unique(images):
+        mask = images == image
+        if labels[mask].any():
+            total += 1
+            hit += labels[mask][np.argmax(scores[mask])]
+    return hit / total
+
+
+def summarize(name, images, labels, scores):
+    """One printed line of metrics."""
+    f1, count, precision, recall = best_f1(labels, scores)
+    print("%-34s AUROC %.4f AP %.4f  bestF1 %.3f (n=%d P %.3f R %.3f)  P@k %.3f  top1 %.2f" % (
+        name, sklearn.metrics.roc_auc_score(labels, scores),
+        sklearn.metrics.average_precision_score(labels, scores), f1, count,
+        precision, recall, precision_at_positives(labels, scores),
+        top_one_hit(images, labels, scores)))
+
+
+def logit(p):
+    """Clipped log-odds."""
+    p = np.clip(p, 1e-6, 1 - 1e-6)
+    return np.log(p / (1 - p))
+
+
+def standardized(p):
+    """Z-scored logits."""
+    z = logit(p)
+    return (z - z.mean()) / z.std()
+
+
+def ranks(p):
+    """Percentile ranks in (0, 1)."""
+    return (scipy.stats.rankdata(p) - 0.5) / len(p)
+
+
+def main():
+    """Prints the comparison tables."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--finetuned", type=pathlib.Path, required=True)
+    parser.add_argument("--group", type=int, default=16)
+    options = parser.parse_args()
+    pool = json.loads((E / "onejev_ab_20261102/all_panels.json").read_text())
+    held = {(p["image"], p["object"]): p for p in pool
+            if p["group"] == options.group}
+    zero = read_scores(E / "onejev_ab_20261102/scores_tile_all.jsonl")
+    tuned = read_scores(options.finetuned)
+    keys = sorted(k for k in held if k in tuned and k in zero)
+    images = np.array([k[0] for k in keys])
+    labels = np.array([held[k]["label"] for k in keys])
+    z0 = np.array([zero[k] for k in keys])
+    z1 = np.array([tuned[k] for k in keys])
+    print("held group %d: scored panels %d of %d, positives %d, images %d" % (
+        options.group, len(keys), len(held), labels.sum(), len(set(images))))
+    summarize("OneJev zero-shot", images, labels, z0)
+    summarize("OneJev fine-tuned", images, labels, z1)
+    features = json.loads((E / "manual_local_hotspots_20261022/augmented/"
+                           "evaluation/official_features.json").read_text())["rows"]
+    index = {(r["image"], r["object"]): i for i, r in enumerate(features)}
+    proto = json.loads((E / "lb_probe_20261023/crossfit/outputs/experiments/"
+                        "crossfit_real_20261023/protocol.json").read_text())["fold_of"]
+    judge_keys = sorted(k for k in index if k[0] in proto)
+    judge = dict(zip(judge_keys, np.load(
+        E / "crossfit_peer_20261101/oof_native9.npz")["probability"]))
+    sub = [i for i, k in enumerate(keys) if k in judge]
+    images, labels = images[sub], labels[sub]
+    z0, z1 = z0[sub], z1[sub]
+    judge_p = np.array([judge[keys[i]] for i in sub])
+    print("\nsubset with the cross-fit judge OOF: panels %d positives %d images %d" % (
+        len(sub), labels.sum(), len(set(images))))
+    summarize("OneJev zero-shot", images, labels, z0)
+    summarize("OneJev fine-tuned", images, labels, z1)
+    summarize("9-feature cross-fit judge (OOF)", images, labels, judge_p)
+    for name, a in (("zero-shot", z0), ("fine-tuned", z1)):
+        summarize(f"judge + {name} (rank avg)", images, labels,
+                  ranks(judge_p) + ranks(a))
+        summarize(f"judge + {name} (z-logit avg)", images, labels,
+                  standardized(judge_p) + standardized(a))
+    print("\nweight sweep on fine-tuned (z-logit): w * fine-tuned + (1-w) * judge")
+    for w in (0, 0.25, 0.5, 0.75, 1):
+        summarize("  w=%.2f" % w, images, labels,
+                  w * standardized(z1) + (1 - w) * standardized(judge_p))
+    rng = np.random.default_rng(0)
+    members = [np.flatnonzero(images == u) for u in np.unique(images)]
+    base, combo = judge_p, standardized(judge_p) + standardized(z1)
+    deltas_auc, deltas_ap = [], []
+    for _ in range(999):
+        pick = np.concatenate([members[i] for i in rng.integers(len(members), size=len(members))])
+        if 0 < labels[pick].sum() < len(pick):
+            deltas_auc.append(sklearn.metrics.roc_auc_score(labels[pick], combo[pick])
+                              - sklearn.metrics.roc_auc_score(labels[pick], base[pick]))
+            deltas_ap.append(sklearn.metrics.average_precision_score(labels[pick], combo[pick])
+                             - sklearn.metrics.average_precision_score(labels[pick], base[pick]))
+    print("\nensemble (z-logit avg) minus judge alone, image bootstrap:")
+    print("  AUROC %+.4f 95%% %s" % (np.mean(deltas_auc), np.quantile(deltas_auc, [.025, .975]).round(4).tolist()))
+    print("  AP    %+.4f 95%% %s" % (np.mean(deltas_ap), np.quantile(deltas_ap, [.025, .975]).round(4).tolist()))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,120 @@
+"""Builds a display-only submission whose IR hotspots are OneJev's selection.
+
+Usage:
+    python build_onejev_candidate.py --train-scores TRAIN.jsonl \
+        --test-scores TEST.jsonl --base outputs/submissions/best/current.json \
+        --output OUT.json
+
+The threshold maximizes F1 over every official train panel (full prevalence),
+then is applied to the unique test panels. IR panels, EO objects and every
+label other than hotspot are copied from the base; each selected panel gets a
+hotspot twin with the base's modal reason. The file is for the comparison page
+only: no calibration on test, no official score, not a submission candidate.
+"""
+
+import argparse
+import collections
+import json
+import pathlib
+
+import numpy as np
+
+
+def read_lines(path):
+    """JSON lines, skipping a last line that is still being written."""
+    rows = []
+    for line in path.read_text().splitlines():
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return rows
+
+
+def best_threshold(labels, scores):
+    """F1-optimal probability cut over all train panels."""
+    order = np.argsort(-scores)
+    sorted_labels = labels[order]
+    true_positive = np.cumsum(sorted_labels)
+    counts = np.arange(1, len(labels) + 1)
+    f1 = 2 * true_positive / (counts + labels.sum())
+    best = int(np.argmax(f1))
+    return float(scores[order][best]), float(f1[best]), int(best + 1), float(
+        true_positive[best] / counts[best]), float(
+        true_positive[best] / labels.sum())
+
+
+def main():
+    """Prints selection statistics and writes the display-only JSON."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--train-scores", type=pathlib.Path, required=True)
+    parser.add_argument("--test-scores", type=pathlib.Path, required=True)
+    parser.add_argument("--base", type=pathlib.Path, required=True)
+    parser.add_argument("--output", type=pathlib.Path, required=True)
+    parser.add_argument("--only-scored", action="store_true",
+                        help="keep only IR images with test scores")
+    parser.add_argument("--trimmed-base", type=pathlib.Path)
+    options = parser.parse_args()
+    train = read_lines(options.train_scores)
+    labels = np.array([r["label"] for r in train])
+    scores = np.array([r["p"] for r in train])
+    threshold, f1, selected_count, precision, recall = best_threshold(
+        labels, scores)
+    print("train panels %d positives %d: F1-optimal threshold %.4f -> select "
+          "%d (%.2f%%) precision %.3f recall %.3f F1 %.3f" % (
+              len(train), labels.sum(), threshold, selected_count,
+              100 * selected_count / len(train), precision, recall, f1))
+    test = read_lines(options.test_scores)
+    chosen = {(r["image"], r["object"]) for r in test if r["p"] >= threshold}
+    base = json.loads(options.base.read_text())
+    modal = collections.Counter(
+        o["reason"] for objects in base.values() for o in objects
+        if o["label"] == "hotspot").most_common(1)[0][0]
+    base_hot = {(key, json.dumps(o["points"])) for key, objects in base.items()
+                if "/IR/" in key for o in objects if o["label"] == "hotspot"}
+    output, selected_polygons = {}, set()
+    stats = collections.Counter()
+    domain_of = {r["image"]: r["domain"] for r in test}
+    trimmed = {}
+    for key, objects in base.items():
+        if "/IR/" not in key:
+            if not options.only_scored:
+                output[key] = objects
+            continue
+        if options.only_scored and key not in domain_of:
+            continue
+        trimmed[key] = objects
+        panels = [o for o in objects if o["label"] == "solar_panel"]
+        twins = []
+        for index, item in enumerate(objects):
+            if (key, index) in chosen and item["label"] == "solar_panel":
+                twins.append({"label": "hotspot", "points": item["points"],
+                              "reason": modal})
+                selected_polygons.add((key, json.dumps(item["points"])))
+                stats[domain_of.get(key, "gray")] += 1
+        output[key] = panels + twins
+    options.output.write_text(json.dumps(output, ensure_ascii=False),
+                              encoding="utf-8")
+    if options.trimmed_base:
+        options.trimmed_base.write_text(json.dumps(trimmed, ensure_ascii=False),
+                                        encoding="utf-8")
+    print("images in output:", sum("/IR/" in k for k in output))
+    overlap = len(selected_polygons & base_hot)
+    print("test panels %d: OneJev selects %d (gray %d, colour %d); base best "
+          "selects %d; overlap %d" % (
+              len(test), len(selected_polygons), stats["gray"],
+              stats["colour"], len(base_hot), overlap))
+    for domain in ("gray", "colour"):
+        values = np.array([r["p"] for r in test if r["domain"] == domain])
+        print("test %-6s panels %6d  p quantiles 50/90/99: %s  >=thr %.2f%%" % (
+            domain, len(values),
+            np.quantile(values, [.5, .9, .99]).round(4).tolist(),
+            100 * (values >= threshold).mean()))
+    train_values = scores
+    print("train all  panels %6d  p quantiles 50/90/99: %s  >=thr %.2f%%" % (
+        len(train_values), np.quantile(train_values, [.5, .9, .99]).round(4).tolist(),
+        100 * (train_values >= threshold).mean()))
+
+
+if __name__ == "__main__":
+    main()

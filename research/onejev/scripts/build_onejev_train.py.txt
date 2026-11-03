@@ -1,0 +1,210 @@
+"""Builds OneJev LoRA training data with one scene group held out.
+
+Usage:
+    python build_onejev_train.py --holdout-group 16 --output DIR
+
+Panels come from the official IR train images. Every image of the held-out
+corrected scene group is excluded from training and written as an eval file.
+Positives are capped per scene group, negatives are same-image (hard) plus
+random panels with the largest scene capped, and each panel is rendered twice:
+plain gray and an INFERNO / JPEG / palette-inverse round trip (the way the
+test colour images are restored). Rows use the exact state and question text
+of inference, with one extra four-way "heat pattern" question on positives
+and a quarter of the negatives. Tiles are the three-part panel views of
+vlm_tiles, enlarged twice. No test image is used.
+"""
+
+import argparse
+import collections
+import json
+import pathlib
+import sys
+
+import cv2
+import numpy as np
+
+sys.path.insert(0, "/tmp2/richard/models")
+sys.path.insert(0, "scripts/pipeline")
+sys.path.insert(0, ".")
+import onejev_score as S  # noqa: E402
+from make_transplant import hotspot_type  # noqa: E402
+from panel_crops import image_panels, normalise  # noqa: E402
+from scripts.analysis import vlm_auto  # noqa: E402
+from scripts.analysis.evaluate_area_warmth import round_trip  # noqa: E402
+from scripts.analysis.vlm_tiles import tile  # noqa: E402
+
+from pvdefect.datasets import labelme  # noqa: E402
+
+DEFINITION = vlm_auto.CRITERION.rsplit("\n", 1)[0]
+STATE = {"task": DEFINITION, "screen": "<image:1>"}
+HOT = {"type": "noul", "instructions": "The outlined panel is a hotspot panel",
+       "criteria": {"true": "The outlined panel is a hotspot panel.",
+                    "false": "The outlined panel is not a hotspot panel."}}
+KIND = {"type": "choice",
+        "instructions": "What heat pattern does the outlined panel show?",
+        "criteria": {
+            "none": "No hotspot: the panel looks like its neighbours.",
+            "point": "A small round local hot spot.",
+            "spread": "A vertical strip or block of cells that is hotter.",
+            "area": "The whole panel is clearly hotter than its neighbours."}}
+
+
+def held_groups(options):
+    """Held-out corrected scene groups."""
+    return set(options.holdout_groups or [options.holdout_group])
+
+
+def choose(pool, options):
+    """Group-capped positives, hard plus random negatives, group 14 capped."""
+    rng = np.random.default_rng(options.seed)
+    train = [p for p in pool if p["group"] not in held_groups(options)]
+    by_group = collections.defaultdict(list)
+    for p in train:
+        if p["label"]:
+            by_group[p["group"]].append(p)
+    positives = []
+    for group, items in sorted(by_group.items()):
+        order = rng.permutation(len(items))[:options.cap_positives]
+        positives += [items[i] for i in order]
+    chosen_images = {p["image"] for p in positives}
+    negatives_by_image = collections.defaultdict(list)
+    easy = []
+    for p in train:
+        if not p["label"]:
+            negatives_by_image[p["image"]].append(p)
+            easy.append(p)
+    hard = []
+    for image in sorted(chosen_images):
+        items = negatives_by_image[image]
+        hard += [items[i] for i in rng.permutation(len(items))[:3]]
+    pick = rng.permutation(len(easy))[:options.random_negatives]
+    negatives = hard + [easy[i] for i in pick]
+    seen, unique = set(), []
+    for p in negatives:
+        key = (p["image"], p["object"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(p)
+    counts = collections.Counter(p["group"] for p in unique)
+    biggest = counts.most_common(1)[0][0]
+    limit = int(0.25 * len(unique))
+    kept, used = [], 0
+    for p in unique:
+        if p["group"] == biggest:
+            used += 1
+            if used > limit:
+                continue
+        kept.append(p)
+    return positives, kept
+
+
+def render(options, samples, wanted, variants, out_dir, tag):
+    """Writes tiles and returns {(image, object, variant): (path, w, h, type)}."""
+    by_image = collections.defaultdict(list)
+    for p in wanted:
+        by_image[p["image"]].append(p)
+    media = pathlib.Path(options.output) / "media" / tag
+    media.mkdir(parents=True, exist_ok=True)
+    done = {}
+    for number, (name, items) in enumerate(sorted(by_image.items()), 1):
+        sample = samples[name]
+        shapes = S.panels_of(sample)
+        slot = {index: j for j, (index, _) in enumerate(shapes)}
+        raw = cv2.imread(str(sample.image_path), 0)
+        kinds = {}
+        for p in items:
+            if p["label"]:
+                shape = sample.shapes[p["object"]]
+                kinds[p["object"]] = hotspot_type(
+                    raw, [s for _, s in shapes], shape)
+        for variant in variants:
+            source = round_trip(raw) if variant == "inferno" else raw
+            gray = normalise(source)
+            crops, contexts, quads, _ = image_panels(
+                gray, [s.points for _, s in shapes])
+            for p in items:
+                j = slot[p["object"]]
+                image = tile(gray, quads[j].reshape(4, 2),
+                             (crops[j], contexts[j]), "")
+                image = cv2.resize(image, None, fx=2, fy=2,
+                                   interpolation=cv2.INTER_CUBIC)
+                file = f"{p['image']}_{p['object']}_{variant}.png"
+                cv2.imwrite(str(media / file), image)
+                done[(p["image"], p["object"], variant)] = (
+                    f"media/{tag}/{file}", image.shape[1], image.shape[0],
+                    kinds.get(p["object"], "none"))
+        if number % 100 == 0:
+            print("RENDER", tag, number, len(by_image), flush=True)
+    return done
+
+
+def row(p, variant, info, question, target, split):
+    """One unified training row."""
+    return {"id": f"{p['image']}/{p['object']}/{variant}/{question['type']}",
+            "source": "solar_ir", "task": "hotspot", "split": split,
+            "license": "competition data", "teacher": None,
+            "state": STATE, "question": question, "target": target,
+            "media": [{"type": "image", "path": info[0], "w": info[1],
+                       "h": info[2]}],
+            "meta": {"image": p["image"], "object": p["object"],
+                     "group": p["group"], "variant": variant}}
+
+
+def main():
+    """Selects panels, renders tiles and writes train and eval JSONL."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--holdout-group", type=int, default=-1)
+    parser.add_argument("--holdout-groups", type=int, nargs="+")
+    parser.add_argument("--output", type=pathlib.Path, required=True)
+    parser.add_argument("--pool", type=pathlib.Path, default=pathlib.Path(
+        "outputs/experiments/onejev_ab_20261102/all_panels.json"))
+    parser.add_argument("--cap-positives", type=int, default=70)
+    parser.add_argument("--random-negatives", type=int, default=600)
+    parser.add_argument("--eval-negatives", type=int, default=300)
+    parser.add_argument("--seed", type=int, default=0)
+    options = parser.parse_args()
+    options.output.mkdir(parents=True, exist_ok=True)
+    pool = json.loads(options.pool.read_text())
+    positives, negatives = choose(pool, options)
+    samples = {s.sample_id: s for s in labelme.load_train(S.ROOT, "IR")}
+    wanted = positives + negatives
+    print("train panels: positives %d (groups %s) negatives %d" % (
+        len(positives), dict(collections.Counter(p["group"] for p in positives)),
+        len(negatives)), flush=True)
+    done = render(options, samples, wanted, ("plain", "inferno"),
+                  options.output, "train")
+    rng = np.random.default_rng(options.seed + 1)
+    rows = []
+    kind_negative = {(p["image"], p["object"]) for i, p in enumerate(negatives)
+                     if i % 4 == 0}
+    for p in wanted:
+        for variant in ("plain", "inferno"):
+            info = done[(p["image"], p["object"], variant)]
+            rows.append(row(p, variant, info, HOT,
+                            {"yes": float(p["label"]), "no": 1.0 - p["label"]},
+                            "train"))
+            if p["label"] or (p["image"], p["object"]) in kind_negative:
+                rows.append(row(p, variant, info, KIND, {info[3]: 1.0},
+                                "train"))
+    order = rng.permutation(len(rows))
+    (options.output / "train.jsonl").write_text(
+        "\n".join(json.dumps(rows[i]) for i in order) + "\n")
+    held = [p for p in pool if p["group"] in held_groups(options)]
+    held_pos = [p for p in held if p["label"]]
+    held_neg = [held[i] for i in rng.permutation(len(held))
+                if not held[i]["label"]][:options.eval_negatives]
+    done_eval = render(options, samples, held_pos + held_neg, ("plain",),
+                       options.output, "eval")
+    eval_rows = [row(p, "plain", done_eval[(p["image"], p["object"], "plain")],
+                     HOT, {"yes": float(p["label"]), "no": 1.0 - p["label"]},
+                     "eval") for p in held_pos + held_neg]
+    (options.output / "eval_heldout.jsonl").write_text(
+        "\n".join(json.dumps(r) for r in eval_rows) + "\n")
+    print("rows: train %d (%s) eval %d; held groups %s: %d panels %d positives"
+          % (len(rows), dict(collections.Counter(
+              r["question"]["type"] for r in rows)), len(eval_rows),
+             sorted(held_groups(options))[:6], len(held), len(held_pos)))
+
+
+if __name__ == "__main__":
+    main()

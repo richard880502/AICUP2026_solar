@@ -1,0 +1,19 @@
+"""Loads train anomalies, cached zero-shot VLM answers (no new requests) and BERT scores for the four hotspot sentences."""
+import json, os, sys, collections
+from pathlib import Path
+import numpy as np
+os.environ.setdefault("HF_HOME", "/tmp2/richard/hf_cache")
+sys.path.insert(0, "scripts/text"); sys.path.insert(0, "aicup_pv_baseline/reason")
+from fewshot_eval import FIXED, bert_matrix, load_items
+CACHE = Path("data/cache/text_vlm")
+items = load_items()
+hot = [i for i in items if i["label"] == "hotspot" and i["mod"] == "IR"]
+print("IR hotspot items", len(hot), "all items", len(items))
+def cache_file(it):
+    return CACHE / f"train_{it['mod']}_{it['stem']}_{abs(hash(tuple(map(tuple, it['points'])))) % 10**9}.json"
+have = [i for i in hot if cache_file(i).exists()]
+print("with cached VLM answer", len(have))
+print(collections.Counter(i["group"] for i in hot))
+ans = collections.Counter((i["group"], json.load(open(cache_file(i)))["group"]) for i in have)
+for k, v in sorted(ans.items(), key=str): print("  true %s -> vlm %s: %d" % (k[0], k[1], v))
+print("sample item keys", {k: (v if k in ("stem", "group", "reason") else "...") for k, v in hot[0].items()})
