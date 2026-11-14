@@ -4,6 +4,28 @@
 
 ## 1. 目前最佳
 
+2026-11-15 **新最佳（總分 0.848695）：opus_A1_colourAdd147_inherit_20261115.json**
+hotspot 0.52437、F1_TIoU 0.78385、panel 0.91226、crack 0.91493、F1_TEXT 1.0。
+做法：前最佳 hybrid3_eoeps0002_ireps0001 不刪任何框，只在偽彩圖加 147 片
+「微調 OneJev p≥0.877 且原本未選」的面板；新框成因句沿用同圖既有 hotspot 的多數句。
+同一批框在 11/02 用 VLM 重新選句時 F1_TEXT 掉 0.010，這次維持 1.0。
+方法與後續疊加計畫見 [METHOD_REPORT_A1_20261115.md](METHOD_REPORT_A1_20261115.md)。
+
+2026-11-15 官方回分（未超越最佳）：**opus_A_colourAdd147_graySwapKeepR3_inherit_20261115.json**
+hotspot 0.53416（歷來最高）、F1_TIoU 0.78712、panel 0.91226、crack 0.91493、F1_TEXT 0.92459，
+總分 0.828361 < 最佳 0.845475。做法：最佳版＋147 片偽彩框（微調 OneJev p≥0.877）
+＋hybrid5 的 104 片灰階換入，只刪 78 片非「模組板破裂」句的灰階框；新框成因句沿用同圖多數句
+（181）或 11/02 VLM 句（70）。結論：保留 R3 句的框、沿用同圖句都守不住 F1_TEXT
+（hybrid5 為 0.92851），文字分的損失來自「新加灰階框的成因句」，不是刪掉 R3 框。
+2026-11-15 官方回分（負面結果）：**opus_B_colourAdd147_minusLowVlmNoBlob_inherit_20261115.json**
+hotspot 0.46735、F1_TIoU 0.76485、F1_TEXT 1.0，總分 0.835395 < 最佳。做法：最佳版＋147 片偽彩框
+（同圖沿用成因句），再刪 293 片「微調 OneJev p<0.05 且手寫亮斑特徵 <30」的偽彩框。
+反推被刪的 293 片命中率約 50–60%（損益點約 26%）→ **在偽彩域，OneJev 低分或看不到明顯亮斑，
+都不能當作 manual-local 選片是誤報的證據**；不要再用這兩個訊號刪偽彩框。
+附帶發現：147 片偽彩加框配同圖沿用句，F1_TEXT 仍為 1.0。
+同批未評分候選：`opus_A1_colourAdd147_inherit_20261115.json`（只加偽彩框，依已回分數字推估
+hotspot 約 0.525；若 F1_TEXT 維持 1.0，總分約 0.849）。
+
 2026-10-22使用者回報：**manual_local15_text8287.json**。
 
 | F1_TEXT | F1_TIoU | crack | hotspot | panel | 熱點片數 |

@@ -1,0 +1,16 @@
+import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))); S=sys.argv[1]
+from sel import *
+import pickle
+F=pickle.load(open(S+'/fit.pkl','rb')); A=F['A'].astype(bool); B=F['B'].astype(bool); C=F['C'].astype(bool); votes=F['votes']
+cur=np.zeros(n,bool); cur[list(H6)]=True      # A1 colour = best + 147 == union_all colour part
+cur_col=cur&iscol
+p=np.array([V[u2img[u]].get(u2loc[u],np.nan) for u in range(n)]); j=np.array([J[u2img[u]][u2loc[u]] for u in range(n)])
+un=iscol&~cur
+print('colour units',iscol.sum(),'in A1',cur_col.sum(),'unselected',un.sum())
+def show(nm,m): print(f'{nm:40s} n={m.sum():5d} | C {int((m&C).sum())} A {int((m&A).sum())} B {int((m&B).sum())} | votes med {np.median(votes[m]) if m.any() else 0:.0f} | p med {np.nanmedian(p[m]) if m.any() else 0:.2f}')
+show('unsel & C',un&C); show('unsel & C & A',un&C&A); show('unsel & A',un&A); show('unsel & B(manual_local)',un&B)
+for lo,hi in ((.6,.877),(.4,.6),(.2,.4),(.05,.2)): show(f'unsel & p[{lo},{hi})',un&(p>=lo)&(p<hi))
+for t in (4,2,0): show(f'unsel & judge logit>{t}',un&(j>t))
+for v in (20,15,10,6): show(f'unsel & votes>={v}',un&(votes>=v))
+show('unsel & A & p>=.2',un&A&(p>=.2)); show('unsel & A & j>0',un&A&(j>0)); show('unsel & p>=.2 & j>0',un&(p>=.2)&(j>0))
+np.savez(S+'/tr.npz',A=A,B=B,C=C,votes=votes,p=p,j=j,cur=cur)

@@ -1,0 +1,47 @@
+import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))); S=sys.argv[1]
+from load import *
+import cv2,pickle
+def feats(k):
+    g=cv2.imread('data/processed/test_ir_gray/'+k,0).astype(np.float32)
+    g=cv2.GaussianBlur(g,(3,3),0)
+    pan,ish,_=units(best,k); H,W=g.shape; n=len(pan)
+    lab=np.full((H,W),-1,np.int32)
+    for i,o in enumerate(pan): cv2.fillPoly(lab,[np.round(np.array(o['points'])).astype(np.int32)],i)
+    E=np.zeros((H,W),np.float32); med=np.zeros(n); mad=np.ones(n)
+    for i in range(n):
+        m=lab==i
+        if m.sum()<20: continue
+        v=g[m]; med[i]=np.percentile(v,50); mad[i]=max(np.percentile(v,75)-np.percentile(v,25),4.0)
+        E[m]=(v-med[i])
+    # blobs: excess above own-panel median, bridge 1px gaps
+    B=(E>18).astype(np.uint8)
+    Bd=cv2.dilate(B,np.ones((3,3),np.uint8))
+    nc,cc,st,_=cv2.connectedComponentsWithStats(Bd,8)
+    own=np.zeros(n); ownz=np.zeros(n); foreign=np.zeros(n); area=np.zeros(n); share=np.zeros(n); sat=np.zeros(n)
+    for c in range(1,nc):
+        m=(cc==c)&(B>0)
+        if m.sum()<3: continue
+        l=lab[m]; v=E[m]
+        ids=np.unique(l); mass={i:v[l==i].sum() for i in ids if i>=0}
+        if not mass: continue
+        tot=sum(mass.values()); o=max(mass,key=mass.get)
+        # compactness: blob must be small relative to its panel (else it is a warm panel / gradient)
+        pa=(lab==o).sum(); ba=(l==o).sum()
+        if ba>0.35*pa: continue
+        pk=v[l==o].max()
+        if pk>own[o]: own[o]=pk; ownz[o]=pk/mad[o]; area[o]=ba; share[o]=mass[o]/tot
+        for i in mass:
+            if i!=o: foreign[i]=max(foreign[i],v[l==o].max()*(mass[i]/tot<0.34))
+    return dict(own=own,ownz=ownz,foreign=foreign,area=area,share=share,med=med,mad=mad,ish=np.array(ish))
+out={k:feats(k) for k in best if '/IR/' in k}
+pickle.dump(out,open(S+'/blob2.pkl','wb'))
+rows=[]
+for k,f in out.items():
+    for i in range(len(f['own'])): rows.append((k in fc,f['ish'][i],V[k].get(i,np.nan),f['own'][i],f['foreign'][i],f['ownz'][i],f['share'][i],J[k][i]))
+a=np.array(rows,float); np.save(S+'/rows2.npy',a)
+def desc(m,name):
+    x=a[m]; print(f'{name:26s} n={len(x):5d} own med {np.median(x[:,3]):5.1f} | own>=30: {np.mean(x[:,3]>=30):.2f} own>=50: {np.mean(x[:,3]>=50):.2f} own=0: {np.mean(x[:,3]==0):.2f} | foreign-only(for>=30,own<30): {np.mean((x[:,4]>=30)&(x[:,3]<30)):.2f}')
+for dom,nm in ((1,'colour'),(0,'gray')):
+    d=a[:,0]==dom; h=a[:,1]==1; p=a[:,2]
+    desc(d&h&(p>=.877),nm+' sel & p>=.877'); desc(d&h&(p<.05),nm+' sel & p<.05'); desc(d&h&(p>=.05)&(p<.877),nm+' sel & mid')
+    desc(d&~h&(p>=.877),nm+' unsel & p>=.877'); desc(d&~h&(p>=.4)&(p<.877),nm+' unsel & .4-.877'); desc(d&~h&(p<.05),nm+' unsel & p<.05')

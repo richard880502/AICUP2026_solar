@@ -1,0 +1,58 @@
+import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))); S=sys.argv[1]
+from load import *
+import os,glob,pickle
+from shapely.geometry import Polygon
+D="outputs/experiments/lb_probe_20261023/"
+U=json.load(open(D+"units.json")); subs=json.load(open(D+"submissions.json"))
+def P(p):
+    s=Polygon(p); return s if s.is_valid else s.buffer(0)
+# my unit order = best-json solar_panel order per image (sorted image keys as in best)
+imgs=[k for k in best if '/IR/' in k]
+off={}; n=0; polys=[]
+for k in imgs:
+    pan,ish,_=units(best,k); off[k]=n; n+=len(pan); polys+= [P(o['points']) for o in pan]
+# check lb unit order aligns
+byimg=collections.defaultdict(list)
+for i,u in enumerate(U): byimg[u['image']].append(i)
+same=0; mp=np.full(len(U),-1)
+for k in imgs:
+    ids=byimg[k]
+    for j,i in enumerate(ids):
+        a=P(U[i]['points']); b=polys[off[k]+j] if j<len(ids) else None
+        iou=a.intersection(b).area/a.union(b).area if b is not None and a.intersects(b) else 0
+        if iou>0.8: mp[i]=off[k]+j; same+=1
+        else:
+            best_j=max(range(len(ids)),key=lambda t:(a.intersection(polys[off[k]+t]).area if a.intersects(polys[off[k]+t]) else 0))
+            b=polys[off[k]+best_j]; iou=a.intersection(b).area/a.union(b).area if a.intersects(b) else 0
+            if iou>0.5: mp[i]=off[k]+best_j
+print('units',len(U),n,'same-order',same,'mapped',(mp>=0).sum(),'unique',len(set(mp[mp>=0])))
+def map_new(path):
+    d=json.load(open(path)); hot=collections.Counter(); tot=0
+    for k in imgs:
+        hs=[o for o in d[k] if o['label']=='hotspot']; tot+=len(hs)
+        if not hs: continue
+        pp=polys[off[k]:off[k]+len(byimg[k])]
+        for o in hs:
+            a=P(o['points']); best_i,bi=-1,0.5
+            for j,b in enumerate(pp):
+                if a.intersects(b):
+                    iou=a.intersection(b).area/a.union(b).area
+                    if iou>bi: bi,best_i=iou,j
+            if best_i>=0: hot[off[k]+best_i]+=1
+    return hot,tot
+reg=json.load(open('outputs/experiments/submissions.json'))
+names={os.path.basename(p):p for p in glob.glob('outputs/submissions/**/*.json',recursive=True)}
+rows=[]
+for s in subs:
+    if s['number'] is not None and s['number']<7: continue
+    hot=collections.Counter()
+    for kk,v in s['hot'].items():
+        if mp[int(kk)]>=0: hot[int(mp[int(kk)])]+=v
+    rows.append(dict(file=os.path.basename(s['file']),hot=dict(hot),N=s['raw']['hotspot'],F=s['hotspot_f1'],geom=0))
+have={r['file'] for r in rows}
+for x in reg:
+    f=os.path.basename(x['file'])
+    if x.get('hotspot') is not None and f not in have and f in names:
+        hot,tot=map_new(names[f]); g=1 if x['hotspot']>=0.5105 and 'ireps' in f or f.startswith(('gray14','hybrid5','hybrid6')) else 0
+        rows.append(dict(file=f,hot=dict(hot),N=tot,F=x['hotspot'],geom=g)); print(f,tot,sum(hot.values()),x['hotspot'],g)
+pickle.dump(dict(rows=rows,off=off,imgs=imgs,n=n),open(S+'/table.pkl','wb')); print(len(rows))

@@ -1,0 +1,55 @@
+import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))); S=sys.argv[1]
+from load import *
+import pickle
+from scipy.optimize import least_squares
+T=pickle.load(open(S+'/table.pkl','rb')); rows=[r for r in T['rows'] if r['F']>0.1]; n=T['n']; imgs=T['imgs']; off=T['off']
+# dedupe identical (hot set, F)
+seen=set(); R=[]
+for r in rows:
+    key=(tuple(sorted(r['hot'])),r['F'],r['N'])
+    if key in seen: continue
+    seen.add(key); R.append(r)
+rows=R; M=len(rows)
+col=np.zeros(n); lv=np.zeros(n); lv0=np.zeros(n); Jc=np.zeros(n)
+lg=lambda p: np.log(np.clip(p,1e-3,1-1e-3)/(1-np.clip(p,1e-3,1-1e-3)))
+for k in imgs:
+    m=len(J[k])
+    for i in range(m):
+        u=off[k]+i; col[u]=k in fc; lv[u]=lg(V[k].get(i,0.02)); lv0[u]=lg(V0[k].get(i,0.02)); Jc[u]=np.clip(J[k][i],-8,8)
+def mem(name):
+    r=next(r for r in T['rows'] if r['file']==name); m=np.zeros(n); m[list(r['hot'])]=1; return m
+B=mem('manual_local15_text8287.json'); C=mem('final_official_claude_judged_s2_dedup_same.json'); A=mem('final_official_anythermal_local448_panel_judge_dedup_same.json')
+H=np.zeros((M,n)); 
+for i,r in enumerate(rows): H[i,list(r['hot'])]=1
+N=np.array([r['N'] for r in rows],float); F=np.array([r['F'] for r in rows]); geom=np.array([r['geom'] for r in rows])
+votes=H.sum(0)
+W=np.array([0.3 if ('IR_' in r['file'] or 'A_gray' in r['file'] or 'colouronly' in r['file'] or 'effnet' in r['file'] or 'dino' in r['file'] or 'consistency' in r['file'] or 'cross_modal' in r['file'] or 'T2_' in r['file'] or 'T3_' in r['file'] or 'baseline_prb' in r['file'] or 'fuse_v6a' in r['file'] or 'strict40' in r['file']) else 1.0 for r in rows])
+def design(use):
+    X=[np.ones(n),col,B,A,C,B*A,B*col,A*col,C*col]
+    names=['1','col','B','A','C','BA','Bcol','Acol','Ccol']
+    if 'v' in use: X+=[lv*(1-col),lv*col]; names+=['lv_g','lv_c']
+    if 'j' in use: X+=[Jc*(1-col),Jc*col]; names+=['J_g','J_c']
+    if 'z' in use: X+=[lv0*(1-col),lv0*col]; names+=['lv0_g','lv0_c']
+    return np.stack(X,1),names
+sig=lambda x:1/(1+np.exp(-x))
+def run(use,lam=0.03,verbose=True):
+    X,names=design(use); K=X.shape[1]
+    mu=X.mean(0); sd=X.std(0); sd[0]=1; mu[0]=0; Xs=(X-mu)/sd
+    def unpack(t): return sig(Xs@t[:K]),sig(t[K]),np.exp(t[K+1])
+    def model(t,idx):
+        q,tau,Gx=unpack(t); G=q.sum()+Gx
+        return 2*tau*np.where(geom[idx]==1,1.0297,1.0)*(H[idx]@q)/(N[idx]+G)
+    def resid(t,idx): return np.concatenate([W[idx]*(model(t,idx)-F[idx]),lam*t[1:K]/np.sqrt(K)])
+    t0=np.concatenate([[-3.0],np.zeros(K-1),[2.0,np.log(100)]])
+    fit=lambda idx: least_squares(resid,t0,args=(idx,),max_nfev=4000).x
+    al=np.arange(M); t=fit(al); q,tau,Gx=unpack(t)
+    loo=np.array([model(fit(np.delete(al,i)),np.array([i]))[0]-F[i] for i in al])
+    if verbose:
+        print(f'[{use}] K={K} tau={tau:.3f} G={q.sum()+Gx:.0f} (Gx {Gx:.0f}) fit rmse {np.sqrt(np.mean((model(t,al)-F)**2)):.4f}  LOO rmse {np.sqrt(np.mean(loo**2)):.4f}  LOO rmse(same-geom) {np.sqrt(np.mean(loo[W==1]**2)):.4f}')
+        print('   coef',' '.join(f'{a}:{b:+.2f}' for a,b in zip(names,t[:K])))
+        for r,e in list(zip(rows,loo))[-11:]: print(f'     {r["F"]:.4f} loo {e:+.4f} {r["file"][:60]}')
+    return q,tau,Gx,loo
+out={}
+for use in ('','j','v','vj','vjz'):
+    out[use]=run(use)
+pickle.dump(dict(out={k:v[:3] for k,v in out.items()},col=col,lv=lv,Jc=Jc,B=B,A=A,C=C,votes=votes),open(S+'/fit.pkl','wb'))

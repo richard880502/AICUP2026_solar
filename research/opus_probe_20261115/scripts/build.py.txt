@@ -1,0 +1,48 @@
+import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))); S=sys.argv[1]
+from sel import *
+import pickle,copy,hashlib
+h5=json.load(open('outputs/submissions/candidates/hybrid5_gray_ens_ft_20261102.json')); R5=reasons(h5)
+h6=json.load(open('outputs/submissions/candidates/hybrid6b_union_all_freshtext_20261102.json')); R6=reasons(h6)
+blob=pickle.load(open(S+'/blob2.pkl','rb'))
+in5=H5-Hb; out5=Hb-H5; addc={u for u in H6-Hb if iscol[u]}
+R3='推測為模組板破裂造成導電路徑受損及局部電阻增加，進而產生異常發熱。'; R1='研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。'
+per=collections.defaultdict(list)
+for u in Hb: per[u2img[u]].append(Rb[u])
+def reason_for(u,vlm):
+    v=per.get(u2img[u])
+    if not v: return vlm,'vlm'
+    c=collections.Counter(v).most_common(); top=[r for r,n in c if n==c[0][1]]
+    return (vlm if vlm in top else top[0]),'inherit'
+def build(add,remove,name):
+    out=copy.deepcopy(best); src=collections.Counter(); rc=collections.Counter()
+    addby=collections.defaultdict(list); rem=collections.defaultdict(set)
+    for u,vlm in add.items(): addby[u2img[u]].append((u,vlm))
+    for u in remove: rem[u2img[u]].add(u)
+    for k in imgs:
+        if k not in addby and k not in rem: continue
+        pan=[o for o in best[k] if o['label']=='solar_panel']
+        rp={json.dumps(pan[u-off[k]]['points']) for u in rem[k]}
+        objs=[o for o in best[k] if not (o['label']=='hotspot' and json.dumps(o['points']) in rp)]
+        for u,vlm in sorted(addby[k]):
+            r,s=reason_for(u,vlm); src[s]+=1; rc[RN[r]]+=1
+            objs.append({'label':'hotspot','points':pan[u-off[k]]['points'],'reason':r})
+        out[k]=objs
+    p=f'outputs/submissions/candidates/{name}.json'
+    json.dump(out,open(p,'w'),ensure_ascii=False)
+    hot=[o for k in imgs for o in out[k] if o['label']=='hotspot']
+    g=sum(1 for k in imgs if k not in fc for o in out[k] if o['label']=='hotspot')
+    print(f'{name}: hotspots {len(hot)} (gray {g} / colour {len(hot)-g}) | +{len(add)} -{len(remove)} | new reasons source {dict(src)} {dict(rc)} | all reasons {dict(collections.Counter(RN[o["reason"]] for o in hot))} | sha256 {hashlib.sha256(open(p,"rb").read()).hexdigest()[:16]}')
+    return p
+addC={u:R6[u] for u in addc}
+swapin={u:R5[u] for u in in5}
+out_nonR3={u for u in out5 if Rb[u]!=R3}
+# B removal: colour, selected in best, fine-tuned VLM p<0.05 and no compact bright blob of its own
+remB=set()
+for u in Hb:
+    if not iscol[u]: continue
+    k=u2img[u]; i=u2loc[u]
+    if V[k].get(i,1)<0.05 and blob[k]['own'][i]<30: remB.add(u)
+print('B removal set',len(remB),'reasons',dict(collections.Counter(RN[Rb[u]] for u in remB)))
+build(addC,set(),'opus_A1_colourAdd147_inherit_20261115')
+build({**addC,**swapin},out_nonR3,'opus_A_colourAdd147_graySwapKeepR3_inherit_20261115')
+build(addC,remB,'opus_B_colourAdd147_minusLowVlmNoBlob_inherit_20261115')
