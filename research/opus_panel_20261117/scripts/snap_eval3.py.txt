@@ -1,0 +1,38 @@
+import json,pickle,sys,numpy as np,cv2
+sys.path.insert(0,sys.argv[1]); S=sys.argv[1]
+from snap import snap_polys
+from snap3 import geo_polys
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+raw=pickle.load(open(f"{S}/val_raw.pkl","rb"))
+def P(p):
+    s=p if hasattr(p,'geom_type') else Polygon(p); s=s if s.is_valid else s.buffer(0)
+    if s.geom_type!='Polygon' and not s.is_empty: s=max(s.geoms,key=lambda g:g.area)
+    return s
+GT={k:[P(s["points"]) for s in json.load(open(f"data/raw/9_16_train_set/train/IR/label/{k}.json"))["shapes"]] for k in raw}
+IM={k:cv2.imread(f"data/raw/9_16_train_set/train/IR/image/{k}.jpg",0) for k in raw}
+def score(pred):
+    R=Pp=0.0; ng=npd=0; rs=[];sz=[]
+    for k in raw:
+        G=GT[k]; Q=[q for q in pred[k] if not q.is_empty and q.area>0]; ng+=len(G); npd+=len(Q); best={}
+        for g in G:
+            it=[(g.intersection(q).area,i) for i,q in enumerate(Q) if g.intersects(q)]; it=[x for x in it if x[0]>0]
+            r=0
+            if it: a,i=max(it); r=a/g.union(Q[i]).area*a/g.area
+            R+=r; rs.append(r); sz.append(np.sqrt(g.area))
+        for q in Q:
+            it=[(q.intersection(g).area,j) for j,g in enumerate(G) if q.intersects(g)]; it=[x for x in it if x[0]>0]
+            if not it: continue
+            a,j=max(it); oth=[G[m] for m in range(len(G)) if m!=j and G[m].intersects(q)]
+            o=q.intersection(unary_union(oth)).difference(G[j]).area/q.area if oth else 0
+            best[j]=max(best.get(j,0),a/G[j].union(q).area*(1-o))
+        Pp+=sum(best.values())
+    R/=ng; Pp/=npd; rs=np.array(rs); sz=np.array(sz)
+    return f'F1 {2*R*Pp/(R+Pp):.4f} (R {R:.4f} P {Pp:.4f}) | small(<60px) r {rs[sz<60].mean():.4f} mid r {rs[(sz>=60)&(sz<120)].mean():.4f} large r {rs[sz>=120].mean():.4f}'
+print('snap reach5 eps.005     ',score({k:[P(np.round(q,1)) for q in snap_polys(IM[k],v,reach=5,eps=0.005,buf=0.0)] for k,v in raw.items()}),flush=True)
+for erode in (1,2,3):
+    for reach in (3,5):
+        for eps in (0.003,0.005,0.01):
+            for buf in (0.0,0.25,0.5):
+                pred={k:[P(np.round(q,1)) for q in geo_polys(IM[k],v,erode=erode,reach=reach,eps=eps,buf=buf)] for k,v in raw.items()}
+                print(f'geo erode{erode} reach{reach} eps{eps} buf{buf}',score(pred),flush=True)

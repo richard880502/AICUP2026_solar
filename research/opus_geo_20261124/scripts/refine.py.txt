@@ -1,0 +1,87 @@
+import sys, numpy as np, cv2
+from shapely.geometry import Polygon, box, LineString, MultiLineString
+from shapely.ops import unary_union, linemerge
+from shapely.affinity import rotate, translate
+from scipy.ndimage import map_coordinates
+
+
+def largest(g):
+    if g.is_empty: return None
+    if g.geom_type == "Polygon": return g
+    ps = [x for x in getattr(g, "geoms", []) if x.geom_type == "Polygon"]
+    return max(ps, key=lambda x: x.area) if ps else None
+
+
+def quad_of(poly, min_iou=0.9, how="approx"):
+    """4-vertex version of a polygon (None if not close enough)."""
+    pts = np.asarray(poly.exterior.coords)[:-1].astype(np.float32)
+    h = cv2.convexHull(pts).reshape(-1, 2)
+    if how == "rect":
+        q = cv2.boxPoints(cv2.minAreaRect(h.reshape(-1, 1, 2)))
+    else:
+        if len(h) < 4: return None
+        per = cv2.arcLength(h.reshape(-1, 1, 2), True); lo, hi = 0.0, 0.3; q = None
+        for _ in range(30):
+            mid = (lo + hi) / 2; a = cv2.approxPolyDP(h.reshape(-1, 1, 2), mid * per, True).reshape(-1, 2)
+            if len(a) > 4: lo = mid
+            else: hi = mid; q = a if len(a) == 4 else q
+        if q is None or len(q) != 4:
+            q = cv2.boxPoints(cv2.minAreaRect(h.reshape(-1, 1, 2)))
+    s = Polygon(q)
+    if not s.is_valid or s.is_empty: return None
+    if s.intersection(poly).area / s.union(poly).area < min_iou: return None
+    return s
+
+
+def refine_line(polys, gray, sign=+1, minlen=8, maxres=1.5, prom=6.0, reach=6.0, dmax=0.6, log=None):
+    """For each pair of touching polygons, put the shared boundary on one straight line at the intensity extremum
+    (sign=+1: bright frame line as in EO; -1: dark as in IR) found on the profile across the boundary."""
+    from shapely.strtree import STRtree
+    polys = list(polys); T = STRtree(polys); done = set(); G = gray.astype(np.float32)
+    for i in range(len(polys)):
+        for j in map(int, T.query(polys[i].buffer(1.0))):
+            if j <= i or (i, j) in done: continue
+            A, B = polys[i], polys[j]
+            if A.distance(B) > dmax: continue
+            sh = A.exterior.intersection(B.buffer(1.0))
+            if sh.is_empty or sh.length < minlen: continue
+            parts = [sh] if sh.geom_type == "LineString" else [g for g in getattr(sh, "geoms", []) if g.geom_type == "LineString"]
+            pts = []
+            for g in parts:
+                for d in np.arange(0, g.length + 1e-6, 1.0): pts.append(g.interpolate(d).coords[0])
+            pts = np.asarray(pts)
+            if len(pts) < minlen: continue
+            c = pts.mean(0); u, sv, vt = np.linalg.svd(pts - c); d = vt[0]; n = np.array([-d[1], d[0]])
+            res = np.abs((pts - c) @ n)
+            if res.max() > maxres * 2 or res.std() > maxres * 0.7: continue
+            s = (pts - c) @ d; s0, s1 = s.min(), s.max()
+            if s1 - s0 < minlen: continue
+            ss = np.arange(s0, s1 + 1e-6, 1.0); ts = np.arange(-3.0, 3.01, 0.5)
+            X = c[0] + ss[None, :] * d[0] + ts[:, None] * n[0]; Y = c[1] + ss[None, :] * d[1] + ts[:, None] * n[1]
+            V = map_coordinates(G, [Y, X], order=1, mode="nearest"); V = np.where(V > 12, V, np.nan); prof = np.nanmean(V, 1)
+            if np.isnan(prof).any(): continue
+            prof = prof * sign
+            k = int(np.argmax(prof))
+            if prof[k] - np.median(prof) < prom or k in (0, len(ts) - 1): continue
+            # parabolic refine
+            y0, y1, y2 = prof[k - 1], prof[k], prof[k + 1]; den = (y0 - 2 * y1 + y2)
+            t = ts[k] + (0.5 * 0.5 * (y0 - y2) / den if den != 0 else 0)
+            # band + half planes
+            e1, e2 = c + (s0 - 0.5) * d, c + (s1 + 0.5) * d
+            band = Polygon([e1 - reach * n, e2 - reach * n, e2 + reach * n, e1 + reach * n])
+            cl = c + t * n
+            big = 1e4
+            hp_pos = Polygon([cl - big * d, cl + big * d, cl + big * d + big * n, cl - big * d + big * n])
+            hp_neg = Polygon([cl - big * d, cl + big * d, cl + big * d - big * n, cl - big * d - big * n])
+            Ar = A.difference(band); Br = B.difference(band)
+            ca = (largest(Ar) or A).centroid; sa = np.sign((np.array(ca.coords[0]) - cl) @ n)
+            if sa == 0: continue
+            U = unary_union([A, B]).intersection(band)
+            pa, pb = (hp_pos, hp_neg) if sa > 0 else (hp_neg, hp_pos)
+            An = largest(unary_union([Ar, U.intersection(pa)]).buffer(0)); Bn = largest(unary_union([Br, U.intersection(pb)]).buffer(0))
+            if An is None or Bn is None: continue
+            if abs(An.area / A.area - 1) > 0.1 or abs(Bn.area / B.area - 1) > 0.1: continue
+            polys[i] = An.simplify(0.05); polys[j] = Bn.simplify(0.05); done.add((i, j))
+            if log is not None: log.append(t)
+            T = STRtree(polys)
+    return polys

@@ -1,0 +1,54 @@
+import json,glob,os,numpy as np,cv2,collections
+from shapely.geometry import Polygon
+root="/tmp2/richard/pv_defect/data/raw/9_16_train_set/train/IR/"
+rows=[]
+for lf in sorted(glob.glob(root+"label/*.json")):
+    d=json.load(open(lf)); sh=d["shapes"]
+    im=cv2.imread(root+"image/"+os.path.basename(lf)[:-5]+".jpg")
+    g=im.max(2); H,W=g.shape
+    nonblack=(g>10).astype(np.uint8)
+    polys=[]
+    for s in sh:
+        p=Polygon(s["points"]) 
+        if not p.is_valid: p=p.buffer(0)
+        polys.append(p)
+    allv=collections.Counter()
+    for s in sh:
+        for x,y in s["points"]: allv[(round(x,1),round(y,1))]+=1
+    for i,s in enumerate(sh):
+        p=polys[i]
+        if p.is_empty or p.area<30: continue
+        pts=np.array(s["points"])
+        shared=sum(allv[(round(x,1),round(y,1))]>1 for x,y in pts)/len(pts)
+        frac_int=float(np.mean(np.abs(pts-np.round(pts))<1e-6))
+        ov=0.0; mind=1e9; nnear=0
+        for j,q in enumerate(polys):
+            if j==i or q.is_empty: continue
+            dd=p.distance(q)
+            if dd<6:
+                nnear+=1
+                if dd==0: ov+=p.intersection(q).area
+            mind=min(mind,dd)
+        # image ring feature: pixels in ring 0..3px outside polygon that are black AND within 4px of another polygon
+        m=np.zeros((H,W),np.uint8); cv2.fillPoly(m,[np.round(pts).astype(np.int32)],1)
+        k=np.ones((3,3),np.uint8)
+        dil=cv2.dilate(m,k,iterations=3); ring=(dil>0)&(m==0)
+        ero=cv2.erode(m,k,iterations=2); inring=(m>0)&(ero==0)
+        # other polys mask
+        om=np.zeros((H,W),np.uint8)
+        for j,s2 in enumerate(sh):
+            if j!=i: cv2.fillPoly(om,[np.round(np.array(s2["points"])).astype(np.int32)],1)
+        omd=cv2.dilate(om,k,iterations=4)>0
+        gapzone=ring&omd
+        black_gap=float(((nonblack==0)&gapzone).sum())
+        rows.append(dict(img=os.path.basename(lf),i=i,n=len(sh),label=s["label"],area=p.area,nv=len(pts),shared=shared,frac_int=frac_int,ov=ov/p.area,mind=mind,nnear=nnear,
+            black_gap=black_gap,gapzone=float(gapzone.sum()),black_in=float(((nonblack==0)&inring).sum())/max(1,inring.sum()),perim=p.length))
+import pandas as pd
+df=pd.DataFrame(rows); df.to_pickle("/tmp2/richard/claude_scratch/art1124/probe1.pkl")
+df["rel_i"]=df.i/df.n; df["last"]=(df.i==df.n-1); df["bg_frac"]=df.black_gap/df.gapzone.clip(lower=1); df["bg_per"]=df.black_gap/df.perim
+print(df.groupby("label")[["rel_i","last","shared","frac_int","ov","mind","nnear","bg_frac","bg_per","black_in","nv"]].describe().T.to_string())
+from sklearn.metrics import roc_auc_score,average_precision_score
+y=(df.label=="hotspot").values
+for c in ["rel_i","shared","ov","mind","bg_frac","bg_per","black_in","frac_int"]:
+    v=df[c].fillna(0).values
+    print(c,"AUC",round(roc_auc_score(y,v),4),"AP",round(average_precision_score(y,v),4),"AP(neg)",round(average_precision_score(y,-v),4))

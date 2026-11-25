@@ -1,0 +1,39 @@
+import sys; S="outputs/experiments/opus_probe_20261115"; sys.argv=[sys.argv[0],S]; sys.path.insert(0,S)
+from sel import *
+import pickle,cv2,os,glob
+def hs(sub): return set([r for r in T["rows"] if sub in r["file"]][0]["hot"])
+C=hs("claude_judged_s2_dedup"); A=hs("anythermal_local448"); B=hs("manual_local15")
+sets=pickle.load(open("/tmp2/richard/claude_scratch/art1124/sets.pkl","rb")); remB=set(sets["remB"])
+blob=pickle.load(open(S+"/blob2.pkl","rb"))
+F={}
+gdir="data/processed/test_ir_gray/"
+K=np.ones((3,3),np.uint8)
+for k in imgs:
+    if k not in fc: continue
+    cand=glob.glob(gdir+"**/"+os.path.basename(k)[:-4]+".*",recursive=True)
+    g=cv2.imread(cand[0],0).astype(np.float32)
+    pan=[o for o in best[k] if o["label"]=="solar_panel"]; m=len(pan)
+    med=np.zeros(m); p90=np.zeros(m); p99=np.zeros(m); cen=np.zeros((m,2)); sz=np.zeros(m); p10=np.zeros(m)
+    for i,o in enumerate(pan):
+        pts=np.array(o["points"]); mk=np.zeros(g.shape,np.uint8); cv2.fillPoly(mk,[np.round(pts).astype(np.int32)],1)
+        mk=cv2.erode(mk,K,iterations=2)
+        v=g[mk>0]
+        if len(v)<20: med[i]=np.nan; continue
+        med[i]=np.median(v); p90[i]=np.percentile(v,90); p99[i]=np.percentile(v,99.5); p10[i]=np.percentile(v,10); cen[i]=pts.mean(0); sz[i]=np.sqrt(cv2.contourArea(pts.astype(np.float32)))
+    for i in range(m):
+        if np.isnan(med[i]): continue
+        d=np.linalg.norm(cen-cen[i],axis=1); nb=(d<2.6*sz[i])&(d>0)&~np.isnan(med)&(np.abs(sz-sz[i])<0.3*sz[i])
+        if nb.sum()<3: continue
+        # distance-weighted plane fit of neighbour medians to detrend the gradient
+        X=np.c_[np.ones(nb.sum()),cen[nb]-cen[i]]; 
+        try: coef=np.linalg.lstsq(X,med[nb],rcond=None)[0]; pred=coef[0]; res=med[nb]-X@coef; s=max(2.0,1.4826*np.median(np.abs(res-np.median(res))))
+        except Exception: continue
+        F[off[k]+i]=dict(z=(med[i]-pred)/s, dmed=med[i]-pred, d_nbmed=med[i]-np.median(med[nb]), spot=p99[i]-med[i], spread=p90[i]-p10[i], med=med[i], own=blob[k]["own"][i], v=V[k].get(i,np.nan), jl=J[k].get(i,np.nan))
+pickle.dump(F,open("/tmp2/richard/claude_scratch/art1124/tempF.pkl","wb"))
+col={u for u in F}
+grp={"C&B":C&B&col,"remB":remB&col,"B-C-remB":(B-C-remB)&col,"C-B":(C-B)&col,"unpicked none":col-B-C-A,"A-B-C":(A-B-C)&col}
+for f in ["z","dmed","d_nbmed","spot","spread","own","v","jl"]:
+    print("==",f)
+    for nm,st in grp.items():
+        x=np.array([F[u][f] for u in st],float); x=x[~np.isnan(x)]
+        print(f"  {nm:14s} n={len(x):5d} p10={np.percentile(x,10):7.2f} p25={np.percentile(x,25):7.2f} med={np.median(x):7.2f} p75={np.percentile(x,75):7.2f} p90={np.percentile(x,90):7.2f}")

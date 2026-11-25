@@ -1,0 +1,26 @@
+import cv2,numpy as np,json,glob,sys
+from sklearn.metrics import roc_auc_score
+rows=[]
+fs=sorted(glob.glob('data/raw/9_16_train_set/train/IR/label/*.json'))
+K=np.ones((3,3),np.uint8)
+for f in fs:
+    n=f.split('/')[-1][:-5]; sh=json.load(open(f))['shapes']
+    if not any(s['label']=='hotspot' for s in sh): continue
+    im=cv2.imread(f'data/raw/9_16_train_set/train/IR/image/{n}.jpg',0); H,W=im.shape; black=im<=8
+    far=cv2.dilate((~black).astype(np.uint8),np.ones((9,9),np.uint8))   # near non-black
+    for s in sh:
+        p=np.array(s['points']); m=np.zeros((H,W),np.uint8); cv2.fillPoly(m,[np.round(p).astype(np.int32)],1)
+        if m.sum()<30: continue
+        ring=(cv2.dilate(m,K,iterations=2)>0)&(m==0)
+        inner=(m>0)&(cv2.erode(m,K,iterations=1)==0)
+        # internal part of ring: there is non-black further out (a neighbour panel) -> use pixels whose 5px-out neighbourhood has non-black outside polygon
+        out2=(cv2.dilate(m,K,iterations=5)>0)&(cv2.dilate(m,K,iterations=3)==0)&(~black)
+        nb=cv2.dilate(out2.astype(np.uint8),np.ones((9,9),np.uint8))>0
+        r=ring&nb
+        rows.append((s['label']=='hotspot', black[r].mean() if r.sum()>5 else np.nan, black[inner].mean(), black[m>0].mean(),
+                     float(np.mean(np.abs(p-np.round(p))>1e-6)), len(p), np.sqrt(m.sum()), r.sum()))
+a=np.array(rows,float); y=a[:,0]
+print('objects',len(a),'hotspots',int(y.sum()))
+names=['black frac in ring next to neighbours','black frac on own inner border','black frac inside polygon','non-integer coord frac','n vertices','size']
+for j,nm in enumerate(names,1):
+    ok=~np.isnan(a[:,j]); print(f'{nm:42s} AUROC {roc_auc_score(y[ok],a[ok,j]):.3f} | hotspot mean {a[ok&(y==1),j].mean():.3f} panel mean {a[ok&(y==0),j].mean():.3f}')

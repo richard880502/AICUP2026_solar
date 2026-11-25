@@ -1,0 +1,17 @@
+import glob, json, os, sys, pickle
+import numpy as np
+from ultralytics import YOLO
+from pvdefect.inference.postprocess import polygon_nms
+model = YOLO("outputs/checkpoints/IR_f1_640_transplantv6a_flipud/weights/best.pt")
+out={}
+for path in sorted(glob.glob("data/processed/yolo/IR_fold1/images/val/*")):
+    stem = os.path.splitext(os.path.basename(path))[0]
+    r = model.predict(path, imgsz=640, conf=0.01, retina_masks=True, verbose=False, device=0)[0]
+    polys,scores=[],[]
+    if r.masks is not None:
+        for xy, c, cf in zip(r.masks.xy, r.boxes.cls.cpu().numpy(), r.boxes.conf.cpu().numpy()):
+            if len(xy)>=3 and cf>=(0.5 if model.names[int(c)]=="solar_panel" else 0.25):
+                polys.append(np.asarray(xy,np.float32)); scores.append(float(cf))
+    keep=polygon_nms(polys,scores,0.5,0.8) if polys else []
+    out[stem]=[polys[i] for i in keep]
+pickle.dump(out,open(sys.argv[1],"wb")); print(len(out),sum(len(v) for v in out.values()))

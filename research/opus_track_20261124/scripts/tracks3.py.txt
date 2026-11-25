@@ -1,0 +1,41 @@
+import sys,pickle,time; sys.path.insert(0,'/tmp2/richard/pv_defect/outputs/experiments/opus_track_20261124')
+import numpy as np, pandas as pd
+from shapely.geometry import Polygon
+from shapely import STRtree
+from shapely.affinity import translate
+ROOT='/tmp2/richard/pv_defect/'; EXP=ROOT+'outputs/experiments/opus_track_20261124/'
+d=pd.read_pickle(EXP+'panel_table.pkl'); c=d[d.colour==True].reset_index(drop=True)
+g=pickle.load(open('/dev/shm/glob2.pkl','rb')); P=g['P']; imgs=g['imgs']; im2i={im:i for i,im in enumerate(imgs)}
+polys=[]
+for k,r in c.iterrows():
+    i=im2i[r.image]; p=Polygon(np.array(r.points_a1g)-P[i]); 
+    if not p.is_valid: p=p.buffer(0)
+    polys.append(p)
+imi=np.array([im2i[x] for x in c.image])
+tree=STRtree(polys)
+a,b=tree.query(polys,predicate='intersects')
+m=(a<b)&(imi[a]!=imi[b]); a,b=a[m],b[m]
+iou=np.array([polys[x].intersection(polys[y]).area/polys[x].union(polys[y]).area for x,y in zip(a,b)])
+print(len(a),'candidate overlaps; IoU>=0.5:',(iou>=0.5).sum())
+o=np.argsort(-iou); par=np.arange(len(c)); ims=[{imi[k]} for k in range(len(c))]
+def find(x):
+    while par[x]!=x: par[x]=par[par[x]]; x=par[x]
+    return x
+rej=0; links=[]
+for t in o:
+    if iou[t]<0.5: break
+    x,y=find(a[t]),find(b[t])
+    if x==y: continue
+    if ims[x]&ims[y]: rej+=1; continue
+    par[y]=x; ims[x]|=ims[y]; links.append((a[t],b[t],iou[t]))
+print('rejected for same-image conflict',rej)
+root=np.array([find(k) for k in range(len(c))])
+_,tid=np.unique(root,return_inverse=True)
+c['track_id']=tid
+L=c.groupby('track_id').size()
+c['tlen']=c.track_id.map(L)
+print('tracks',len(L),'panels',len(c))
+print(L.value_counts().sort_index().to_string())
+for t in (2,3,4,6): print('frac panels in track len>=%d: %.3f'%(t,(c.tlen>=t).mean()))
+pickle.dump(dict(track=c[['unit','image','loc','track_id','tlen']],P=P,imgs=imgs,links=g['E'],keep=g['keep'],ei=g['ei'],ej=g['ej'],dx=g['dx'],dy=g['dy'],w=g['w'],iou_links=links),open(EXP+'tracks_raw.pkl','wb'))
+c.to_pickle('/dev/shm/c_tracks.pkl')

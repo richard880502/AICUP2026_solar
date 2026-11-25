@@ -1,0 +1,33 @@
+import sys; S="outputs/experiments/opus_probe_20261115"; sys.argv=[sys.argv[0],S]; sys.path.insert(0,S)
+from sel import *
+import pickle,cv2
+from shapely.geometry import Polygon
+def hs(sub): return set([r for r in T["rows"] if sub in r["file"]][0]["hot"])
+C=hs("claude_judged_s2_dedup"); A=hs("anythermal_local448"); B=hs("manual_local15")
+sets=pickle.load(open("/tmp2/richard/claude_scratch/art1124/sets.pkl","rb")); remB=set(sets["remB"])
+blob=pickle.load(open(S+"/blob2.pkl","rb"))
+own=np.zeros(n); fore=np.zeros(n); vv=np.zeros(n); nbmaxown=np.zeros(n); nbC=np.zeros(n,bool); nbstrong=np.zeros(n,bool)
+for k in imgs:
+    if k not in fc: continue
+    pan=[o for o in best[k] if o["label"]=="solar_panel"]; P=[Polygon(o["points"]).buffer(0) for o in pan]
+    o_=blob[k]["own"]; f_=blob[k]["foreign"]
+    for i in range(len(pan)):
+        u=off[k]+i; own[u]=o_[i]; fore[u]=f_[i]; vv[u]=V[k].get(i,0)
+    from shapely.strtree import STRtree
+    tr=STRtree(P)
+    for i,p in enumerate(P):
+        u=off[k]+i
+        for j in tr.query(p.buffer(3)):
+            if j==i or P[j].distance(p)>3: continue
+            w=off[k]+j
+            nbmaxown[u]=max(nbmaxown[u],o_[j]); nbC[u]|=(w in C); nbstrong[u]|=((o_[j]>=60) or V[k].get(j,0)>=0.9)
+col={u for u in range(n) if iscol[u]}
+grp={"C&B":C&B&col,"remB":remB,"B-C-remB":(B-C-remB)&col,"C-B":(C-B)&col,"A1 add147":(hs("hybrid6b_union_all")-Hb)&col,"unpicked":col-B-C}
+for nm,st in grp.items():
+    ix=np.array(sorted(st))
+    print(f"{nm:10s} n={len(ix):5d} own=0 {np.mean(own[ix]==0):.2f} foreign>=30 {np.mean(fore[ix]>=30):.2f} foreign>=60 {np.mean(fore[ix]>=60):.2f} | has nb in C {np.mean(nbC[ix]):.2f} | nb strong(own>=60|V>=.9) {np.mean(nbstrong[ix]):.2f} | nb max own med {np.median(nbmaxown[ix]):.0f}")
+pickle.dump(dict(own=own,fore=fore,vv=vv,nbC=nbC,nbstrong=nbstrong,nbmaxown=nbmaxown),open("/tmp2/richard/claude_scratch/art1124/nb.pkl","wb"))
+# how many unpicked colour panels are foreign-spill neighbours
+unp=np.array(sorted(col-Hb-(hs("hybrid6b_union_all")&col)))
+for th in (30,60,90):
+    print("unpicked with foreign>=",th,":",int((fore[unp]>=th).sum()),"| and own<30:",int(((fore[unp]>=th)&(own[unp]<30)).sum()))

@@ -1,0 +1,6 @@
+import numpy as np,sys
+z=np.load('/dev/shm/curves.npz'); I=z['I']; C=z['C']
+ov=C[:,5].max(1)>0.3
+A=np.load(sys.argv[1])[0];B=np.load(sys.argv[2])[0]
+da=A[I[:,0]]-A[I[:,1]]; db=B[I[:,0]]-B[I[:,1]]
+m=ov&(np.abs(da)<=255)&(np.abs(db)<=255); print((np.abs(da-db)[m]<=2).mean(),m.sum())

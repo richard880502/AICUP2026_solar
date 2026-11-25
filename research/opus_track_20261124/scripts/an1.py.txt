@@ -1,0 +1,38 @@
+import numpy as np
+z=np.load('/dev/shm/curves.npz'); I=z['I']; C=z['C'].astype(np.float32)
+nimg=200
+L=511; off=255
+idx={}
+for p,(i,j) in enumerate(I): idx[(i,j)]=p
+def zc(cv):
+    v=cv.copy(); ok=v>-0.5
+    mu=np.where(ok,v,np.nan); m=np.nanmean(mu,1,keepdims=True); s=np.nanstd(mu,1,keepdims=True)+1e-6
+    out=(v-m)/s; out[~ok]=-3; return out
+Z=np.stack([zc(C[:,k]) for k in range(5)],1)  # pairs,5,L
+combos={'raw':[0],'hp5':[1],'hp15':[2],'blob':[3],'sil':[4],'hp5+blob':[1,3],'hp5+blob+sil':[1,3,4],'all':[0,1,2,3,4],'hp15+hp5+blob+sil':[1,2,3,4]}
+ov=C[:,5].max(1)
+def peak(cv):
+    # return peak dy, margin (z diff to best peak >=6 away)
+    k=np.argmax(cv); v=cv[k]; m=cv.copy(); m[max(0,k-6):k+7]=-99
+    return k-off, v-m.max(), v
+rng=np.random.default_rng(0)
+good=[p for p in range(len(I)) if ov[p]>0.25]
+print(len(good),'pairs with overlap>25%')
+gs=set(good)
+# triples
+tr=[]
+for _ in range(200000):
+    i,j,k=sorted(rng.choice(nimg,3,replace=False))
+    if (i,j) in idx and (j,k) in idx and (i,k) in idx and idx[(i,j)] in gs and idx[(j,k)] in gs and idx[(i,k)] in gs: tr.append((i,j,k))
+    if len(tr)>=1500: break
+print(len(tr),'triples')
+for name,cs in combos.items():
+    S=Z[:,cs].sum(1)
+    pk={p:peak(S[p]) for p in set(idx[(a,b)] for t in tr for a,b in ((t[0],t[1]),(t[1],t[2]),(t[0],t[2])))}
+    for mth in (0,1.0,2.0):
+        ok=tot=0
+        for i,j,k in tr:
+            a,b,c_=pk[idx[(i,j)]],pk[idx[(j,k)]],pk[idx[(i,k)]]
+            if min(a[1],b[1],c_[1])<mth*len(cs): continue
+            tot+=1; ok+= abs(a[0]+b[0]-c_[0])<=3
+        print(name,mth,tot,round(ok/max(tot,1),3))

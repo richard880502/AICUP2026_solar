@@ -1,0 +1,31 @@
+import sys, numpy as np
+sys.path.insert(0, "/tmp2/richard/pv_defect/outputs/experiments/opus_geo_20261124")
+from dense_eval import *
+from shapely.strtree import STRtree
+from scipy.ndimage import map_coordinates
+import collections
+TX = []; T_all = []; prom_all = []; n = 0
+for k in ids:
+    G = GT[k]["solar_panel"]; g = IM[k].astype(np.float32); T = STRtree(G)
+    for i in range(len(G)):
+        for j in map(int, T.query(G[i].buffer(1.0))):
+            if j <= i or G[i].distance(G[j]) > 0.5: continue
+            sh = G[i].exterior.intersection(G[j].buffer(1.0))
+            parts = [sh] if sh.geom_type == "LineString" else [x for x in getattr(sh, "geoms", []) if x.geom_type == "LineString"]
+            pts = []
+            for q in parts:
+                for d in np.arange(0, q.length + 1e-6, 1.0): pts.append(q.interpolate(d).coords[0])
+            if len(pts) < 8: continue
+            pts = np.asarray(pts); c = pts.mean(0); u, s_, vt = np.linalg.svd(pts - c); d = vt[0]; nn = np.array([-d[1], d[0]])
+            res = np.abs((pts - c) @ nn)
+            if res.max() > 3: continue
+            s = (pts - c) @ d; ss = np.arange(s.min(), s.max() + 1e-6, 1.0); ts = np.arange(-3, 3.01, 0.5)
+            X = c[0] + ss[None, :] * d[0] + ts[:, None] * nn[0]; Y = c[1] + ss[None, :] * d[1] + ts[:, None] * nn[1]
+            V = map_coordinates(g, [Y, X], order=1, mode="nearest"); V = np.where(V > 12, V, np.nan); prof = np.nanmean(V, 1)
+            if np.isnan(prof).any(): continue
+            kx = int(np.argmin(prof)); T_all.append(ts[kx]); prom_all.append(np.median(prof) - prof[kx]); TX.append(ts[int(np.argmax(prof))]); n += 1
+            pass
+T_all = np.array(T_all); prom_all = np.array(prom_all)
+print("pairs", n, "offset of bright extremum from GT shared line (px): pct 5/25/50/75/95", np.percentile(T_all, [5, 25, 50, 75, 95]), "abs<=1:", (np.abs(T_all) <= 1).mean(), "prom median", np.median(prom_all))
+
+TX=np.array(TX); print('argmax offsets pct',np.percentile(TX,[5,25,50,75,95]),'abs<=1',(np.abs(TX)<=1).mean())

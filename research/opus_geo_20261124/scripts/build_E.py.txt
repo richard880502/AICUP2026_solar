@@ -1,0 +1,65 @@
+"""Build EO candidate: new-model panels (snapped), A1g cracks kept (polygon updated if IoU>=0.7). Usage: build_E.py RAW.pkl OUT_pre.json REPORT.json"""
+import json,sys,pickle,numpy as np,cv2,collections
+sys.path.insert(0,"/tmp2/richard/pv_defect/outputs/experiments/opus_geo_20261124")
+from snap3 import geo_polys
+from shapely.geometry import Polygon
+from pvdefect.inference.polygon import simplify
+from shapely.strtree import STRtree
+ROOT="data/raw/9_30_test_set/"
+A1G="outputs/submissions/best/opus_A1g_snapEOIR_20261117.json"
+raw=pickle.load(open(sys.argv[1],"rb")); A=json.load(open(A1G))
+def P(p):
+    s=Polygon(p); s=s if s.is_valid else s.buffer(0)
+    if s.geom_type!="Polygon" and not s.is_empty: s=max(s.geoms,key=lambda g:g.area)
+    return s
+def iou(a,b):
+    i=a.intersection(b).area; return i/(a.union(b).area+1e-12) if i>0 else 0.0
+def fb(p):
+    for e in (.002,.004,.008,.016,.03):
+        a=np.round(np.asarray(simplify(p,e),np.float64),1)
+        if 3<=len(a)<=100: return a
+    return np.round(np.asarray(p,np.float64)[:100],1)
+out={}; rep={"snap_kept":0,"snap_changed":0,"cr_upd":0,"cr_keep":0,"cr_info":[],"newcr":[],"lostcr":[],"unc":[0,0,0,0],"panels":{}}
+for key,objs in A.items():
+    if "/IR/" in key: out[key]=objs; continue
+    d=raw[key]; im=cv2.imread(ROOT+key); g=im.max(2)
+    labs=[("solar_panel",p,c) for p,c in zip(*d.get("solar_panel",([],[])))]+[("crack",p,c) for p,c in zip(*d.get("crack",([],[])))]
+    new=geo_polys(g,[p for _,p,_ in labs],thr=10,erode=3,reach=10,eps=0.003,buf=0.5) if labs else []
+    NP=[];NC=[]
+    for (lab,p,c),q in zip(labs,new):
+        q=np.asarray(q,np.float64); s=Polygon(q); a0=P(p).area
+        ok=len(q)>=3 and s.is_valid and s.area>0 and 0.6*a0<=s.area<=1.6*a0 and len(q)<=100
+        rep["snap_changed" if ok else "snap_kept"]+=1
+        q=np.clip(q,[0,0],[im.shape[1],im.shape[0]]); q=np.round(q,1) if ok else fb(p)
+        (NP if lab=="solar_panel" else NC).append((q,c))
+    allnew=NP+NC
+    oldc=[o for o in objs if o["label"]=="crack"]
+    res=[{"label":"solar_panel","points":q.tolist()} for q,_ in NP]
+    # panel dedup done afterwards by dedup_same_label.py
+    cr_out=[]
+    if oldc:
+        pol=[P(q) for q,_ in allnew]; tree=STRtree(pol) if pol else None
+        for o in oldc:
+            po=P(o["points"]); best=(0,None)
+            if tree is not None:
+                for j in map(int,tree.query(po)):
+                    v=iou(po,pol[j]); 
+                    if v>best[0]: best=(v,j)
+            o2=dict(o)
+            if best[0]>=0.7:
+                o2["points"]=allnew[best[1]][0].tolist(); rep["cr_upd"]+=1
+            else: rep["cr_keep"]+=1
+            rep["cr_info"].append((key,round(best[0],3),None if best[1] is None else ("crack" if best[1]>=len(NP) else "panel"), None if best[1] is None else round(allnew[best[1]][1],3)))
+            cr_out.append(o2)
+    res+=cr_out; out[key]=res
+    # new-model cracks vs A1g cracks
+    for q,c in NC:
+        pq=P(q); m=max([iou(pq,P(o["points"])) for o in oldc] or [0])
+        if m<0.5: rep["newcr"].append((key,round(c,3),round(m,3)))
+    for o in oldc:
+        po=P(o["points"]); m=max([iou(po,P(q)) for q,_ in NC] or [0])
+        if m<0.5:
+            mc=max([c for q,c in NC if iou(po,P(q))>0] or [None]) if NC else None
+            rep["lostcr"].append((key,round(m,3)))
+json.dump(out,open(sys.argv[2],"w"),ensure_ascii=False); json.dump(rep,open(sys.argv[3],"w"))
+print({k:v for k,v in rep.items() if k not in("cr_info","newcr","lostcr","unc","panels")},len(rep["newcr"]),len(rep["lostcr"]))

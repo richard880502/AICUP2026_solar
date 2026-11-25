@@ -1,0 +1,61 @@
+import numpy as np, sys, time
+z=np.load('/dev/shm/curves.npz'); I=z['I']; C=z['C'].astype(np.float32)
+n=200; L=511; off=255
+def zc(cv):
+    ok=cv>-0.5; mu=np.where(ok,cv,np.nan)
+    m=np.nanmean(mu,1,keepdims=True); s=np.nanstd(mu,1,keepdims=True)+1e-6
+    out=(cv-m)/s; out[~ok]=-1.0; return out
+Zs=zc(C[:,4]); Zr=zc(C[:,0]); Zh=zc(C[:,2]); Zb=zc(C[:,3]); Zp=zc(C[:,1])
+def build(wth,wblob=0.0):
+    Zt=Zs+wth*(Zr+Zh)/2+wblob*Zb
+    ok=C[:,5]>=0; 
+    Zt=np.clip(Zt,-1,None)
+    S=np.zeros((n,n,L),np.float32)
+    for p,(i,j) in enumerate(I):
+        S[i,j]=Zt[p]; S[j,i]=Zt[p][::-1]
+    return S
+def energy(S,Y):
+    e=0
+    for i in range(n):
+        for j in range(i+1,n):
+            d=Y[i]-Y[j]
+            if abs(d)<=255: e+=S[i,j,d+off]
+    return e
+RANGE=1400
+def best_place(S,i,Y,placed):
+    acc=np.zeros(2*RANGE+1,np.float32)  # y index y+RANGE
+    for j in placed:
+        # y - Y[j] in [-255,255] -> S[i,j,(y-Y[j])+off]
+        lo=Y[j]-255; hi=Y[j]+255
+        a=max(lo,-RANGE); b=min(hi,RANGE)
+        if a>b: continue
+        acc[a+RANGE:b+RANGE+1]+=S[i,j,(a-Y[j])+off:(b-Y[j])+off+1]
+    return acc
+def optimise(S,seed,iters=8):
+    rng=np.random.default_rng(seed)
+    deg=(S.max(2)).sum(1)
+    order=[int(rng.integers(n))]; Y=np.zeros(n,int); placed=[order[0]]
+    rest=set(range(n))-set(placed)
+    # greedy: next = image with largest best acc
+    while rest:
+        bestv=-1e9;bi=None;by=0
+        for i in rest:
+            acc=best_place(S,i,Y,placed); k=int(acc.argmax())
+            if acc[k]>bestv: bestv,bi,by=acc[k],i,k-RANGE
+        Y[bi]=by; placed.append(bi); rest.remove(bi)
+    for it in range(iters):
+        ch=0
+        for i in rng.permutation(n):
+            others=[j for j in range(n) if j!=i]
+            acc=best_place(S,i,Y,others); k=int(acc.argmax())-RANGE
+            if k!=Y[i] and acc[k+RANGE]>acc[Y[i]+RANGE]+1e-6 if abs(Y[i])<=RANGE else True: Y[i]=k; ch+=1
+        if ch==0: break
+    return Y,energy(S,Y)
+if __name__=='__main__':
+    wth=float(sys.argv[1]); seeds=int(sys.argv[2])
+    S=build(wth)
+    out=[]
+    for s in range(seeds):
+        t=time.time(); Y,e=optimise(S,s); Y=Y-Y.min(); out.append((e,Y)); print(s,e,time.time()-t,flush=True)
+    out.sort(key=lambda x:-x[0])
+    np.save(f'/dev/shm/Y_w{wth}.npy',np.stack([o[1] for o in out])); print([round(o[0],1) for o in out])

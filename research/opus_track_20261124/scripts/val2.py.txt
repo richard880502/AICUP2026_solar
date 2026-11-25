@@ -1,0 +1,33 @@
+import sys,pickle; sys.path.insert(0,'/tmp2/richard/pv_defect/outputs/experiments/opus_track_20261124')
+import numpy as np, pandas as pd
+from scipy.spatial import cKDTree
+ROOT='/tmp2/richard/pv_defect/'; EXP=ROOT+'outputs/experiments/opus_track_20261124/'
+c=pd.read_pickle('/dev/shm/c_tracks.pkl'); g=pickle.load(open(EXP+'tracks_raw.pkl','rb')); P=g['P']; imgs=g['imgs']; im2i={x:i for i,x in enumerate(imgs)}
+imi=np.array([im2i[x] for x in c.image])
+cen=np.array([[(np.array(p)[:,0].min()+np.array(p)[:,0].max())/2,(np.array(p)[:,1].min()+np.array(p)[:,1].max())/2] for p in c.points_a1g])-P[imi]
+col=np.round(cen[:,0]/37.0).astype(int)
+pm=c.panel_median.values.astype(float)
+res=pm-c.assign(col=col).groupby(['image','col']).panel_median.transform('median').values
+byimg=[np.where(imi==i)[0] for i in range(200)]; trees=[cKDTree(cen[b]) for b in byimg]
+PITCH=61.3
+ks=list(range(-3,4))
+tot=np.zeros((200,len(ks))); cnt=np.zeros((200,len(ks)))
+for i in range(200):
+    A=byimg[i]
+    for j in range(200):
+        if i==j: continue
+        for a,k in enumerate(ks):
+            # shift image i's panels by k pitch in global frame, compare with j at current placement
+            dd,ix=trees[j].query(cen[A]+(0,k*PITCH),distance_upper_bound=12); ok=np.isfinite(dd)
+            if ok.sum()<20: continue
+            x=res[A[ok]]; y=res[byimg[j][ix[ok]]]
+            if x.std()<1e-6 or y.std()<1e-6: continue
+            r=np.corrcoef(x,y)[0,1]
+            tot[i,a]+=r*np.sqrt(ok.sum()); cnt[i,a]+=np.sqrt(ok.sum())
+S=tot/np.maximum(cnt,1)
+best=np.argmax(S,1)
+print('per-image argmax k histogram',np.bincount(best,minlength=len(ks)),'ks',ks)
+marg=S[:,3]-np.max(np.delete(S,3,1),1)
+print('images where k=0 best: %d/200; margin(k0 - best other) pct'%(best==3).sum(),np.percentile(marg,[10,25,50,75,90]).round(3))
+print('mean S per k',S.mean(0).round(3))
+np.save('/dev/shm/S_k.npy',S)

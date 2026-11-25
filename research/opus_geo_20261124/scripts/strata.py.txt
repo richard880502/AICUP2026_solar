@@ -1,0 +1,66 @@
+import sys, pickle, json, numpy as np, cv2, collections
+sys.path.insert(0, "/tmp2/richard/pv_defect/outputs/experiments/opus_geo_20261124")
+from dense_eval import *
+from shapely.strtree import STRtree
+
+
+def records(pred, cls="solar_panel", sub=None):
+    """per-GT r (recall term) and s (precision term of the matched pred), with GT geometry attributes"""
+    rg = []; npd = 0; unm = 0
+    for k in (sub or ids):
+        G = GT[k][cls]; Q = [q for q in pred[k].get(cls, []) if q is not None and not q.is_empty and q.area > 0]
+        npd += len(Q); T = STRtree(G); r_of = {}
+        for j, g in enumerate(G):
+            dmin = min([g.distance(G[m]) for m in map(int, T.query(g.buffer(3))) if m != j] or [99])
+            it = [(g.intersection(q).area, i) for i, q in enumerate(Q) if g.intersects(q)]; it = [x for x in it if x[0] > 0]
+            r = 0.0
+            if it:
+                a, i = max(it); r = a / g.union(Q[i]).area * a / g.area
+            rg.append(dict(k=k, j=j, r=r, s=0.0, size=g.area ** .5, nb=("touch" if dmin <= 0.5 else "gap" if dmin <= 3 else "isol")))
+        best = {}
+        for q in Q:
+            it = [(q.intersection(g).area, j) for j, g in enumerate(G) if q.intersects(g)]; it = [x for x in it if x[0] > 0]
+            if not it:
+                unm += 1; continue
+            a, j = max(it); oth = [G[m] for m in range(len(G)) if m != j and G[m].intersects(q)]
+            o = q.intersection(unary_union(oth)).difference(G[j]).area / q.area if oth else 0
+            best[j] = max(best.get(j, 0), a / G[j].union(q).area * (1 - o))
+        base = len(rg) - len(G)
+        for j, v in best.items(): rg[base + j]["s"] = v
+    return rg, npd
+
+
+def F1of(rg, npd):
+    R = sum(x["r"] for x in rg) / len(rg); P = sum(x["s"] for x in rg) / npd
+    return 2 * R * P / (R + P), R, P
+
+
+SZ = [("<45", 0, 45), ("45-70", 45, 70), ("70-90", 70, 90), ("90-120", 90, 120), ("120-200", 120, 200), (">=200", 200, 1e9)]
+
+
+def strata_keys(x):
+    sz = [n for n, a, b in SZ if a <= x["size"] < b][0]
+    return {"size:" + sz, "nb:" + x["nb"], ("sm<90" if x["size"] < 90 else "lg") + "/" + x["nb"], "all"}
+
+
+def table(rg, npd, label, ref=None):
+    F, R, P = F1of(rg, npd)
+    print(f"== {label}: F1 {F:.4f} R {R:.4f} P {P:.4f} gt {len(rg)} pred {npd}")
+    dR = sum(1 - x["r"] for x in rg); dP = sum(1 - x["s"] for x in rg)
+    names = ["all"] + ["size:" + n for n, _, _ in SZ] + ["nb:touch", "nb:gap", "nb:isol"] + [a + "/" + b for a in ("sm<90", "lg") for b in ("touch", "gap", "isol")]
+    out = {}
+    print("  stratum        n   mean r  mean s  (1-r)share (1-s)share" + ("   dMeanR dMeanS" if ref else ""))
+    for nm in names:
+        xs = [x for x in rg if nm in strata_keys(x)]
+        if not xs: continue
+        mr = np.mean([x["r"] for x in xs]); ms = np.mean([x["s"] for x in xs]); out[nm] = (mr, ms, len(xs))
+        line = f"  {nm:12s} {len(xs):5d}  {mr:.4f}  {ms:.4f}   {sum(1 - x['r'] for x in xs) / dR:6.1%}   {sum(1 - x['s'] for x in xs) / dP:6.1%}"
+        if ref and nm in ref: line += f"   {mr - ref[nm][0]:+.4f} {ms - ref[nm][1]:+.4f}"
+        print(line)
+    return F, out
+
+
+if __name__ == "__main__":
+    for f in sys.argv[1:]:
+        raw = pickle.load(open(D + f + ".pkl", "rb")); g = geo_all(raw)
+        rg, npd = records(g); table(rg, npd, f + " snapped")

@@ -1,0 +1,36 @@
+"""A1g + hotspots on IR panels linked to EO cracks (layout match), sentence = train medoid."""
+import json,sys,copy,hashlib,subprocess,collections,numpy as np
+SRC=sys.argv[1]; DST=sys.argv[2]
+R='data/raw/9_16_train_set/train/'
+exec(open('/tmp/claude-1017/-tmp2-richard/6a44e94d-1629-4915-897e-fd5042686713/scratchpad/reasonmap.py').read().split("print(len(pairs))")[0])
+rs=[b for _,b in pairs]
+def bg(s): return {s[i:i+2] for i in range(len(s)-1)}
+B=[bg(s) for s in rs]
+sc=[np.mean([len(B[i]&B[j])/len(B[i]|B[j]) for j in range(len(rs)) if j!=i]) for i in range(len(rs))]
+SENT=rs[int(np.argmax(sc))]; print('sentence:',SENT, 'mean sim',max(sc))
+d=json.load(open(SRC)); out=copy.deepcopy(d); added=[]
+def P(o): return np.array(o['points'])
+for i in range(1,697):
+    ke=f'test/EO/image/test_{i:03d}.jpg'; kr=f'test/IR/image/test_{i:03d}.jpg'
+    e=d[ke]; ec=[k for k,o in enumerate(e) if o['label']=='crack']
+    if not ec: continue
+    seen={}
+    for o in d[kr]:
+        key=json.dumps(o['points'])
+        if key not in seen or o['label']=='hotspot': seen[key]=o
+    ru=list(seen.values())
+    def cn(os_): return np.array([P(o).mean(0) for o in os_])
+    def nm(c,os_):
+        a=np.concatenate([P(o) for o in os_]); lo,hi=a.min(0),a.max(0); return (c-lo)/np.maximum(hi-lo,1)
+    ce=nm(cn(e),e); cr=nm(cn(ru),ru); D=((cr[:,None]-ce[None])**2).sum(-1)
+    for k in ec:
+        j=int(np.argmin(D[:,k]))
+        if ru[j]['label']=='hotspot': continue
+        pts=ru[j]['points']
+        if any(o['label']=='hotspot' and o['points']==pts for o in out[kr]): continue
+        out[kr].append({'label':'hotspot','points':pts,'reason':SENT}); added.append((i,float(D[j,k])))
+print('added',len(added))
+json.dump(out,open(DST,'w'),ensure_ascii=False)
+log=subprocess.run(['.venv/bin/python','data/raw/9_16_train_set/make_submission.py','--check',DST,'--test-images','/tmp2/richard/pv_defect/data/processed/test_images.csv'],capture_output=True,text=True); log=log.stdout+log.stderr
+open(DST[:-5]+'.format.log','w').write(log); print(log.splitlines()[:2], hashlib.sha256(open(DST,'rb').read()).hexdigest())
+json.dump(added,open(DST[:-5]+'.added.json','w'))

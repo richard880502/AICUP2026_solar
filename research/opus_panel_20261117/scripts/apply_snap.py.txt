@@ -1,0 +1,43 @@
+"""Refit every polygon of a submission to the non-black silhouette of its image (geometry only; labels, reasons, order kept)."""
+import json, sys, os, numpy as np, cv2, collections
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from snap3 import geo_polys
+from shapely.geometry import Polygon
+ROOT='data/raw/9_30_test_set/'
+def refit(key, objs, stats):
+    im=cv2.imread(ROOT+key); g=im.max(2)
+    eo='/EO/' in key
+    uniq={}
+    for o in objs: uniq.setdefault(json.dumps(o['points']), o['points'])
+    keys=list(uniq); polys=[np.asarray(uniq[k],np.float32) for k in keys]
+    kw=dict(erode=3,reach=10,eps=0.003,buf=0.5) if eo else dict(erode=1,reach=5,eps=0.005,buf=0.0)
+    new=geo_polys(g,polys,thr=10,**kw)
+    out={}
+    for k,p,q in zip(keys,polys,new):
+        q=np.asarray(q,np.float64)
+        if not eo:                       # small IR panels: +0.25 px (validated by size on fold 1)
+            s=Polygon(q); s=s if s.is_valid else s.buffer(0)
+            if s.geom_type=='Polygon' and not s.is_empty and s.area<120*120:
+                b=s.buffer(0.25,join_style=2,mitre_limit=3)
+                if b.geom_type=='Polygon' and not b.is_empty: q=np.asarray(b.exterior.coords)[:-1]
+        s=Polygon(q); a0=Polygon(p).buffer(0).area
+        ok=len(q)>=3 and s.is_valid and s.area>0 and 0.6*a0<=s.area<=1.6*a0 and len(q)<=100
+        stats['changed' if ok else 'kept']+=1
+        q=np.clip(q,[0,0],[im.shape[1],im.shape[0]])
+        out[k]=np.round(q,1).tolist() if ok else uniq[k]
+    cov=np.zeros(g.shape,np.uint8)
+    for v in out.values(): cv2.fillPoly(cov,[np.round(np.asarray(v)).astype(np.int32)],1)
+    m=g>10; stats['nonblack']+=int(m.sum()); stats['nonblack_uncovered']+=int((m&(cov==0)).sum()); stats['covered_black']+=int(((~m)&(cov==1)).sum())
+    res=[]
+    for o in objs:
+        o2=dict(o); o2['points']=out[json.dumps(o['points'])]; res.append(o2)
+    return res
+if __name__=='__main__':
+    src,dst,which=sys.argv[1],sys.argv[2],sys.argv[3]   # which: both|EO|IR
+    d=json.load(open(src)); st={'EO':collections.Counter(),'IR':collections.Counter()}; out={}
+    for key,objs in d.items():
+        mod='EO' if '/EO/' in key else 'IR'
+        out[key]=refit(key,objs,st[mod]) if which in ('both',mod) and objs else objs
+    json.dump(out,open(dst,'w'),ensure_ascii=False)
+    for m,c in st.items():
+        if c['nonblack']: print(m,dict(c),'uncovered non-black %.4f'%(c['nonblack_uncovered']/c['nonblack']),'polygon area on black %.4f'%(c['covered_black']/c['nonblack']))

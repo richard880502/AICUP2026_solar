@@ -1,0 +1,47 @@
+import sys,time,pickle; sys.path.insert(0,'/tmp2/richard/pv_defect/outputs/experiments/opus_track_20261124')
+import numpy as np, pandas as pd
+from multiprocessing import Pool
+from shapely.geometry import Polygon
+ROOT='/tmp2/richard/pv_defect/'; EXP=ROOT+'outputs/experiments/opus_track_20261124/'
+d=pd.read_pickle(EXP+'panel_table.pkl'); c=d[d.colour==True].reset_index(drop=True)
+imgs=sorted(c.image.unique()); n=len(imgs)
+Yfile=sys.argv[1] if len(sys.argv)>1 else '/dev/shm/Y_w1.0.npy'
+XYb=np.load('/dev/shm/XY_best.npy').astype(float); X=XYb[0]; Y=XYb[1]
+z=np.load('/dev/shm/curves.npz'); I=z['I']; OV=z['C'][:,5].max(1)
+G=[]
+for im in imgs:
+    s=c[c.image==im]
+    P=[np.array(p) for p in s.points_a1g]
+    cen=np.array([[(p[:,0].min()+p[:,0].max())/2,(p[:,1].min()+p[:,1].max())/2] for p in P])
+    sz=np.array([[np.ptp(p[:,0]),np.ptp(p[:,1])] for p in P])
+    G.append((s.index.values,cen,sz,P))
+def refine(args):
+    i,j=args
+    dy0=2*(Y[i]-Y[j]); dx0=2*(X[i]-X[j])
+    ci,cj=G[i][1],G[j][1]
+    D=ci[:,None,:]-cj[None,:,:]  # d such that ci = cj + d
+    m=(np.abs(D[:,:,1]-dy0)<=7)&(np.abs(D[:,:,0]-dx0)<=7)
+    if m.sum()<3: return i,j,None
+    dd=D[m]
+    best=None
+    for dx in np.arange(dx0-7,dx0+7.5,1.0):
+        for dy in np.arange(dy0-7,dy0+7.5,1.0):
+            # score: count of mutual-ish matches within 4px
+            sel=(np.abs(dd[:,0]-dx)<=4)&(np.abs(dd[:,1]-dy)<=4)
+            sc=sel.sum()
+            if best is None or sc>best[0]: best=(sc,dx,dy)
+    sc,dx,dy=best
+    sel=(np.abs(dd[:,0]-dx)<=4)&(np.abs(dd[:,1]-dy)<=4)
+    dx,dy=dd[sel].mean(0)
+    # count overlap panels of i (centroid in j's footprint approx via bbox of j panels shifted) 
+    lo=cj.min(0)+[dx,dy]; hi=cj.max(0)+[dx,dy]
+    ni=((ci>=lo)&(ci<=hi)).all(1).sum()
+    nj=((cj+[dx,dy]>=ci.min(0))&(cj+[dx,dy]<=ci.max(0))).all(1).sum()
+    return i,j,(dx,dy,int(sel.sum()),int(ni),int(nj))
+if __name__=='__main__':
+    t=time.time()
+    prs=[(int(a),int(b)) for (a,b),o in zip(I,OV) if abs(Y[a]-Y[b])<=255 and abs(X[a]-X[b])<=24]
+    print(len(prs),'candidate pairs',flush=True)
+    with Pool(20) as pool: res=pool.map(refine,prs,chunksize=50)
+    res=[r for r in res if r[2] is not None]
+    pickle.dump(res,open('/dev/shm/pairref.pkl','wb')); print(len(res),time.time()-t)

@@ -1,0 +1,33 @@
+import sys; S="outputs/experiments/opus_probe_20261115"; sys.argv=[sys.argv[0],S]; sys.path.insert(0,S)
+from sel import *
+import pickle,hashlib,os,copy
+def hs(sub): return set([r for r in T["rows"] if sub in r["file"]][0]["hot"])
+C=hs("claude_judged_s2_dedup"); B=hs("manual_local15")
+sets=pickle.load(open("/tmp2/richard/claude_scratch/art1124/sets.pkl","rb")); remB=set(sets["remB"])
+nb=pickle.load(open("/tmp2/richard/claude_scratch/art1124/nb.pkl","rb")); vv=nb["vv"]
+A1=json.load(open("outputs/submissions/best/opus_A1_colourAdd147_inherit_20261115.json"))
+A1g=json.load(open("outputs/submissions/best/opus_A1g_snapEOIR_20261117.json"))
+for k in A1: assert len(A1[k])==len(A1g[k]) and all(a["label"]==b["label"] for a,b in zip(A1[k],A1g[k])),k
+mid={u for u in (B-C-remB) if iscol[u]}; print("mid",len(mid),"mid V<0.5",sum(vv[u]<0.5 for u in mid))
+def build(rem,name):
+    out={}; nrem=0
+    byimg=collections.defaultdict(set)
+    for u in rem: byimg[u2img[u]].add(u)
+    for k in A1g:
+        if k not in byimg: out[k]=A1g[k]; continue
+        pan=[o for o in best[k] if o["label"]=="solar_panel"]
+        rp={json.dumps(pan[u-off[k]]["points"]) for u in byimg[k]}
+        keep=[]
+        for a,b in zip(A1[k],A1g[k]):
+            if a["label"]=="hotspot" and json.dumps(a["points"]) in rp: nrem+=1; continue
+            keep.append(b)
+        out[k]=keep
+    assert nrem==len(rem),(nrem,len(rem))
+    p=f"outputs/submissions/candidates/{name}.json"; assert not os.path.exists(p)
+    json.dump(out,open(p,"w"),ensure_ascii=False)
+    hot=[o for k in out for o in out[k] if o["label"]=="hotspot"]
+    g=sum(1 for k in out if k not in fc for o in out[k] if o["label"]=="hotspot")
+    print(name,"hotspots",len(hot),"gray",g,"colour",len(hot)-g,"reasons",dict(collections.Counter(RN.get(o["reason"],"?") for o in hot)),"panels",sum(o["label"]=="solar_panel" for k in out for o in out[k]),"sha256",hashlib.sha256(open(p,"rb").read()).hexdigest())
+build(mid,"opus_H1_A1g_minusColourMid694_20261124")
+build({u for u in mid if vv[u]<0.5},"opus_H2_A1g_minusColourMidLowVlm_20261124")
+hot=[o for k in A1g for o in A1g[k] if o["label"]=="hotspot"]; print("A1g reasons",dict(collections.Counter(RN.get(o["reason"],"?") for o in hot)))

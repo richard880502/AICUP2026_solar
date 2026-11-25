@@ -1,0 +1,22 @@
+import sys; S="outputs/experiments/opus_probe_20261115"; sys.argv=[sys.argv[0],S]; sys.path.insert(0,S)
+from sel import *
+import pickle,cv2,random
+def hs(sub): return set([r for r in T["rows"] if sub in r["file"]][0]["hot"])
+C=hs("claude_judged_s2_dedup"); B=hs("manual_local15")
+sets=pickle.load(open("/tmp2/richard/claude_scratch/art1124/sets.pkl","rb")); remB=sorted(sets["remB"])
+mid=sorted(u for u in (B-C-set(remB)) if iscol[u])
+root="data/raw/9_30_test_set/"
+def tile(u,W=450):
+    k=u2img[u]; im=cv2.imread(root+k); pan=[o for o in best[k] if o["label"]=="solar_panel"]
+    p=np.array(pan[u2loc[u]]["points"]); x0,y0=p.min(0); x1,y1=p.max(0); cx,cy=(x0+x1)/2,(y0+y1)/2
+    half=max(x1-x0,y1-y0)*0.85; sc=W/(2*half)
+    M=np.float32([[sc,0,-(cx-half)*sc],[0,sc,-(cy-half)*sc]])
+    t=cv2.warpAffine(im,M,(W,W),flags=cv2.INTER_LANCZOS4)
+    q=((p-[cx-half,cy-half])*sc).astype(np.int32)
+    for a in q: cv2.circle(t,tuple(int(v) for v in a),5,(0,255,0),1)
+    cv2.putText(t,k[-12:-4],(4,14),0,0.45,(255,255,255),1)
+    return t
+random.seed(3)
+for nm,st in (("remB",remB),("mid",mid)):
+    ss=random.sample(st,12)
+    cv2.imwrite(f"/tmp2/richard/claude_scratch/art1124/big_{nm}.jpg",np.vstack([np.hstack([tile(u) for u in ss[r*4:(r+1)*4]]) for r in range(3)]),[cv2.IMWRITE_JPEG_QUALITY,88])

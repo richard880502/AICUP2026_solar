@@ -1,0 +1,49 @@
+import json, pickle, sys, numpy as np, cv2
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+from pvdefect.inference.polygon import simplify
+S=sys.argv[1]
+raw=pickle.load(open(f"{S}/val_raw.pkl","rb"))
+def P(p):
+    s=p if hasattr(p,'geom_type') else Polygon(p); s = s if s.is_valid else s.buffer(0)
+    if s.geom_type!='Polygon': s=max(getattr(s,'geoms',[s]),key=lambda g:g.area) if not s.is_empty else s
+    return s
+GT={k:[P(s["points"]) for s in json.load(open(f"data/raw/9_16_train_set/train/IR/label/{k}.json"))["shapes"]] for k in raw}
+def score(tf):
+    R=Pp=0.0; ng=npd=0
+    for k,polys in raw.items():
+        G=GT[k]; Q=[q for q in (tf(p) for p in polys) if q is not None and not q.is_empty and q.area>0]
+        ng+=len(G); npd+=len(Q); best={}
+        for g in G:
+            it=[(g.intersection(q).area,i) for i,q in enumerate(Q) if g.intersects(q)]
+            it=[x for x in it if x[0]>0]
+            if it: a,i=max(it); R+=a/g.union(Q[i]).area*a/g.area
+        for q in Q:
+            it=[(q.intersection(g).area,j) for j,g in enumerate(G) if q.intersects(g)]
+            it=[x for x in it if x[0]>0]
+            if not it: continue
+            a,j=max(it); oth=[G[m] for m in range(len(G)) if m!=j and G[m].intersects(q)]
+            o=q.intersection(unary_union(oth)).difference(G[j]).area/q.area if oth else 0
+            best[j]=max(best.get(j,0),a/G[j].union(q).area*(1-o))
+        Pp+=sum(best.values())
+    R/=ng; Pp/=npd; return R,Pp,2*R*Pp/(R+Pp)
+def base(p,e=0.001): return P(np.round(simplify(p,e),1))
+def buf(d,e=0.001,join=2): return lambda p: P(base(p,e).buffer(d,join_style=join,mitre_limit=3))
+def hull(d=0): return lambda p: base(p).convex_hull.buffer(d,join_style=2,mitre_limit=3)
+def mrr(d=0): return lambda p: base(p).minimum_rotated_rectangle.buffer(d,join_style=2)
+def quad(d=0):
+    def f(p):
+        h=cv2.convexHull(np.asarray(p,np.float32)).reshape(-1,1,2); per=cv2.arcLength(h,True); a=None
+        for e in np.linspace(0.005,0.12,47):
+            a=cv2.approxPolyDP(h,e*per,True)
+            if len(a)<=4: break
+        if a is None or len(a)<3: return base(p)
+        return P(a.reshape(-1,2)).buffer(d,join_style=2,mitre_limit=3)
+    return f
+tests={'eps.02':lambda p:base(p,.02),'eps.002':lambda p:base(p,.002),'eps.001':base,'raw':lambda p:P(p)}
+for d in (-0.5,0.25,0.5,0.75,1.0,1.5): tests[f'buf{d:+}']=buf(d)
+for d in (0,0.5,1.0): tests[f'hull{d:+}']=hull(d)
+for d in (-1,-0.5,0,0.5): tests[f'mrr{d:+}']=mrr(d)
+for d in (-0.5,0,0.5,1.0): tests[f'quad{d:+}']=quad(d)
+for n,f in tests.items():
+    R,Pp,F=score(f); print(f'{n:10s} R {R:.4f} P {Pp:.4f} F1 {F:.4f}',flush=True)

@@ -1,0 +1,24 @@
+import sys; sys.path.insert(0,'/tmp2/richard/pv_defect/outputs/experiments/opus_track_20261124')
+from lib import *
+d,c=load()
+def hp(g,m,s):
+    k=(0,0)
+    num=cv2.GaussianBlur(g*m,k,s); den=cv2.GaussianBlur(m,k,s)
+    bl=num/np.maximum(den,1e-3)
+    return (g-bl)*m
+a,b='test/IR/image/test_001.jpg','test/IR/image/test_384.jpg'
+for s in (None,4,10):
+    P=[]
+    for i in (a,b):
+        g,m=img_data(i,c[c.image==i])
+        if s: g=hp(g,m,s)
+        P.append(prep(g,m))
+    r,n=ncc_map(P[0],P[1])
+    dy,dx=shifts(r); sel=np.where(np.abs(dx)<=12)[0]; rs=r[:,sel]
+    idx=np.dstack(np.unravel_index(np.argsort(-rs.ravel())[:3000],rs.shape))[0]
+    seen=[]
+    print('sigma',s)
+    for iy,ix in idx:
+        if all(abs(dy[iy]-t[0])>8 or abs(dx[sel[ix]]-t[1])>8 for t in seen):
+            seen.append((dy[iy],dx[sel[ix]])); print(dy[iy],dx[sel[ix]],round(rs[iy,ix],3),n[iy,sel[ix]])
+        if len(seen)>=6:break

@@ -1,0 +1,38 @@
+== eo_val_960_at960.pkl
+  base eps.002          panel F1 0.9652 (R 0.9602 P 0.9703 gt 2380 pred 2384) | crack F1 0.9737 (R 0.9683 P 0.9793 gt 198 pred 198)
+  geo e2 r6 buf0.0    panel F1 0.9791 (R 0.9760 P 0.9823 gt 2380 pred 2384) | crack F1 0.9750 (R 0.9721 P 0.9778 gt 198 pred 198)
+  geo e2 r6 buf0.5    panel F1 0.9808 (R 0.9803 P 0.9814 gt 2380 pred 2384) | crack F1 0.9776 (R 0.9765 P 0.9788 gt 198 pred 198)
+  geo e3 r10 buf0.0    panel F1 0.9802 (R 0.9774 P 0.9829 gt 2380 pred 2384) | crack F1 0.9776 (R 0.9759 P 0.9792 gt 198 pred 198)
+  geo e3 r10 buf0.5    panel F1 0.9808 (R 0.9805 P 0.9811 gt 2380 pred 2384) | crack F1 0.9777 (R 0.9773 P 0.9781 gt 198 pred 198)
+== eo_val_960_at1280.pkl
+  base eps.002          panel F1 0.9721 (R 0.9657 P 0.9786 gt 2380 pred 2374) | crack F1 0.9815 (R 0.9806 P 0.9824 gt 198 pred 199)
+  geo e2 r6 buf0.0    panel F1 0.9806 (R 0.9756 P 0.9856 gt 2380 pred 2374) | crack F1 0.9896 (R 0.9905 P 0.9887 gt 198 pred 199)
+  geo e2 r6 buf0.5    panel F1 0.9814 (R 0.9788 P 0.9839 gt 2380 pred 2374) | crack F1 0.9895 (R 0.9915 P 0.9874 gt 198 pred 199)
+  geo e3 r10 buf0.0    panel F1 0.9809 (R 0.9760 P 0.9858 gt 2380 pred 2374) | crack F1 0.9898 (R 0.9908 P 0.9888 gt 198 pred 199)
+  geo e3 r10 buf0.5    panel F1 0.9816 (R 0.9791 P 0.9841 gt 2380 pred 2374) | crack F1 0.9896 (R 0.9917 P 0.9875 gt 198 pred 199)
+== eo_val_960_at1600.pkl
+  base eps.002          panel F1 0.9545 (R 0.9391 P 0.9706 gt 2380 pred 2338) | crack F1 0.9734 (R 0.9639 P 0.9831 gt 198 pred 196)
+  geo e2 r6 buf0.0    panel F1 0.9676 (R 0.9549 P 0.9806 gt 2380 pred 2338) | crack F1 0.9718 (R 0.9650 P 0.9786 gt 198 pred 196)
+  geo e2 r6 buf0.5    panel F1 0.9686 (R 0.9584 P 0.9791 gt 2380 pred 2338) | crack F1 0.9726 (R 0.9671 P 0.9781 gt 198 pred 196)
+  geo e3 r10 buf0.0    panel F1 0.9677 (R 0.9553 P 0.9804 gt 2380 pred 2338) | crack F1 0.9722 (R 0.9658 P 0.9787 gt 198 pred 196)
+  geo e3 r10 buf0.5    panel F1 0.9684 (R 0.9584 P 0.9786 gt 2380 pred 2338) | crack F1 0.9722 (R 0.9669 P 0.9776 gt 198 pred 196)
+== eo_val_960_at1920.pkl
+  base eps.002          panel F1 0.8989 (R 0.8893 P 0.9086 gt 2380 pred 2377) | crack F1 0.9441 (R 0.9188 P 0.9708 gt 198 pred 191)
+  geo e2 r6 buf0.0    panel F1 0.9100 (R 0.9031 P 0.9169 gt 2380 pred 2377) | crack F1 0.9743 (R 0.9554 P 0.9939 gt 198 pred 191)
+  geo e2 r6 buf0.5    panel F1 0.9107 (R 0.9061 P 0.9153 gt 2380 pred 2377) | crack F1 0.9747 (R 0.9570 P 0.9930 gt 198 pred 191)
+  geo e3 r10 buf0.0    panel F1 0.9099 (R 0.9035 P 0.9164 gt 2380 pred 2377) | crack F1 0.9748 (R 0.9562 P 0.9942 gt 198 pred 191)
+  geo e3 r10 buf0.5    panel F1 0.9105 (R 0.9064 P 0.9147 gt 2380 pred 2377) | crack F1 0.9748 (R 0.9572 P 0.9930 gt 198 pred 191)
+== eo_val_1920_at1920.pkl
+  base eps.002          panel F1 0.9764 (R 0.9714 P 0.9815 gt 2380 pred 2380) | crack F1 0.9846 (R 0.9802 P 0.9890 gt 198 pred 198)
+  geo e2 r6 buf0.0    panel F1 0.9833 (R 0.9798 P 0.9868 gt 2380 pred 2380) | crack F1 0.9925 (R 0.9909 P 0.9941 gt 198 pred 198)
+  geo e2 r6 buf0.5    panel F1 0.9841 (R 0.9830 P 0.9851 gt 2380 pred 2380) | crack F1 0.9923 (R 0.9919 P 0.9928 gt 198 pred 198)
+  geo e3 r10 buf0.0    panel F1 0.9833 (R 0.9799 P 0.9868 gt 2380 pred 2380) | crack F1 0.9925 (R 0.9909 P 0.9941 gt 198 pred 198)
+  geo e3 r10 buf0.5    panel F1 0.9841 (R 0.9830 P 0.9851 gt 2380 pred 2380) | crack F1 0.9923 (R 0.9919 P 0.9927 gt 198 pred 198)
+== eo_val_1920_at1280.pkl
+  base eps.002          panel F1 0.9663 (R 0.9711 P 0.9615 gt 2380 pred 2424) | crack F1 0.9708 (R 0.9533 P 0.9890 gt 198 pred 192)
+  geo e2 r6 buf0.0    panel F1 0.9738 (R 0.9793 P 0.9684 gt 2380 pred 2424) | crack F1 0.9554 (R 0.9389 P 0.9725 gt 198 pred 192)
+  geo e2 r6 buf0.5    panel F1 0.9745 (R 0.9824 P 0.9667 gt 2380 pred 2424) | crack F1 0.9558 (R 0.9404 P 0.9716 gt 198 pred 192)
+  geo e3 r10 buf0.0    panel F1 0.9739 (R 0.9793 P 0.9684 gt 2380 pred 2424) | crack F1 0.9548 (R 0.9381 P 0.9721 gt 198 pred 192)
+  geo e3 r10 buf0.5    panel F1 0.9745 (R 0.9824 P 0.9667 gt 2380 pred 2424) | crack F1 0.9552 (R 0.9397 P 0.9712 gt 198 pred 192)
+
+[exited with code 0]

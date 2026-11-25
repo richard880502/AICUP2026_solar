@@ -1,0 +1,28 @@
+import sys; S="outputs/experiments/opus_probe_20261115"; sys.argv=[sys.argv[0],S]; sys.path.insert(0,S)
+from sel import *
+import pickle,cv2,random
+blob=pickle.load(open(S+"/blob2.pkl","rb"))
+remB=[u for u in Hb if iscol[u] and V[u2img[u]].get(u2loc[u],1)<0.05 and blob[u2img[u]]["own"][u2loc[u]]<30]
+hi=[u for u in Hb if iscol[u] and V[u2img[u]].get(u2loc[u],0)>0.9]
+mid=[u for u in Hb if iscol[u] and u not in set(remB) and u not in set(hi)]
+print(len(remB),len(hi),len(mid))
+pickle.dump(dict(remB=remB,hi=hi,mid=mid),open("/tmp2/richard/claude_scratch/art1124/sets.pkl","wb"))
+root="data/raw/9_30_test_set/"
+def tile(u,sc=3,pad=45):
+    k=u2img[u]; im=cv2.imread(root+k); pan=[o for o in best[k] if o["label"]=="solar_panel"]
+    hot={json.dumps(o["points"]) for o in best[k] if o["label"]=="hotspot"}
+    p=np.array(pan[u2loc[u]]["points"]); x0,y0=p.min(0); x1,y1=p.max(0); cx,cy=(x0+x1)/2,(y0+y1)/2
+    half=max(x1-x0,y1-y0)/2+pad
+    M=np.float32([[sc,0,-(cx-half)*sc],[0,sc,-(cy-half)*sc]]); W=int(2*half*sc)
+    t=cv2.warpAffine(im,M,(W,W),flags=cv2.INTER_CUBIC)
+    for o in pan:
+        if json.dumps(o["points"]) in hot:
+            q=(np.array(o["points"])-[cx-half,cy-half])*sc; cv2.polylines(t,[q.astype(np.int32)],True,(255,255,0),1)
+    q=(p-[cx-half,cy-half])*sc; cv2.polylines(t,[q.astype(np.int32)],True,(0,255,0),2)
+    t=cv2.resize(t,(300,300)); cv2.putText(t,k[-12:-4]+" p%.2f"%V[k].get(u2loc[u],-1),(4,14),0,0.45,(255,255,255),1)
+    return t
+random.seed(0)
+for nm,st in (("remB",remB),("hi",hi),("mid",mid)):
+    ss=random.sample(st,24)
+    rows=[np.hstack([tile(u) for u in ss[r*6:(r+1)*6]]) for r in range(4)]
+    cv2.imwrite(f"/tmp2/richard/claude_scratch/art1124/sheet_{nm}.jpg",np.vstack(rows),[cv2.IMWRITE_JPEG_QUALITY,85])

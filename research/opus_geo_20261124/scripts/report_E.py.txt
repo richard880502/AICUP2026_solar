@@ -1,0 +1,47 @@
+import json,sys,numpy as np,cv2,collections
+from shapely.geometry import Polygon
+from shapely.strtree import STRtree
+A=json.load(open("outputs/submissions/best/opus_A1g_snapEOIR_20261117.json")); N=json.load(open(sys.argv[1])); rep=json.load(open(sys.argv[2]))
+dense={k.replace("/IR/","/EO/") for k in json.load(open("outputs/experiments/test_IR_false_colour_images.json"))}
+def P(p):
+    s=Polygon(p); s=s if s.is_valid else s.buffer(0)
+    if s.geom_type!="Polygon" and not s.is_empty: s=max(s.geoms,key=lambda g:g.area)
+    return s
+def iou(a,b):
+    i=a.intersection(b).area; return i/(a.union(b).area+1e-12) if i>0 else 0.0
+def best(src,dst):
+    T=STRtree(dst); r=[]
+    for p in src:
+        b=0
+        for j in map(int,T.query(p)): b=max(b,iou(p,dst[j]))
+        r.append(b)
+    return np.array(r)
+cnt=collections.Counter(); old_b=[]; new_b=[]; cov={"old":[0,0,0],"new":[0,0,0]}; twin=0; crk_pan=collections.Counter()
+for k in A:
+    if "/EO/" not in k: continue
+    g="dense" if k in dense else "other"
+    op=[P(o["points"]) for o in A[k] if o["label"]=="solar_panel"]; np_=[P(o["points"]) for o in N[k] if o["label"]=="solar_panel"]
+    cnt[g+"_old"]+=len(op); cnt[g+"_new"]+=len(np_); cnt[g+"_imgs"]+=1
+    if op and np_: old_b+=list(best(op,np_)); new_b+=list(best(np_,op))
+    else: old_b+=[0]*len(op); new_b+=[0]*len(np_)
+    im=cv2.imread("data/raw/9_30_test_set/"+k); m=im.max(2)>10
+    for nm,D in (("old",A[k]),("new",N[k])):
+        c=np.zeros(m.shape,np.uint8)
+        for o in D[:]: cv2.fillPoly(c,[np.round(np.asarray(o["points"])).astype(np.int32)],1)
+        cov[nm][0]+=int(m.sum()); cov[nm][1]+=int((m&(c==0)).sum()); cov[nm][2]+=int(((~m)&(c==1)).sum())
+    for nm,D,L in (("old",A[k],op),("new",N[k],np_)):
+        for o in D:
+            if o["label"]=="crack":
+                c=P(o["points"]); mx=max([iou(c,p) for p in L] or [0]); crk_pan[nm+">=0.5"]+=mx>=0.5
+print("panels",dict(cnt)); print("total old",cnt["dense_old"]+cnt["other_old"],"new",cnt["dense_new"]+cnt["other_new"])
+for nm,a in (("old->best new",old_b),("new->best old",new_b)):
+    a=np.array(a); print(nm,"n",len(a),"pct 1/5/25/50/75",np.percentile(a,[1,5,25,50,75]).round(3),"<0.5:",int((a<0.5).sum()),"<0.8:",int((a<0.8).sum()),"<0.9:",int((a<0.9).sum()),"mean %.4f"%a.mean())
+for nm,c in cov.items(): print(nm,"uncovered non-black %.4f%%"%(100*c[1]/c[0]),"polygon-on-black (frac of non-black) %.4f%%"%(100*c[2]/c[0]))
+print("cracks overlapping a same-file panel IoU>=0.5:",dict(crk_pan))
+print("crack polygons updated",rep["cr_upd"],"kept old",rep["cr_keep"],"; snap changed",rep["snap_changed"],"fallback",rep["snap_kept"])
+ci=rep["cr_info"]; print("crack best IoU with new model polys: pct",np.percentile([c[1] for c in ci],[0,10,25,50]).round(3),"best match is crack-class:",sum(c[2]=="crack" for c in ci if c[1]>=0.7),"panel-class:",sum(c[2]=="panel" for c in ci if c[1]>=0.7))
+print("A1g cracks with no new-model CRACK det (IoU<0.5):",len(rep["lostcr"]));
+print("new-model cracks not in A1g (conf>=0.5):",len(rep["newcr"]),rep["newcr"])
+# lost list with the best-matching new polygon conf (any class) 
+for c in ci:
+    if c[1]<0.7: print("kept-old crack (best IoU<0.7):",c)
