@@ -1,0 +1,120 @@
+"""Which root-cause sentence to use per anomaly?  Offline comparison on TRAIN labels, 5-fold CV over the strict scene folds (data/processed/splits_strict.json).
+
+Task: for every labelled hotspot / crack choose one of its class's root-cause CATEGORY sentences (approx_group() keyword groups of the official baseline, medoid sentence
+of the training folds).  Inputs = the baseline's describe() text, i.e. position/size, panel counts and what the paired modality shows (no image).
+Strategies:  fixed   one sentence per defect label (what every upload so far used)
+             rule    paired-modality flag only (EO crack <-> IR hotspot)
+             tree    gradient boosting on the numbers behind describe()
+             fewshot a local chat model (vLLM, OpenAI API) picks the category number given --shots examples per category from the training folds
+Score = proxy of the official F1_TEXT: per held-out item, max BERTScore(F1, bert-base-chinese, rescaled) of the chosen sentence against the HELD-OUT reasons of the item's true
+group; mean per group, harmonic mean over groups, (raw - 0.3) / 0.4 clipped.  Reference sets are the held-out fold's own reasons (no self-match), but the official
+references are hidden, so only the ranking of strategies is meaningful, not the absolute values.
+
+    HF_HOME=/tmp2/richard/hf_cache VLLM_BASE_URL=http://192.168.1.79:8291/v1 VLLM_MODEL=gemma-4-31b-it \
+        .venv/bin/python scripts/text/fewshot_eval.py --shots 2 [--no-llm]
+"""
+import argparse
+import glob
+import json
+import os
+import re
+import sys
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import requests
+
+sys.path.insert(0, "aicup_pv_baseline/reason")
+from common import ANOMALY, SYSTEM_PROMPT, _area, _counts, _inter, _panel_med, approx_group, describe, load_labelme  # noqa: E402
+
+ROOT = Path("data/raw/9_16_train_set/train"); CACHE = Path("data/cache/text_fewshot"); FIXED = {"hotspot": "研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。", "crack": "該模組板破損，裂縫波及內部導電結構。"}
+
+
+def features(t, objs, W, H, mod, pobjs, pW, pH):
+    """Numbers behind describe() for anomaly t of image objs (paired-modality objects pobjs or None) -> (feature vector, paired-anomaly flag, describe() text).
+    Shared by the train evaluation and scripts/text/text_candidate.py so that test features are computed exactly like train ones."""
+    med = _panel_med(objs); w, h = max(1.0, t["box"][2] - t["box"][0]), max(1.0, t["box"][3] - t["box"][1]); c = _counts(objs)
+    pc = _counts(pobjs) if pobjs is not None else {"solar_panel": 0, "hotspot": 0, "crack": 0}
+    n_ov = sum(1 for o in objs if o["label"] == "solar_panel" and _inter(o["box"], t["box"]) > 0.2 * min(_area(o["box"]), w * h)) if med else 0
+    x = [t["label"] == "hotspot", mod == "IR", (w * h / med) if med else 0, n_ov, c["solar_panel"], c["hotspot"], c["crack"], pc["solar_panel"], pc["hotspot"], pc["crack"],
+         pobjs is not None, max(w, h) / min(w, h), w / W, h / H]
+    return np.array(x, float), (pc["hotspot"] if mod == "EO" else pc["crack"]) > 0, describe(t, objs, W, H, mod, pobjs, pW, pH)
+
+
+def load_items():
+    ann = {(m, Path(f).stem): load_labelme(f) for m in ("EO", "IR") for f in sorted(glob.glob(str(ROOT / m / "label" / "*.json")))}
+    sp = json.load(open("data/processed/splits_strict.json")); fold = dict(zip(sp["ids"], sp["fold"])); items = []
+    for (mod, stem), (W, H, objs) in ann.items():
+        other = "IR" if mod == "EO" else "EO"; pW, pH, pobjs = ann.get((other, stem), (None, None, None))
+        for t in objs:
+            if t["label"] not in ANOMALY or not t["reason"]: continue
+            x, paired, prompt = features(t, objs, W, H, mod, pobjs, pW, pH)
+            items.append({"mod": mod, "stem": stem, "label": t["label"], "reason": t["reason"], "group": approx_group(t["label"], t["reason"]), "fold": fold[stem], "box": t["box"], "points": t["points"],
+                          "paired": paired, "x": x, "prompt": prompt})
+    return items
+
+
+def bert_matrix(sents):
+    CACHE.mkdir(parents=True, exist_ok=True); f = CACHE / "bert_rescaled.npz"
+    if f.exists():
+        z = np.load(f, allow_pickle=True)
+        if list(z["sents"]) == sents: return z["S"]
+    from bert_score import BERTScorer
+    sc = BERTScorer(model_type="bert-base-chinese", lang="zh", rescale_with_baseline=True, device="cuda:0")
+    S = sc.score([s for s in sents for _ in sents], [t for _ in sents for t in sents], batch_size=256)[2].numpy().reshape(len(sents), len(sents)); np.savez(f, sents=np.array(sents, dtype=object), S=S); return S
+
+
+def ask(url, model, label, cats, shots, query):
+    """cats: [(group, sentence)] for this label; shots: [(prompt, number)]; returns the chosen number (1-based) or None."""
+    opts = "\n".join(f"{n}. {s}" for n, (_, s) in enumerate(cats, 1))
+    sysm = SYSTEM_PROMPT + "\n現在不要自己寫句子，改從下列候選成因句中選出最合適的一句，只回答編號。\n候選：\n" + opts
+    msgs = [{"role": "system", "content": sysm}]
+    for p, n in shots: msgs += [{"role": "user", "content": p}, {"role": "assistant", "content": str(n)}]
+    msgs.append({"role": "user", "content": query})
+    r = requests.post(f"{url}/chat/completions", json={"model": model, "messages": msgs, "temperature": 0, "max_tokens": 8}, timeout=300); r.raise_for_status()
+    m = re.search(r"\d+", r.json()["choices"][0]["message"]["content"] or ""); return int(m.group()) if m else None
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--shots", type=int, default=2); ap.add_argument("--no-llm", action="store_true"); ap.add_argument("--workers", type=int, default=8); a = ap.parse_args()
+    items = load_items(); groups = sorted({i["group"] for i in items}); lab_of = {g: g.split("/")[0] for g in groups}
+    sents = sorted({i["reason"] for i in items} | set(FIXED.values())); idx = {s: n for n, s in enumerate(sents)}; S = bert_matrix(sents)
+    url = os.environ.get("VLLM_BASE_URL", "http://localhost:8000/v1").rstrip("/"); model = os.environ.get("VLLM_MODEL", "gemma-4-31b-it"); rng = np.random.default_rng(0)
+    from sklearn.ensemble import GradientBoostingClassifier
+    chosen = {s: {} for s in ("fixed", "rule", "tree", "fewshot")}; acc = defaultdict(list)
+    for f in sorted({i["fold"] for i in items}):
+        tr = [i for i in items if i["fold"] != f]; va = [i for i in items if i["fold"] == f]
+        medoid = {g: max({i["reason"] for i in tr if i["group"] == g}, key=lambda s: np.mean([S[idx[s], idx[i["reason"]]] for i in tr if i["group"] == g])) for g in groups if any(i["group"] == g for i in tr)}
+        by_label = {l: [(g, medoid[g]) for g in groups if lab_of[g] == l and g in medoid] for l in ANOMALY}
+        rule_g = {("crack", True): "crack/破裂影響導電", ("crack", False): "crack/表層局部破損", ("hotspot", True): "hotspot/模組板破裂", ("hotspot", False): "hotspot/隱裂或電性異常"}
+        clf = {}
+        for l in ANOMALY:
+            X = np.array([i["x"] for i in tr if i["label"] == l]); y = np.array([i["group"] for i in tr if i["label"] == l])
+            clf[l] = GradientBoostingClassifier(n_estimators=80, max_depth=3, random_state=0).fit(X, y)
+        shots = {l: {g: [i for i in tr if i["group"] == g] for g, _ in by_label[l]} for l in ANOMALY}
+        def llm(it):
+            l = it["label"]; ex = []
+            for g, k in zip([g for g, _ in by_label[l]], range(len(by_label[l]))):
+                pool = shots[l][g]; pick = rng.choice(len(pool), min(a.shots, len(pool)), replace=False); ex += [(pool[j]["prompt"], k + 1) for j in pick]
+            rng.shuffle(ex); n = ask(url, model, l, by_label[l], ex, it["prompt"]); return by_label[l][n - 1][0] if n and 1 <= n <= len(by_label[l]) else by_label[l][0][0]
+        gl = None if a.no_llm else list(ThreadPoolExecutor(a.workers).map(llm, va))
+        for k, it in enumerate(va):
+            pred = {"fixed": None, "rule": rule_g[(it["label"], it["paired"])], "tree": str(clf[it["label"]].predict(it["x"][None])[0]), "fewshot": gl[k] if gl else None}
+            for s, g in pred.items():
+                if s == "fixed": sent = FIXED[it["label"]]; g = None
+                elif g is None: continue
+                else: sent = medoid[g]
+                refs = [j["reason"] for j in va if j["group"] == it["group"]]; chosen[s].setdefault(it["group"], []).append(max(S[idx[sent], idx[r]] for r in refs))
+                if g is not None: acc[s].append(g == it["group"])
+        print(f"fold {f}: {len(va)} items", flush=True)
+    for s, per in chosen.items():
+        if not per: continue
+        m = {g: float(np.mean(v)) for g, v in per.items()}; raw = len(m) / sum(1 / max(v, 1e-3) for v in m.values())
+        print(f"{s:8s} raw {raw:.3f} -> proxy F1_TEXT {np.clip((raw - 0.3) / 0.4, 0, 1):.3f} | group acc {np.mean(acc[s]):.0%}" if acc[s] else f"{s:8s} raw {raw:.3f} -> proxy F1_TEXT {np.clip((raw - 0.3) / 0.4, 0, 1):.3f}",
+              "|", " ".join(f"{g.split('/')[1][:4]} {v:.2f}" for g, v in sorted(m.items())))
+
+
+if __name__ == "__main__":
+    main()
