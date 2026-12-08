@@ -39,7 +39,7 @@ scripts/tools/reproduce_best.sh k1.json
 | 灰階熱點（4 組 × 5 折） | `outputs/experiments/crossfit_real{,_seedB,_seedC,_seedD}_2026102*/fold*/detector/last.pt` |
 | 訓練灰階模型用的三個教師 | `outputs/experiments/position_hotspots_20261023/{multiscale,pixel_balanced}/detector/last.pt`、`outputs/experiments/ensemble_seeds_20261023/pb_s1/detector/last.pt` |
 | 上述偵測器的起點 | `outputs/checkpoints/anythermal_solar_csd_local_roi14_b8/best.pt`、`data/external/anythermal` |
-| 偽彩加框的 VLM | `models/runs/g_all_inc_9b_lora/`（`merged/` 可直接用，`adapter/` 是 LoRA） |
+| 偽彩加框的 VLM | `models/runs/g_all_inc_9b_lora/`（只保留 `adapter/` 的 LoRA；合併後的完整模型已刪） |
 
 重畫輪廓（hybrid3 → hybrid3_eoeps0002_ireps0001）：
 
@@ -51,9 +51,14 @@ scripts/tools/reproduce_best.sh k1.json
 K1 的 EO @1280 推論（`research/opus_geo_20261124/scripts/eo_test_infer.py.txt`，參數 `960 1280 0`）。
 它會覆寫 `outputs/experiments/opus_geo_20261124/raw_960_at1280.pkl`，重跑前先備份。
 
-OneJev 重新打分：先 `bash models/serve_all_inc.sh`，再執行
-`.venv/bin/python models/onejev_score.py test --output <目錄> --tag _ft_all_inc --criteria --workers 4`
-（服務用的環境在 `.venv_onejev/`）。
+OneJev 重新打分：合併後的模型與服務環境已刪（只影響重新打分，重建 K1 用的是已存分數）。要重跑：
+
+1. 下載底模 OneJev1.6-9B（公開模型；清理後沒有確認是否仍可下載），與 `adapter/` 合併，
+   寫回 `models/runs/g_all_inc_9b_lora/merged/`。該目錄保留了設定檔，`decision_config.json`
+   必須存在，否則服務會把它當一般對話模型、分數失效。
+2. 依 `models/venv_onejev_freeze.txt` 建 `.venv_onejev/`。
+3. `bash models/serve_all_inc.sh`，再執行
+   `.venv/bin/python models/onejev_score.py test --output <目錄> --tag _ft_all_inc --criteria --workers 4`。
 
 ## 從頭訓練
 
