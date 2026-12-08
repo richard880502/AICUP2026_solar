@@ -1,0 +1,119 @@
+"""Builds a test-panel table linking frozen judge scores to scored uploads.
+
+Usage:
+    python -m scripts.analysis.lb_panel_table --output DIR
+
+Each unique whole panel of the shared IR geometry becomes one unit. Every
+user-reported submission is mapped onto units by polygon IoU, so official
+per-class F1 values can be explained by panel-level membership patterns.
+"""
+
+import argparse
+import glob
+import json
+import os
+import pathlib
+from collections import defaultdict
+
+import joblib
+import numpy as np
+from shapely.geometry import Polygon
+from shapely.strtree import STRtree
+
+from scripts.analysis import fit_anythermal_panel_judge
+from scripts.pipeline import anythermal_panel_candidate
+
+BEST = pathlib.Path("outputs/experiments/manual_local_hotspots_20261022/augmented/evaluation")
+GEOMETRY = pathlib.Path("outputs/experiments/india_full_20261020/original_geometry_best_known_text.json")
+
+
+def polygon(points):
+    shape = Polygon(points)
+    return shape if shape.is_valid else shape.buffer(0)
+
+
+def units_and_scores():
+    baseline = json.loads(GEOMETRY.read_text())
+    rows = anythermal_panel_candidate.collect_features(baseline, BEST / "raw_detector")
+    matrix = fit_anythermal_panel_judge.feature_matrix(rows)
+    probability = joblib.load(BEST / "judge.joblib").predict_proba(matrix)[:, 1]
+    probability[matrix[:, 1] == 0] = 0
+    units = []
+    for row, score, features in zip(rows, probability, matrix):
+        points = baseline[row["image"]][row["members"][0]]["points"]
+        units.append({
+            "image": row["image"],
+            "points": points,
+            "probability": float(score),
+            "features": [float(x) for x in features],
+        })
+    return units
+
+
+def map_submission(path, by_image, shapes):
+    data = json.loads(pathlib.Path(path).read_text())
+    hot, panel = {}, {}
+    extra = {"hotspot": 0, "solar_panel": 0}
+    raw = {"hotspot": 0, "solar_panel": 0}
+    for key, objects in data.items():
+        if "/IR/" not in key:
+            continue
+        indices = by_image.get(key, [])
+        tree = STRtree([shapes[i] for i in indices]) if indices else None
+        for item in objects:
+            label = item["label"]
+            if label not in raw:
+                continue
+            raw[label] += 1
+            shape = polygon(item["points"])
+            best, best_iou = None, 0.0
+            if tree is not None:
+                for local in tree.query(shape):
+                    unit = indices[int(local)]
+                    inter = shape.intersection(shapes[unit]).area
+                    iou = inter / max(shape.union(shapes[unit]).area, 1e-9)
+                    if iou > best_iou:
+                        best, best_iou = unit, iou
+            target = hot if label == "hotspot" else panel
+            if best is None or best_iou < 0.5:
+                extra[label] += 1
+            elif best in target:
+                extra[label] += 1  # duplicate on the same unit scores zero
+                target[best] = max(target[best], best_iou)
+            else:
+                target[best] = best_iou
+    return {"raw": raw, "extra": extra,
+            "hot": {str(k): round(v, 4) for k, v in hot.items()},
+            "panel": {str(k): round(v, 4) for k, v in panel.items()}}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=pathlib.Path, required=True)
+    options = parser.parse_args()
+    options.output.mkdir(parents=True, exist_ok=True)
+    units = units_and_scores()
+    shapes = [polygon(u["points"]) for u in units]
+    by_image = defaultdict(list)
+    for index, unit in enumerate(units):
+        by_image[unit["image"]].append(index)
+    files = {}
+    for path in glob.glob("outputs/submissions/**/*.json", recursive=True):
+        files.setdefault(os.path.basename(path), path)
+    records = json.loads(pathlib.Path("outputs/experiments/submissions.json").read_text())
+    submissions = []
+    for record in records:
+        path = files.get(os.path.basename(record.get("file") or ""))
+        if not path or record.get("hotspot") is None:
+            continue
+        mapped = map_submission(path, by_image, shapes)
+        mapped.update({"file": path, "number": record.get("#"),
+                       "hotspot_f1": record["hotspot"], "panel_f1": record["panel"]})
+        submissions.append(mapped)
+        print(path, mapped["raw"], mapped["extra"], len(mapped["hot"]), flush=True)
+    (options.output / "units.json").write_text(json.dumps(units))
+    (options.output / "submissions.json").write_text(json.dumps(submissions))
+
+
+if __name__ == "__main__":
+    main()

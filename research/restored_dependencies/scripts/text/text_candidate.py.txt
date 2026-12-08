@@ -1,0 +1,90 @@
+"""Rewrite ONLY the `reason` of hotspot / crack objects in a submission (--mode: paired-modality rule or gradient-boosting classifier); the chosen group's medoid sentence is written.
+Labels, points and the order of all objects stay byte-for-byte the same, so F1_TIoU cannot change; only F1_TEXT can.
+
+Training: all labelled train anomalies (scripts/text/fewshot_eval.py: same features, same groups, same medoid sentences; offline comparison there).
+Test features come from the submission itself (its EO cracks, IR hotspots and panels; paired image = same test id in the other modality).  Panels that are twins
+of an anomaly (box IoU >= 0.5, cf. the official baseline postprocess) are left out of the feature computation, because in the labels an anomaly REPLACES its panel.
+
+    HF_HOME=/tmp2/richard/hf_cache .venv/bin/python scripts/text/text_candidate.py \
+        --base outputs/submissions/uploaded/final_official_claude_judged_s2_dedup_same.json \
+        --out outputs/submissions/candidates/final_official_best_text_gbm.json
+"""
+import argparse
+import collections
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, "scripts/text"); sys.path.insert(0, "aicup_pv_baseline/reason")
+from common import ANOMALY, bbox  # noqa: E402
+from fewshot_eval import bert_matrix, features, load_items  # noqa: E402
+
+TEST = Path("data/raw/9_30_test_set"); CHECK = ["data/raw/9_16_train_set/make_submission.py", "--test-images", str(Path("data/processed/test_images.csv").resolve())]
+
+
+def box_iou(a, b):
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0])); iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1])); i = ix * iy
+    u = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i; return i / u if u > 0 else 0.0
+
+
+def scene(objs):
+    """Submission objects -> baseline-style objects without the panel twins of anomalies."""
+    o = [{"label": x["label"], "points": x["points"], "box": bbox(x["points"])} for x in objs]
+    anom = [x["box"] for x in o if x["label"] in ANOMALY]
+    return [x for x in o if not (x["label"] == "solar_panel" and any(box_iou(x["box"], a) >= 0.5 for a in anom))]
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--base", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--mode", choices=["gbm", "rule_hot", "rule_all", "vlm"], default="rule_hot", help="gbm: classifier (shifts badly on test, see EXPERIMENT_LOG); rule_hot: hotspot with a paired EO crack -> 模組板破裂, everything else unchanged; rule_all: + crack without a paired IR hotspot -> 表層局部破損; vlm: zero-shot visual choice (scripts/text/vlm_zeroshot_eval.py, VLLM_BASE_URL / VLLM_MODEL), rule_hot as fallback when the answer is unparseable")
+    a = ap.parse_args()
+    from sklearn.ensemble import GradientBoostingClassifier
+    items = load_items(); groups = sorted({i["group"] for i in items})
+    sents = sorted({i["reason"] for i in items} | {"研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。", "該模組板破損，裂縫波及內部導電結構。"}); idx = {s: n for n, s in enumerate(sents)}; S = bert_matrix(sents)
+    medoid = {g: max({i["reason"] for i in items if i["group"] == g}, key=lambda s: np.mean([S[idx[s], idx[i["reason"]]] for i in items if i["group"] == g])) for g in groups}
+    clf = {l: GradientBoostingClassifier(n_estimators=80, max_depth=3, random_state=0).fit(np.array([i["x"] for i in items if i["label"] == l]), np.array([i["group"] for i in items if i["label"] == l])) for l in ANOMALY}
+    base = json.load(open(a.base)); out = {k: [dict(o) for o in v] for k, v in base.items()}; size = {}; tally = collections.Counter(); cols = set(json.load(open("outputs/experiments/test_IR_false_colour_images.json")))
+    jobs = []
+    for k in out:
+        if not any(o["label"] in ANOMALY for o in out[k]): continue
+        mod = "IR" if "/IR/" in k else "EO"; pk = k.replace("/EO/", "/IR/") if mod == "EO" else k.replace("/IR/", "/EO/")
+        for kk in (k, pk):
+            if kk not in size: size[kk] = Image.open(TEST / kk).size
+        objs = scene(out[k]); pobjs = scene(base[pk]) if pk in base else None; (W, H), (pW, pH) = size[k], size.get(pk, (None, None))
+        for o in out[k]:
+            if o["label"] not in ANOMALY: continue
+            t = next(x for x in objs if x["label"] == o["label"] and x["points"] == o["points"])
+            x, paired, _ = features(t, objs, W, H, mod, pobjs, pW, pH); jobs.append((k, mod, o, t, x, paired))
+    vlm = {}
+    if a.mode == "vlm":
+        import cv2
+        from concurrent.futures import ThreadPoolExecutor
+        from vlm_zeroshot_eval import CACHE, ask, tile
+        url = os.environ.get("VLLM_BASE_URL", "http://localhost:8000/v1").rstrip("/"); model = os.environ.get("VLLM_MODEL", "/workspace/llm_model"); CACHE.mkdir(parents=True, exist_ok=True)
+        def run(job):
+            k, mod, o, t, x, paired = job; f = CACHE / f"test_{k.replace('/', '_')}_{abs(hash(tuple(map(tuple, o['points'])))) % 10**9}.json"
+            if f.exists(): return json.load(open(f))["group"]
+            path = (Path("data/processed/test_ir_gray") / k) if mod == "IR" else (TEST / k)  # IR: the grey-converted image the models used (train IR is grey)
+            g = ask(url, model, o["label"], tile(cv2.imread(str(path)), t["box"], t["points"]), paired); json.dump({"group": g}, open(f, "w"), ensure_ascii=False); return g
+        vlm = dict(zip(range(len(jobs)), ThreadPoolExecutor(8).map(run, jobs)))
+    for n, (k, mod, o, t, x, paired) in enumerate(jobs):
+        if a.mode == "gbm": g = str(clf[o["label"]].predict(x[None])[0])
+        elif a.mode == "vlm": g = vlm[n] or ("hotspot/模組板破裂" if o["label"] == "hotspot" and paired else None)
+        elif o["label"] == "hotspot": g = "hotspot/模組板破裂" if paired else None
+        else: g = ("crack/表層局部破損" if not paired else None) if a.mode == "rule_all" else None
+        tally[(g or "unchanged " + o["label"]) + (" [false-colour]" if k in cols else "")] += 1
+        if g: o["reason"] = medoid[g]
+    json.dump(out, open(a.out, "w"), ensure_ascii=False)
+    same = all(len(base[k]) == len(out[k]) and all(p["label"] == q["label"] and p["points"] == q["points"] for p, q in zip(base[k], out[k])) for k in base)
+    print("geometry and labels identical to base:", same); print("chosen groups:", dict(tally))
+    for g in groups: print(f"  {g}: {medoid[g]}")
+    r = subprocess.run([sys.executable, CHECK[0], "--check", a.out] + CHECK[1:], capture_output=True, text=True); print("official check exit", r.returncode, r.stdout.strip().splitlines()[:4])
+
+
+if __name__ == "__main__":
+    main()

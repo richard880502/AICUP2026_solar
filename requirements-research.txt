@@ -1,0 +1,5 @@
+# Optional external-image audits, distribution plots and panel classifiers.
+# Install after pyproject.toml dependencies and requirements-train.txt.
+fsspec[http]
+umap-learn
+xgboost==3.2.0
