@@ -6,7 +6,9 @@
 
 **本 repo 不含**競賽資料、模型權重、提交檔（皆在 `.gitignore`）。資料請自行放到 `data/raw/`。
 
-## 目前進度（2026-11-15）
+## 最終成績（比賽已結束；2026-12-08 整理）
+
+**重現最佳結果：[`docs/REPRODUCE.md`](docs/REPRODUCE.md)**（一行指令 `scripts/tools/reproduce_best.sh`）。
 
 **目前最佳：總分 0.855870（hotspot 0.53150、panel 0.91898、crack 0.93183、F1_TIoU 0.79410、F1_TEXT 1.0）。**
 

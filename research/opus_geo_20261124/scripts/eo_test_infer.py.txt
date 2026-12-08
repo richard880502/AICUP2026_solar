@@ -1,0 +1,21 @@
+import os, sys, pickle, glob, numpy as np
+from ultralytics import YOLO
+from pvdefect.inference.postprocess import polygon_nms
+W="outputs/experiments/opus_panel_20261117/"; D="outputs/experiments/opus_geo_20261124/"
+ck,sz=sys.argv[1],int(sys.argv[2]); dev=int(sys.argv[3])
+model=YOLO(W+f"EO_{ck}_best.pt"); out={}
+files=sorted(glob.glob("data/raw/9_30_test_set/test/EO/image/*.jpg"))
+for i,f in enumerate(files):
+    r=model.predict(f,imgsz=sz,conf=0.01,retina_masks=True,verbose=False,device=dev)[0]
+    cand={}
+    if r.masks is not None:
+        for xy,c,cf in zip(r.masks.xy,r.boxes.cls.cpu().numpy(),r.boxes.conf.cpu().numpy()):
+            lab=model.names[int(c)]
+            if len(xy)>=3 and cf>=0.5:
+                p,s=cand.setdefault(lab,([],[])); p.append(np.asarray(xy,np.float32)); s.append(float(cf))
+    d={}
+    for lab,(p,s) in cand.items():
+        keep=polygon_nms(p,s,0.5,0.8); d[lab]=([p[j] for j in keep],[s[j] for j in keep])
+    out["test/EO/image/"+os.path.basename(f)]=d
+    if i%100==0: print(i,flush=True)
+pickle.dump(out,open(D+f"raw_{ck}_at{sz}.pkl","wb")); print("DONE",sum(len(v.get("solar_panel",([],[]))[0]) for v in out.values()),sum(len(v.get("crack",([],[]))[0]) for v in out.values()))

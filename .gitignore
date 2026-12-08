@@ -71,3 +71,11 @@ outputs/experiments/small_panel_tile_probe_cpu_20261022/
 outputs/experiments/position_hotspots_20261023/
 data/processed/yolo/position_hotspots_20261023/
 data/processed/yolo/position_hotspots_calibration_20261023/
+
+# local artifacts kept for reproduction (see docs/REPRODUCE.md)
+/models/
+/.venv_onejev/
+/archive/
+/aicup_pv_baseline/
+/outputs/experiments/*/
+/data/processed/anythermal_mosaic_pilot_20261018/

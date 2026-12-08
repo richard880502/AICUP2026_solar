@@ -50,7 +50,7 @@ PYTHONPATH=. .venv/bin/python research/opus_hot_20261124/scripts/build_crackadd.
 ```
 
 輸入為 A1g 與 `outputs/experiments/opus_geo_20261124/raw_960_at1280.pkl`（EO 960 模型 @1280 的 test 推論快取，
-推論腳本見 `research/opus_geo_20261124/scripts/`）。腳本以 `.py.txt` 保存，使用時去掉 `.txt`。
+推論腳本為 `research/opus_geo_20261124/scripts/eo_test_infer.py.txt`）。腳本以 `.py.txt` 保存，使用時去掉 `.txt`。
 
 ## 6. 外部資源與合規
 
