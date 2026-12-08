@@ -6,20 +6,28 @@
 
 **本 repo 不含**競賽資料、模型權重、提交檔（皆在 `.gitignore`）。資料請自行放到 `data/raw/`。
 
-## 目前進度（2026-10-22）
+## 最終成績（比賽已結束；2026-12-08 整理）
 
-**目前最佳：hotspot 0.46318、F1_TIoU 0.75184、F1_TEXT 0.99035。**
-manual_local15_text8287.json共1881片熱點（灰444、彩1437）：凍結AnyThermal
-encoder，舊Solar/CSD加精確局部熱區擴增，9特徵Logistic分類，VLM只選成因。
-[方法與重現入口](docs/MANUAL_LOCAL_REPRODUCIBILITY_20261022.md)。
-本機提交入口：outputs/submissions/best/manual_local15_text8287.json。
+**重現最佳結果：[`docs/REPRODUCE.md`](docs/REPRODUCE.md)**（一行指令 `scripts/tools/reproduce_best.sh`）。
 
+**目前最佳：總分 0.855870（hotspot 0.53150、panel 0.91898、crack 0.93183、F1_TIoU 0.79410、F1_TEXT 1.0）。**
+
+11/25 K1：A1g（A1 的 EO／IR 多邊形貼齊影像非黑輪廓，11/17，0.855282）再把 6 個 EO 面板改標為 crack。
+方法見 [`docs/METHOD_REPORT_K1_20261125.md`](docs/METHOD_REPORT_K1_20261125.md)、[`docs/METHOD_REPORT_A1G_20261117.md`](docs/METHOD_REPORT_A1G_20261117.md)。以下為 A1 的說明：
+`opus_A1_colourAdd147_inherit_20261115.json` 共 1795 片熱點（灰 211、彩 1584）：
+前最佳 hybrid3（EO／IR 輪廓細化）不刪任何框，在偽彩圖加 147 片微調 OneJev p≥0.877 的面板，
+新框成因句沿用同圖多數句。[方法與重現](docs/METHOD_REPORT_A1_20261115.md)。
+本機提交入口：outputs/submissions/best/current.json。
 
 **總覽（最佳、有效與無效方法、待上傳候選、評分規則）：[`docs/EXPERIMENT_SUMMARY.md`](docs/EXPERIMENT_SUMMARY.md)。**
 
 | 依總分排序 | 總分 | F1_TIoU | hotspot | F1_TEXT | 說明 |
 |---|---|---|---|---|---|
-| **最佳** | **0.78406** | 0.74316 | 0.43886 | **0.87950** | AnyThermal 純模型＋殘差 RBF 補 25 片，**根因改由 8287 視覺語言模型逐個異常選句**（文字 +0.186） |
+| **最佳** | **0.855870** | **0.79410** | **0.53150** | **1.0** | 11/25 K1：A1g＋6 個新 crack（EO 960 模型 @1280、信心 ≥0.8） |
+| 11/17 | 0.855282 | 0.79326 | 0.53150 | 1.0 | A1g：A1 全部多邊形貼齊影像非黑輪廓 |
+| 11/15 | 0.848695 | 0.78385 | 0.52437 | 1.0 | 11/15 A1：hybrid3＋147 片偽彩框（微調 OneJev），成因句沿用同圖多數句 |
+| 前最佳 | 0.845475 | 0.77925 | 0.51055 | 1.0 | 10/25 hybrid3＋EO／IR 輪廓細化 |
+| 10/20 | 0.78406 | 0.74316 | 0.43886 | 0.87950 | AnyThermal 純模型＋殘差 RBF 補 25 片，**根因改由 8287 視覺語言模型逐個異常選句**（文字 +0.186） |
 | 2 | 0.73139 | **0.74779** | **0.44627** | 0.69311 | #29（Claude 逐片判斷）＋同類去重；F1_TIoU 最高 |
 | 3 | 0.72842 | 0.74356 | 0.43993 | 0.69311 | AnyThermal 局部偵測＋9 特徵邏輯迴歸（純模型） |
 

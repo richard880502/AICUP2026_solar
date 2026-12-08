@@ -1,0 +1,31 @@
+import cv2, numpy as np
+from shapely.geometry import Polygon
+def snap_polys(gray, polys, reach=4, thr=8, eps=0.002, buf=0.5, min_area=6):
+    """Refit predicted polygons to the non-black silhouette of the image.
+    gray: uint8 image; polys: list of (N,2) arrays. Returns list of (M,2) float arrays (same order; falls back to input)."""
+    H,W=gray.shape; M=gray>thr
+    lab=np.zeros((H,W),np.int32)
+    order=sorted(range(len(polys)),key=lambda i:-cv2.contourArea(np.asarray(polys[i],np.float32)))
+    for i in order: cv2.fillPoly(lab,[np.round(np.asarray(polys[i])).astype(np.int32)],i+1)
+    # nearest polygon label for every pixel
+    src=(lab==0).astype(np.uint8)
+    dist,idx=cv2.distanceTransformWithLabels(src,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
+    zero=np.zeros(idx.max()+1,np.int32); zero[idx[lab>0]]=lab[lab>0]
+    near=zero[idx]
+    new=np.where(M&(dist<=reach),near,0)
+    out=[]
+    for i,p in enumerate(polys):
+        m=(new==i+1).astype(np.uint8)
+        if m.sum()<min_area: out.append(np.asarray(p,np.float32)); continue
+        cs,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)
+        c=max(cs,key=cv2.contourArea)
+        if cv2.contourArea(c)<min_area: out.append(np.asarray(p,np.float32)); continue
+        a=cv2.approxPolyDP(c,eps*cv2.arcLength(c,True),True).reshape(-1,2).astype(np.float64) if eps>0 else c.reshape(-1,2).astype(np.float64)
+        if len(a)<3: out.append(np.asarray(p,np.float32)); continue
+        if buf:
+            s=Polygon(a); s=s if s.is_valid else s.buffer(0)
+            s=s.buffer(buf,join_style=2,mitre_limit=3)
+            if s.geom_type!='Polygon' or s.is_empty: out.append(a.astype(np.float32)); continue
+            a=np.asarray(s.exterior.coords)[:-1]
+        out.append(a.astype(np.float32))
+    return out

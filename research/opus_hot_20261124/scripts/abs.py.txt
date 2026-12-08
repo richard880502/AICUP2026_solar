@@ -1,0 +1,27 @@
+import sys; S="outputs/experiments/opus_probe_20261115"; sys.argv=[sys.argv[0],S]; sys.path.insert(0,S)
+from sel import *
+import pickle,cv2
+def hs(sub): return set([r for r in T["rows"] if sub in r["file"]][0]["hot"])
+C=hs("claude_judged_s2_dedup"); A=hs("anythermal_local448"); B=hs("manual_local15"); H6=hs("hybrid6b_union_all"); X4=hs("hybrid4_")
+sets=pickle.load(open("/tmp2/richard/claude_scratch/art1124/sets.pkl","rb")); remB=set(sets["remB"])
+tr=json.load(open(S+"/opus_tranches_20261115.json")); print({k:(len(v) if hasattr(v,"__len__") else v) for k,v in tr.items()})
+K=np.ones((3,3),np.uint8); names=["med","p995","mx","f250","f240","f230","n250","blue995","imgq"]
+F=np.full((n,len(names)),np.nan)
+for k in imgs:
+    if k not in fc: continue
+    g=cv2.imread("data/processed/test_ir_gray/"+k,0).astype(np.float32); bgr=cv2.imread("data/raw/9_30_test_set/"+k)
+    pan=[o for o in best[k] if o["label"]=="solar_panel"]
+    allv=g[bgr.max(2)>10]
+    for i,o in enumerate(pan):
+        mk=np.zeros(g.shape,np.uint8); cv2.fillPoly(mk,[np.round(np.array(o["points"])).astype(np.int32)],1); mk=cv2.erode(mk,K,iterations=1)>0
+        v=g[mk]
+        if len(v)<20: continue
+        F[off[k]+i]=[np.median(v),np.percentile(v,99.5),v.max(),np.mean(v>=250),np.mean(v>=240),np.mean(v>=230),np.sum(v>=250),np.percentile(bgr[...,0][mk],99.5),np.mean(allv<np.median(v))]
+pickle.dump(dict(F=F,names=names),open("/tmp2/richard/claude_scratch/art1124/absF.pkl","wb"))
+col={u for u in range(n) if iscol[u] and not np.isnan(F[u,0])}
+grp={"C&B (~.8)":C&B&col,"remB (.55)":remB&col,"mid B-C-remB (~.2)":(B-C-remB)&col,"C-B":(C-B)&col,"A1add (.42)":(H6-Hb)&col,"B-X4":(B-X4)&col,"X4-B":(X4-B)&col,"unpicked":col-B-C-H6}
+for j,f in enumerate(names):
+    print("==",f)
+    for nm,st in grp.items():
+        x=F[sorted(st),j]
+        print(f"  {nm:20s} n={len(x):5d} p10={np.percentile(x,10):8.3f} p25={np.percentile(x,25):8.3f} med={np.median(x):8.3f} p75={np.percentile(x,75):8.3f} p90={np.percentile(x,90):8.3f} mean={x.mean():8.3f}")

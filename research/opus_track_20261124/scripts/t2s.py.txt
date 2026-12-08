@@ -1,0 +1,8 @@
+import sys,pickle; sys.path.insert(0,'/tmp2/richard/pv_defect/outputs/experiments/opus_track_20261124')
+import numpy as np
+res=pickle.load(open('/dev/shm/pairref.pkl','rb'))
+a=np.array([(r[0],r[1],*r[2]) for r in res])
+sc,ni,nj=a[:,4],a[:,5],a[:,6]
+fr=sc/np.maximum(np.minimum(ni,nj),1)
+print(np.percentile(sc,[10,25,50,75,90]),np.percentile(fr,[10,25,50,75,90]))
+for t in (0.3,0.5,0.7,0.85): print(t,((fr>=t)&(sc>=6)).sum())

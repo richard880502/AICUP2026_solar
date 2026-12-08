@@ -1,0 +1,17 @@
+import json,sys
+from shapely.geometry import Polygon
+d=json.load(open(sys.argv[1])); n=0
+def P(p):
+    s=Polygon(p); return s if s.is_valid else s.buffer(0)
+for k,v in d.items():
+    if "/EO/" not in k: continue
+    cr=[P(o["points"]) for o in v if o["label"]=="crack"]
+    if not cr: continue
+    keep=[]
+    for o in v:
+        if o["label"]=="solar_panel":
+            p=P(o["points"]); 
+            if any(p.intersection(c).area/p.union(c).area>=0.5 for c in cr): n+=1; continue
+        keep.append(o)
+    d[k]=keep
+json.dump(d,open(sys.argv[2],"w"),ensure_ascii=False); print("dropped panels under cracks:",n)

@@ -1,0 +1,49 @@
+import json, pickle, sys, glob, os, numpy as np, cv2
+sys.path.insert(0,sys.argv[1]); S=sys.argv[1]
+from snap3 import geo_polys
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+from pvdefect.inference.polygon import simplify
+def P(p):
+    s=p if hasattr(p,'geom_type') else Polygon(p); s=s if s.is_valid else s.buffer(0)
+    if s.geom_type!='Polygon' and not s.is_empty: s=max(s.geoms,key=lambda g:g.area)
+    return s
+ids=[l.strip() for l in open(S+'/eo_val_ids.txt')]
+GT={}; IM={}
+for k in ids:
+    sh=json.load(open(f"data/raw/9_16_train_set/train/EO/label/{k}.json"))["shapes"]
+    GT[k]={c:[P(s["points"]) for s in sh if s["label"]==c] for c in ("solar_panel","crack")}
+    IM[k]=cv2.imread(f"data/raw/9_16_train_set/train/EO/image/{k}.jpg",0)
+def score(pred,cls):
+    R=Pp=0.0; ng=npd=0
+    for k in ids:
+        G=GT[k][cls]; Q=[q for q in pred[k].get(cls,[]) if q is not None and not q.is_empty and q.area>0]
+        ng+=len(G); npd+=len(Q); best={}
+        for g in G:
+            it=[(g.intersection(q).area,i) for i,q in enumerate(Q) if g.intersects(q)]; it=[x for x in it if x[0]>0]
+            if it: a,i=max(it); R+=a/g.union(Q[i]).area*a/g.area
+        for q in Q:
+            it=[(q.intersection(g).area,j) for j,g in enumerate(G) if q.intersects(g)]; it=[x for x in it if x[0]>0]
+            if not it: continue
+            a,j=max(it); oth=[G[m] for m in range(len(G)) if m!=j and G[m].intersects(q)]
+            o=q.intersection(unary_union(oth)).difference(G[j]).area/q.area if oth else 0
+            best[j]=max(best.get(j,0),a/G[j].union(q).area*(1-o))
+        Pp+=sum(best.values())
+    R/=max(ng,1); Pp/=max(npd,1); return f'F1 {2*R*Pp/max(R+Pp,1e-9):.4f} (R {R:.4f} P {Pp:.4f} gt {ng} pred {npd})'
+def geo_all(raw,**kw):
+    out={}
+    for k in ids:
+        labs=[(c,p) for c in ("solar_panel","crack") for p in raw[k].get(c,[])]
+        new=geo_polys(IM[k],[p for _,p in labs],**kw) if labs else []
+        d={}
+        for (c,_),q in zip(labs,new): d.setdefault(c,[]).append(P(np.round(q,1)))
+        out[k]=d
+    return out
+for f in ['eo_val_960_at960.pkl','eo_val_960_at1280.pkl','eo_val_960_at1600.pkl','eo_val_960_at1920.pkl','eo_val_1920_at1920.pkl','eo_val_1920_at1280.pkl']:
+    if not os.path.exists(S+'/'+f): print('missing',f); continue
+    raw=pickle.load(open(S+'/'+f,'rb')); print('==',f,flush=True)
+    b={k:{c:[P(np.round(simplify(p,.002),1)) for p in v.get(c,[])] for c in ("solar_panel","crack")} for k,v in raw.items()}
+    print('  base eps.002          panel',score(b,'solar_panel'),'| crack',score(b,'crack'),flush=True)
+    for erode,reach,buf in ((2,6,0.0),(2,6,0.5),(3,10,0.0),(3,10,0.5)):
+        g=geo_all(raw,erode=erode,reach=reach,eps=0.003,buf=buf)
+        print(f'  geo e{erode} r{reach} buf{buf}    panel',score(g,'solar_panel'),'| crack',score(g,'crack'),flush=True)

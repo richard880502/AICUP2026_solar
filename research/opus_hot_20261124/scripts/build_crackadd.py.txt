@@ -1,0 +1,29 @@
+import json,pickle,numpy as np,hashlib,os,sys
+from shapely.geometry import Polygon
+def P(p):
+    s=Polygon(p); s=s if s.is_valid else s.buffer(0)
+    if s.geom_type!="Polygon" and not s.is_empty: s=max(s.geoms,key=lambda g:g.area)
+    return s
+def iou(a,b):
+    i=a.intersection(b).area; return i/(a.union(b).area+1e-12) if i>0 else 0.0
+TH=float(sys.argv[1]); name=sys.argv[2]
+A=json.load(open("outputs/submissions/best/opus_A1g_snapEOIR_20261117.json"))
+raw=pickle.load(open("outputs/experiments/opus_geo_20261124/raw_960_at1280.pkl","rb"))
+fc=set(json.load(open("outputs/experiments/test_IR_false_colour_images.json")))
+R="模組板破裂，破損已延伸並影響導電路徑。"; out={}; log=[]
+for k,objs in A.items():
+    out[k]=objs
+    if "/EO/" not in k or "crack" not in raw.get(k,{}): continue
+    objs=list(objs); oldc=[P(o["points"]) for o in objs if o["label"]=="crack"]
+    for q,c in zip(*raw[k]["crack"]):
+        pq=P(q)
+        if c<TH or max([iou(pq,o) for o in oldc] or [0])>0.1: continue
+        best=max(((iou(pq,P(o["points"])),j) for j,o in enumerate(objs) if o["label"]=="solar_panel"),default=(0,None))
+        if best[0]<0.6: log.append((k,round(float(c),3),"skip: no panel match",round(best[0],2))); continue
+        j=best[1]; objs[j]={"label":"crack","points":objs[j]["points"],"reason":R}; oldc.append(pq)
+        log.append((k,round(float(c),3),"relabelled panel",round(best[0],2),"dense" if k.replace("/EO/","/IR/") in fc else "other"))
+    # keep convention: panels first then cracks
+    out[k]=[o for o in objs if o["label"]=="solar_panel"]+[o for o in objs if o["label"]!="solar_panel"]
+for l in log: print(l)
+p=f"outputs/submissions/candidates/{name}.json"; assert not os.path.exists(p); json.dump(out,open(p,"w"),ensure_ascii=False)
+print(name,"cracks",sum(o["label"]=="crack" for v in out.values() for o in v),"sha256",hashlib.sha256(open(p,"rb").read()).hexdigest())

@@ -1,0 +1,36 @@
+import sys; S="outputs/experiments/opus_probe_20261115"; sys.argv=[sys.argv[0],S]; sys.path.insert(0,S)
+from sel import *
+import pickle,cv2
+print([r["file"][:50] for r in T["rows"]][:80])
+def hs(sub): 
+    r=[r for r in T["rows"] if sub in r["file"]]; return set(r[0]["hot"]) if r else None
+C=hs("claude_judged_s2_dedup"); A=hs("anythermal_local448"); B=hs("manual_local15")
+root="data/raw/9_30_test_set/"; K=np.ones((3,3),np.uint8)
+feat=np.full(n,np.nan); feat2=np.full(n,np.nan)
+for k in imgs:
+    if k not in fc: continue
+    im=cv2.imread(root+k).max(2); H,W=im.shape; blk=im<=10
+    pan=[o for o in best[k] if o["label"]=="solar_panel"]
+    lab=np.zeros((H,W),np.int32)
+    for i,o in enumerate(pan): cv2.fillPoly(lab,[np.round(np.array(o["points"])).astype(np.int32)],i+1)
+    anyp=(lab>0).astype(np.uint8)
+    for i,o in enumerate(pan):
+        m=(lab==i+1).astype(np.uint8)
+        if m.sum()<50: continue
+        x,y,w,h=cv2.boundingRect(m); x0=max(x-8,0); y0=max(y-8,0); sl=(slice(y0,y+h+8),slice(x0,x+w+8))
+        ms=m[sl]; ring=cv2.dilate(ms,K,iterations=2)-cv2.erode(ms,K,iterations=1)
+        oth=((lab[sl]>0)&(lab[sl]!=i+1)).astype(np.uint8); near=cv2.dilate(oth,K,iterations=4)>0
+        zone=(ring>0)&near   # part of this panel border that faces a neighbour
+        if zone.sum()<10: continue
+        feat[off[k]+i]=(blk[sl]&zone).sum()/zone.sum()
+        # number of sides: count black pixels in ring / perimeter
+        feat2[off[k]+i]=(blk[sl]&zone).sum()/max(1,cv2.arcLength(max(cv2.findContours(ms,0,1)[0],key=cv2.contourArea),True))
+pickle.dump(dict(feat=feat,feat2=feat2),open("/tmp2/richard/claude_scratch/art1124/gapfeat.pkl","wb"))
+col=np.where(iscol)[0]; ok=~np.isnan(feat)
+def rep(nm,st):
+    v=feat[[u for u in st if iscol[u] and ok[u]]]; w=feat2[[u for u in st if iscol[u] and ok[u]]]
+    print(f"{nm:28s} n={len(v):5d} mean={v.mean():.3f} med={np.median(v):.3f} frac>0.15={np.mean(v>0.15):.3f} frac>0.3={np.mean(v>0.3):.3f} | f2 mean {w.mean():.3f} frac>0.3 {np.mean(w>0.3):.3f}")
+allc=set(col.tolist())
+rep("all colour",allc); rep("best picks",Hb); rep("unpicked",allc-Hb)
+if C and A and B:
+    rep("B&A&C",B&A&C); rep("B&A-C",(B&A)-C); rep("B only",B-A-C); rep("C not B",C-B); rep("none of ABC",allc-A-B-C)

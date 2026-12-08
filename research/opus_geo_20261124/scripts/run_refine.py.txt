@@ -1,0 +1,42 @@
+import sys, pickle, numpy as np
+sys.path.insert(0, "/tmp2/richard/pv_defect/outputs/experiments/opus_geo_20261124")
+from strata import *
+from refine import *
+
+
+def apply(g, fn):
+    out = {}
+    for k in ids:
+        d = dict(g[k]); d["solar_panel"] = fn(k, g[k].get("solar_panel", [])); out[k] = d
+    return out
+
+
+def quad(how, miniou=0.9):
+    def f(k, L):
+        r = []
+        for p in L:
+            q = quad_of(p, miniou, how); r.append(q if q is not None else p)
+        return r
+    return f
+
+
+def line(sign=1, **kw):
+    def f(k, L):
+        return refine_line(L, IM[k], sign=sign, **kw)
+    return f
+
+
+def chain(*fs):
+    def f(k, L):
+        for h in fs: L = h(k, L)
+        return L
+    return f
+
+
+if __name__ == "__main__":
+    for fn in sys.argv[1:]:
+        raw = pickle.load(open(D + fn + ".pkl", "rb")); g = geo_all(raw)
+        rg0, n0 = records(g); F0, ref = table(rg0, n0, fn + " baseline snapped")
+        for nm, f in (("frame-line dark", line(-1)), ("frame-line dark prom15", line(-1, prom=15.0)), ("frame-line dark + quad", chain(line(-1), quad("approx")))):
+            h = apply(g, f); rg, n = records(h); F, _ = table(rg, n, f"{fn} {nm}  (dF1 {F1of(rg, n)[0] - F0:+.4f})", ref=ref)
+            sys.stdout.flush()

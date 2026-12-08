@@ -1,0 +1,43 @@
+import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))); S=sys.argv[1]
+from load import *
+import pickle
+T=pickle.load(open(S+'/table.pkl','rb')); off=T['off']; imgs=T['imgs']; n=T['n']
+def hotset(name): return set(next(r for r in T['rows'] if r['file']==name)['hot'])
+Hb=hotset('hybrid3_eoeps0002_ireps0001.json'); H5=hotset('hybrid5_gray_ens_ft_20261102.json'); H6=hotset('hybrid6b_union_all_freshtext_20261102.json'); H6g=hotset('hybrid6b_union_gray_freshtext_20261102.json')
+u2img=np.empty(n,object); u2loc=np.zeros(n,int)
+for k in imgs:
+    for i in range(len(J[k])): u2img[off[k]+i]=k; u2loc[off[k]+i]=i
+iscol=np.array([u2img[u] in fc for u in range(n)])
+RN={'研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。':'R1','電池片局部溫度異常，疑似裂紋損害導電路徑，電阻上升而發熱。':'R2','推測可能旁路二極體導通/異常或部分電池串工作異常。':'R4','推測為模組板破裂造成導電路徑受損及局部電阻增加，進而產生異常發熱。':'R3'}
+def reasons(sub):
+    out={}
+    for k in imgs:
+        pan=[o for o in sub[k] if o['label']=='solar_panel']; idx={json.dumps(o['points']):i for i,o in enumerate(pan)}
+        for o in sub[k]:
+            if o['label']=='hotspot' and json.dumps(o['points']) in idx: out[off[k]+idx[json.dumps(o['points'])]]=o['reason']
+    return out
+Rb=reasons(best)
+if __name__=='__main__':
+    print('best',len(Hb),'h5',len(H5),'h6all',len(H6),'h6gray',len(H6g),'Rb',len(Rb))
+    for nm,dom in (('gray',False),('colour',True)):
+        c=collections.Counter(RN.get(Rb[u],'?') for u in Hb if iscol[u]==dom); print(nm,dict(c))
+    out5=Hb-H5; in5=H5-Hb; addc={u for u in H6-Hb if iscol[u]}; addg={u for u in H6-Hb if not iscol[u]}
+    print('h5 out',len(out5),'in',len(in5),'colour adds',len(addc),'gray adds',len(addg),'gray adds∩h5in',len(addg&in5))
+    print('h5 removed reasons',dict(collections.Counter(RN[Rb[u]] for u in out5)))
+    # per-image reason consistency in best
+    per=collections.defaultdict(list)
+    for u in Hb: per[u2img[u]].append(RN[Rb[u]])
+    multi=[v for v in per.values() if len(v)>1]
+    print('imgs with >1 hot',len(multi),'all same reason',sum(len(set(v))==1 for v in multi),'mean majority share',np.mean([max(collections.Counter(v).values())/len(v) for v in multi]))
+    for nm,st in (('h5 in',in5),('colour adds',addc),('gray adds',addg)):
+        print(nm,'in images with best hotspots:',sum(u2img[u] in per for u in st),'/',len(st))
+    # reasons given by hybrid files to the new ones
+    h5=json.load(open('outputs/submissions/candidates/hybrid5_gray_ens_ft_20261102.json')); h6=json.load(open('outputs/submissions/candidates/hybrid6b_union_all_freshtext_20261102.json'))
+    R5=reasons(h5); R6=reasons(h6)
+    print('h5 new reasons',dict(collections.Counter(RN.get(R5[u],R5[u][:12]) for u in in5)))
+    print('h6 colour-add reasons',dict(collections.Counter(RN.get(R6[u],R6[u][:12]) for u in addc)))
+    print('h6 gray-add reasons',dict(collections.Counter(RN.get(R6[u],R6[u][:12]) for u in addg)))
+    # agreement between VLM-chosen reason for new and same-image majority in best
+    for nm,st,R in (('h5 in',in5,R5),('colour adds',addc,R6),('gray adds',addg,R6)):
+        a=[(RN.get(R[u],'?'),collections.Counter(per[u2img[u]]).most_common(1)[0][0]) for u in st if u2img[u] in per]
+        print(nm,'VLM==same-image majority:',sum(x==y for x,y in a),'/',len(a), dict(collections.Counter(a).most_common(8)))

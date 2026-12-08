@@ -1,0 +1,27 @@
+import sys,importlib.util; sys.path.insert(0,'/tmp2/richard/pv_defect/outputs/experiments/opus_track_20261124')
+import numpy as np
+spec=importlib.util.spec_from_file_location('g','/tmp2/richard/pv_defect/outputs/experiments/opus_track_20261124/glob.py'); G=importlib.util.module_from_spec(spec); spec.loader.exec_module(G)
+S=G.build(1.0); Y=np.load('/dev/shm/Y_w1.0.npy')[0].astype(int); Sk=np.load('/dev/shm/S_k.npy')
+ks=list(range(-3,4)); n=200; off=255
+def geo(i,Yi):
+    e=0
+    for j in range(n):
+        if j==i: continue
+        d=Yi-Y[j]
+        if abs(d)<=255: e+=S[i,j,d+off]
+    return e
+rows=[]
+for i in range(n):
+    e0=geo(i,Y[i]); 
+    best=None
+    for a,k in enumerate(ks):
+        if k==0: continue
+        # best nearby shift
+        sh=int(round(k*30.65)); eb=max(geo(i,Y[i]+sh+t) for t in (-2,-1,0,1,2))
+        rows.append((i,k,eb-e0,Sk[i,a]-Sk[i,3]))
+import pandas as pd
+r=pd.DataFrame(rows,columns=['i','k','dGeo','dTh'])
+print(r.describe().round(2))
+print('cases where thermal prefers k!=0 by >0.05:',(r.dTh>0.05).sum(),' of which geo energy drop < 20:',((r.dTh>0.05)&(r.dGeo>-20)).sum())
+print(r[(r.dTh>0.05)].sort_values('dGeo',ascending=False).head(15))
+print('median dGeo overall',r.dGeo.median())

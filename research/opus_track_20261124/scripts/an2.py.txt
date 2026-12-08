@@ -1,0 +1,26 @@
+import numpy as np
+z=np.load('/dev/shm/curves.npz'); I=z['I']; C=z['C'].astype(np.float32)
+off=255; L=511
+ov=C[:,5].max(1)
+sil=C[:,4]
+names=['raw','hp5','hp15','blob']
+res={n:[] for n in names}; marg=[]
+for p in range(len(I)):
+    if ov[p]<0.3: continue
+    s=sil[p]; k=np.argmax(s)
+    m=s.copy(); m[max(0,k-6):k+7]=-9
+    if s[k]-m.max()<0.05 or s[k]<0.8: continue
+    marg.append(p)
+    for q,n in enumerate(names):
+        c=C[p,q]
+        def loc(kk): 
+            a=max(0,kk-3);b=min(L,kk+4); 
+            return c[a:b].max() if b>a else -9
+        nb=[loc(k+o) for o in (-62,-31,31,62) if 0<=k+o<L]
+        # only compare where neighbor valid
+        nb=[x for x in nb if x>-0.9]
+        if not nb: continue
+        res[n].append((loc(k)>max(nb), loc(k)-np.mean(nb)))
+print(len(marg),'confident-sil pairs')
+for n in names:
+    r=np.array(res[n]); print(n,len(r),'peak>all neighbours',r[:,0].mean().round(3),'mean diff',r[:,1].mean().round(3))

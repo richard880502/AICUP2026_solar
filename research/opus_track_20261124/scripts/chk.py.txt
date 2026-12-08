@@ -1,0 +1,16 @@
+import sys,pickle; sys.path.insert(0,'/tmp2/richard/pv_defect/outputs/experiments/opus_track_20261124')
+import numpy as np, pandas as pd
+EXP='/tmp2/richard/pv_defect/outputs/experiments/opus_track_20261124/'
+c=pd.read_pickle('/dev/shm/c_tracks.pkl'); g=pickle.load(open(EXP+'tracks_raw.pkl','rb')); P=g['P']; im2i={x:i for i,x in enumerate(g['imgs'])}
+imi=np.array([im2i[x] for x in c.image])
+cen=np.array([[(np.array(p)[:,0].min()+np.array(p)[:,0].max())/2,(np.array(p)[:,1].min()+np.array(p)[:,1].max())/2] for p in c.points_a1g])-P[imi]
+c['gx']=cen[:,0];c['gy']=cen[:,1]
+med=c.groupby('track_id')[['gx','gy']].transform('median')
+c['dist']=np.hypot(c.gx-med.gx,c.gy-med.gy)
+print(c.dist.describe(percentiles=[.5,.9,.99]).round(2))
+big=c[c.tlen>=20]; print('tracks>=20',big.track_id.nunique(),'dist>10:',(big.dist>10).mean(),'dist>15',(big.dist>15).mean())
+t=c.groupby('track_id').agg(n=('unit','size'),sx=('gx','std'),sy=('gy','std'),mx=('gx','median'),my=('gy','median'))
+print(t.sort_values('sy',ascending=False).head(10)); print(t[t.n>=20][['sx','sy']].describe().round(2))
+# small tracks: where are they
+sm=t[t.n<=5]; print(sm.describe().round(1))
+print(c.groupby('image').tlen.apply(lambda s:(s<=2).mean()).sort_values(ascending=False).head(10))

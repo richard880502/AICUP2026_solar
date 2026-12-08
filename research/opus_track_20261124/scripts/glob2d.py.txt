@@ -1,0 +1,51 @@
+import numpy as np, sys, time
+C=np.load('/dev/shm/C2.npy',mmap_mode='r'); I=np.load('/dev/shm/I2.npy')
+n=200; NX=49; NY=511; DXm=24; DYm=255
+S=np.zeros((n,n,NX,NY),np.float16)
+for p,(i,j) in enumerate(I):
+    S[i,j]=C[p]; S[j,i]=C[p][::-1,::-1]
+XR=70; YR=1400
+def acc_for(i,X,Y,others):
+    acc=np.zeros((2*XR+1,2*YR+1),np.float32)
+    for j in others:
+        if j==i: continue
+        xa=max(X[j]-DXm,-XR); xb=min(X[j]+DXm,XR); ya=max(Y[j]-DYm,-YR); yb=min(Y[j]+DYm,YR)
+        if xa>xb or ya>yb: continue
+        sl=S[i,j,(xa-X[j])+DXm:(xb-X[j])+DXm+1,(ya-Y[j])+DYm:(yb-Y[j])+DYm+1].astype(np.float32)
+        acc[xa+XR:xb+XR+1,ya+YR:yb+YR+1]+=sl
+    return acc
+def energy(X,Y):
+    e=0.
+    for i in range(n):
+        for j in range(i+1,n):
+            dx=X[i]-X[j]; dy=Y[i]-Y[j]
+            if abs(dx)<=DXm and abs(dy)<=DYm: e+=float(S[i,j,dx+DXm,dy+DYm])
+    return e
+def sweeps(X,Y,rng,iters=10):
+    for it in range(iters):
+        ch=0
+        for i in rng.permutation(n):
+            a=acc_for(i,X,Y,range(n))
+            cur=a[X[i]+XR,Y[i]+YR] if abs(X[i])<=XR and abs(Y[i])<=YR else -1e9
+            k=np.unravel_index(a.argmax(),a.shape)
+            if a[k]>cur+1e-4: X[i],Y[i]=k[0]-XR,k[1]-YR; ch+=1
+        print(' sweep',it,'changed',ch,flush=True)
+        if ch==0: break
+    return X,Y
+if __name__=='__main__':
+    rng=np.random.default_rng(0)
+    Y0=np.load('/dev/shm/Y_w1.0.npy')[0].astype(int); Y0=Y0-int(np.median(Y0))
+    X=np.zeros(n,int); Y=Y0.copy()
+    t=time.time(); X,Y=sweeps(X,Y,rng); e=energy(X,Y); print('init-from-1D energy',e,time.time()-t,flush=True)
+    np.save('/dev/shm/XY_a.npy',np.stack([X,Y]))
+    best=(e,X.copy(),Y.copy())
+    # random-order greedy restarts
+    for s in range(int(sys.argv[1]) if len(sys.argv)>1 else 4):
+        rng=np.random.default_rng(100+s)
+        order=list(rng.permutation(n)); X=np.zeros(n,int); Y=np.zeros(n,int); placed=[order[0]]
+        for i in order[1:]:
+            a=acc_for(i,X,Y,placed); k=np.unravel_index(a.argmax(),a.shape); X[i],Y[i]=k[0]-XR,k[1]-YR; placed.append(i)
+        X,Y=sweeps(X,Y,rng); e=energy(X,Y); print('restart',s,'energy',e,flush=True)
+        if e>best[0]: best=(e,X.copy(),Y.copy())
+        np.save(f'/dev/shm/XY_r{s}.npy',np.stack([X,Y]))
+    np.save('/dev/shm/XY_best.npy',np.stack([best[1],best[2]])); print('best',best[0])

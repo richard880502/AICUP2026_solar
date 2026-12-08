@@ -1,0 +1,31 @@
+import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))); S=sys.argv[1]
+from sel import *
+import copy,hashlib,subprocess
+Z=np.load(S+'/tr.npz'); A,C,p,j,cur,votes=Z['A'],Z['C'],Z['p'],Z['j'],Z['cur'],Z['votes']
+a1=json.load(open('outputs/submissions/candidates/opus_A1_colourAdd147_inherit_20261115.json'))
+Ra1=reasons(a1); per=collections.defaultdict(list)
+for u,r in Ra1.items(): per[u2img[u]].append(r)
+un=iscol&~cur
+T1=un&C
+T2=un&(p>=.6)&(p<.877)&~T1
+T3=un&(((p>=.4)&(p<.6))|(A&(p>=.2)))&~T1&~T2
+T4=un&(p>=.2)&(p<.4)&~T1&~T2&~T3
+T5=un&A&(j>0)&~T1&~T2&~T3&~T4
+tr=[('T1 Claude#29 picks not in best',T1),('T2 OneJev 0.6-0.877',T2),('T3 OneJev 0.4-0.6 or (AnyThermal & OneJev>=0.2)',T3),('T4 OneJev 0.2-0.4',T4),('T5 AnyThermal & crossfit judge>0',T5)]
+for nm,m in tr: print(nm,int(m.sum()))
+def build(mask,name):
+    out=copy.deepcopy(a1); add=collections.defaultdict(list)
+    for u in np.where(mask)[0]: add[u2img[u]].append(int(u))
+    for k,us in add.items():
+        pan=[o for o in a1[k] if o['label']=='solar_panel']
+        r=collections.Counter(per[k]).most_common(1)[0][0]
+        for u in sorted(us): out[k].append({'label':'hotspot','points':pan[u-off[k]]['points'],'reason':r})
+    f=f'outputs/submissions/candidates/{name}.json'; json.dump(out,open(f,'w'),ensure_ascii=False)
+    log=subprocess.run(['.venv/bin/python','data/raw/9_16_train_set/make_submission.py','--check',f,'--test-images',__import__('os').path.abspath('data/processed/test_images.csv')],capture_output=True,text=True); log=log.stdout+log.stderr
+    open(f[:-5]+'.format.log','w').write(log)
+    nh=sum(o['label']=='hotspot' for k in imgs for o in out[k]); dup=sum(len([o for o in out[k] if o['label']=='hotspot'])-len({json.dumps(o['points']) for o in out[k] if o['label']=='hotspot'}) for k in imgs)
+    print(name,'hotspots',nh,'dup',dup,(log.splitlines() or ['NO OUTPUT'])[0],hashlib.sha256(open(f,'rb').read()).hexdigest()[:12])
+cum=np.zeros(n,bool)
+for i,(nm,m) in enumerate(tr,1):
+    cum|=m; build(cum,f'opus_U{i}_A1_plus_T1toT{i}_20261115')
+json.dump({nm:[int(u) for u in np.where(m)[0]] for nm,m in tr},open(S+'/tranches.json','w'))

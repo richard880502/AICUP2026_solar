@@ -1,0 +1,44 @@
+import cv2, numpy as np
+from shapely.geometry import Polygon
+K4=np.array([[0,1,0],[1,1,1],[0,1,0]],np.uint8)
+def geo_polys(gray, polys, thr=8, erode=2, reach=4, eps=0.005, buf=0.0, min_area=6):
+    """Refit polygons to the non-black silhouette; exact-black 1px lines act as barriers.
+    Markers = largest 4-connected piece of (polygon eroded by `erode`) inside the silhouette; they grow by 4-connected
+    dilation inside the silhouette for erode+reach steps, so two neighbours meet halfway unless a black line separates them."""
+    H,W=gray.shape; M=(gray>thr)
+    lab=np.zeros((H,W),np.int32)
+    order=sorted(range(len(polys)),key=lambda i:-cv2.contourArea(np.asarray(polys[i],np.float32)))
+    for i in order:
+        m=np.zeros((H,W),np.uint8); cv2.fillPoly(m,[np.round(np.asarray(polys[i])).astype(np.int32)],1)
+        x,y,w,h=cv2.boundingRect(np.round(np.asarray(polys[i])).astype(np.int32)); x0=max(x-1,0); y0=max(y-1,0)
+        sub=m[y0:y+h+1,x0:x+w+1]
+        e=min(erode,max(1,int(min(w,h)*0.2)))
+        sub=cv2.erode(sub,K4,iterations=e)&M[y0:y+h+1,x0:x+w+1].astype(np.uint8)
+        n,cc,st,_=cv2.connectedComponentsWithStats(sub,4)
+        if n<=1: continue
+        j=1+int(np.argmax(st[1:,4])); 
+        reg=lab[y0:y+h+1,x0:x+w+1]; reg[cc==j]=i+1
+    for _ in range(erode+reach):
+        free=(lab==0)&M
+        if not free.any(): break
+        new=lab.copy()
+        for dy,dx in ((1,0),(-1,0),(0,1),(0,-1)):
+            sh=np.zeros_like(lab)
+            if dy==1: sh[1:]=lab[:-1]
+            elif dy==-1: sh[:-1]=lab[1:]
+            elif dx==1: sh[:,1:]=lab[:,:-1]
+            else: sh[:,:-1]=lab[:,1:]
+            take=free&(new==0)&(sh>0); new[take]=sh[take]
+        lab=new
+    out=[]
+    for i,p in enumerate(polys):
+        m=(lab==i+1).astype(np.uint8)
+        if m.sum()<min_area: out.append(np.asarray(p,np.float32)); continue
+        cs,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); c=max(cs,key=cv2.contourArea)
+        a=cv2.approxPolyDP(c,eps*cv2.arcLength(c,True),True).reshape(-1,2).astype(np.float64) if eps>0 else c.reshape(-1,2).astype(np.float64)
+        if len(a)<3: out.append(np.asarray(p,np.float32)); continue
+        if buf:
+            s=Polygon(a); s=(s if s.is_valid else s.buffer(0)).buffer(buf,join_style=2,mitre_limit=3)
+            if s.geom_type=='Polygon' and not s.is_empty: a=np.asarray(s.exterior.coords)[:-1]
+        out.append(a.astype(np.float32))
+    return out

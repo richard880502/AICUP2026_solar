@@ -1,0 +1,17 @@
+import json,collections,numpy as np
+D='outputs/submissions/'
+best=json.load(open(D+'best/hybrid3_eoeps0002_ireps0001.json'))
+fc=set(json.load(open('outputs/experiments/test_IR_false_colour_images.json')))
+J=collections.defaultdict(dict)
+for r in json.load(open('outputs/experiments/onejev_test_20261102/judge_test_logits.json')): J[r['image']][r['object']]=r['judge_logit']
+V=collections.defaultdict(dict)
+for l in open('outputs/experiments/onejev_test_20261102/scores_test_tile_ft_all_inc.jsonl'):
+    r=json.loads(l); V[r['image']][r['object']]=r['p']
+V0=collections.defaultdict(dict)
+for l in open('outputs/experiments/onejev_test_20261102/scores_test_tile.jsonl'):
+    r=json.loads(l); V0[r['image']][r['object']]=r['p']
+def units(sub,k):
+    """panel units in order; returns list of (points, is_hot)"""
+    pan=[o for o in sub[k] if o['label']=='solar_panel']
+    hot={json.dumps(o['points']) for o in sub[k] if o['label']=='hotspot'}
+    return pan,[json.dumps(o['points']) in hot for o in pan],hot

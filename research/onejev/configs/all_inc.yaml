@@ -1,0 +1,25 @@
+model: /tmp2/richard/models/OneJev1.6-9B
+train: /tmp2/richard/models/onejev_train_all/train_plus.jsonl
+media_root: /tmp2/richard/models/onejev_train_all
+name: g_all_inc_9b_lora
+runs_dir: /tmp2/richard/models/runs
+dtype: bfloat16
+multimodal: true
+
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lr: 1.0e-4
+epochs: 1
+max_len: 2048
+batch_tokens: 1400
+max_rows: 1
+accum_rows: 16
+brier_weight: 1.0
+warmup_frac: 0.05
+max_grad_norm: 1.0
+augment: true
+seed: 0
+log_every: 10
+save_every: 100
+merge: true

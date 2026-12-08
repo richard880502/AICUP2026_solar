@@ -1,0 +1,28 @@
+import json,glob,collections,itertools,numpy as np,os
+os.environ["CUDA_VISIBLE_DEVICES"]=""
+from bert_score import BERTScorer
+sc=BERTScorer(model_type="bert-base-chinese",num_layers=8,lang="zh",rescale_with_baseline=True,device="cpu")
+R={"R1":"研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。","R2":"電池片局部溫度異常，疑似裂紋損害導電路徑，電阻上升而發熱。","R4":"推測可能旁路二極體導通/異常或部分電池串工作異常。","R3":"推測為模組板破裂造成導電路徑受損及局部電阻增加，進而產生異常發熱。"}
+cnt=collections.Counter()
+for f in glob.glob("data/raw/9_16_train_set/train/IR/label/*.json"):
+    for s in json.load(open(f))["shapes"]:
+        if s["label"]=="hotspot": cnt[s["reason"].strip()]+=1
+uniq=list(cnt); print("unique train hotspot reasons",len(uniq))
+def F(c,refs): 
+    return sc.score([c]*len(refs),refs)[2].numpy()
+# assign each train reason to nearest representative
+M=np.stack([F(R[k],uniq) for k in R],1); cls=M.argmax(1); names=list(R)
+refs={names[j]:[u for u,c in zip(uniq,cls) if c==j] for j in range(4)}
+print({k:(len(v),sum(cnt[u] for u in v)) for k,v in refs.items()})
+cands=dict(R)
+for a,b in itertools.permutations(names,2): cands[a+"+"+b]=R[a]+R[b]
+for a,b in itertools.combinations(names,2): cands[a+"|"+b+" merged"]=R[a].rstrip("。")+"；或"+R[b]
+cands["all4"]="".join(R[k] for k in names)
+cands["R1+R2+R3"]=R["R1"]+R["R2"]+R["R3"]
+print("candidate".ljust(22)," ".join(k.rjust(7) for k in names),"   min   hmean | per-class = mean over that class GT (weighted by train count) of max-over-refs F")
+for nm,c in cands.items():
+    row=[]
+    for k in names:
+        # GT of class k: its own reference set is the class refs; s = max over refs (same for every GT in class)
+        row.append(F(c,refs[k]).max())
+    row=np.array(row); print(nm.ljust(22)," ".join(f"{v:7.3f}" for v in row),f"{row.min():7.3f} {len(row)/np.sum(1/np.maximum(row,1e-6)):7.3f}")

@@ -1,0 +1,9 @@
+import numpy as np,sys
+z=np.load('/dev/shm/curves.npz'); I=z['I']; C=z['C']
+Y=np.load(sys.argv[1]); print(Y.shape)
+ov=C[:,5].max(1)>0.3
+def agree(a,b):
+    da=Y[a][I[:,0]]-Y[a][I[:,1]]; db=Y[b][I[:,0]]-Y[b][I[:,1]]
+    m=ov&(np.abs(da)<=255)&(np.abs(db)<=255)
+    return (np.abs(da-db)[m]<=2).mean(), m.sum()
+for b in range(1,min(8,len(Y))): print(0,b,agree(0,b))

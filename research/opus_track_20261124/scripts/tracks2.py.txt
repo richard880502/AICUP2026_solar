@@ -1,0 +1,43 @@
+import sys,pickle,time; sys.path.insert(0,'/tmp2/richard/pv_defect/outputs/experiments/opus_track_20261124')
+import numpy as np, pandas as pd
+from scipy.sparse import coo_matrix
+from scipy.sparse.linalg import lsqr
+from scipy.sparse.csgraph import connected_components
+from shapely.geometry import Polygon
+from shapely import STRtree
+ROOT='/tmp2/richard/pv_defect/'; EXP=ROOT+'outputs/experiments/opus_track_20261124/'
+d=pd.read_pickle(EXP+'panel_table.pkl'); c=d[d.colour==True].reset_index(drop=True)
+imgs=sorted(c.image.unique()); n=len(imgs)
+res=pickle.load(open('/dev/shm/pairref.pkl','rb'))
+FR_MIN=float(sys.argv[1]) if len(sys.argv)>1 else 0.7; SC_MIN=8
+E=[(r[0],r[1],*r[2]) for r in res]
+E=[e for e in E if e[4]>=SC_MIN and e[4]/max(min(e[5],e[6]),1)>=FR_MIN]
+print(len(E),'pair links before consistency')
+ei=np.array([e[0] for e in E]);ej=np.array([e[1] for e in E]);dx=np.array([e[2] for e in E]);dy=np.array([e[3] for e in E]);w=np.sqrt(np.array([e[4] for e in E],float))
+keep=np.ones(len(E),bool)
+def solve(keep):
+    # unknown pos_i ; pos_i - pos_j = d ; one anchor per component
+    k=np.where(keep)[0]
+    A=coo_matrix((np.r_[np.ones(len(k)),-np.ones(len(k))],(np.r_[np.arange(len(k)),np.arange(len(k))],np.r_[ei[k],ej[k]])),shape=(len(k),n)).tocsr()
+    nc,lab=connected_components(A.T@A!=0 if False else coo_matrix((np.ones(len(k)),(ei[k],ej[k])),shape=(n,n)),directed=False)
+    P=np.zeros((n,2))
+    for a,dd in enumerate((dx,dy)):
+        sol=lsqr(A.multiply(w[k][:,None]).tocsr(),w[k]*dd[k],atol=1e-10,btol=1e-10)[0]
+        P[:,a]=sol
+    # fix gauge per component: mean zero
+    for cc in range(nc):
+        m=lab==cc; P[m]-=P[m].mean(0)
+    return P,lab,nc
+for it in range(8):
+    P,lab,nc=solve(keep)
+    rx=P[ei,0]-P[ej,0]-dx; ry=P[ei,1]-P[ej,1]-dy
+    r=np.hypot(rx,ry)
+    print(it,keep.sum(),'median resid',np.median(r[keep]).round(2),'p90',np.percentile(r[keep],90).round(2),'comps',nc)
+    new=r<=max(2.5,0)  # px
+    if (new==keep).all(): break
+    # drop worst gradually: only drop links with r>2.5 
+    keep=new
+P,lab,nc=solve(keep)
+sizes=np.bincount(lab); big=np.argmax(sizes)
+print('component sizes',sorted(sizes)[::-1][:10])
+pickle.dump(dict(P=P,lab=lab,ei=ei,ej=ej,dx=dx,dy=dy,w=w,keep=keep,imgs=imgs,E=E),open('/dev/shm/glob2.pkl','wb'))

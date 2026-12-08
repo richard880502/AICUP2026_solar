@@ -1,0 +1,23 @@
+import sys; S="outputs/experiments/opus_probe_20261115"; sys.argv=[sys.argv[0],S]; sys.path.insert(0,S)
+from sel import *
+import pickle,itertools
+def hs(sub): return set([r for r in T["rows"] if sub in r["file"]][0]["hot"])
+C=hs("claude_judged_s2_dedup"); A=hs("anythermal_local448"); B=hs("manual_local15"); H6=hs("hybrid6b_union_all")
+sets=pickle.load(open("/tmp2/richard/claude_scratch/art1124/sets.pkl","rb")); remB=set(sets["remB"])
+nb=pickle.load(open("/tmp2/richard/claude_scratch/art1124/nb.pkl","rb")); ab=pickle.load(open("/tmp2/richard/claude_scratch/art1124/absF.pkl","rb"))
+own=nb["own"]; vv=nb["vv"]; f250=ab["F"][:,3]; imgq=ab["F"][:,8]
+jl=np.array([J[u2img[u]].get(u2loc[u],np.nan) if u2img[u] is not None else np.nan for u in range(n)])
+Bc=np.array(sorted(u for u in B if iscol[u])); 
+g=np.where(np.isin(Bc,list(C)),0,np.where(np.isin(Bc,list(remB)),1,2))  # 0 CB,1 remB,2 mid
+rate=np.array([.82,.55,.18])
+print("groups",np.bincount(g))
+import numpy as np
+print("corr within mid: own vs V",np.corrcoef(own[Bc][g==2],vv[Bc][g==2])[0,1])
+for to,ts,tv in itertools.product((45,55,65,80),(0.2,0.3,1.1),(0.5,0.9,1.01)):
+    d=(own[Bc]<to)&(np.nan_to_num(f250[Bc])<ts)&(vv[Bc]<tv)&~((vv[Bc]<0.05)&(own[Bc]<30))
+    c=np.bincount(g[d],minlength=3); eh=(c*rate).sum()
+    print(f"own<{to} sat<{ts} V<{tv}: drop {d.sum():4d} = CB {c[0]:3d} remB {c[1]:3d} mid {c[2]:3d} | exp hits lost {eh:5.0f} ({eh/max(1,d.sum()):.2f})")
+np.save("/tmp2/richard/claude_scratch/art1124/Bc.npy",Bc)
+# V distribution in mid / CB
+for nm,m in (("CB",g==0),("mid",g==2)):
+    print(nm,"V quantiles",np.round(np.percentile(vv[Bc][m],[10,25,50,75,90]),2),"own q",np.round(np.percentile(own[Bc][m],[10,25,50,75,90]),0),"jl q",np.round(np.nanpercentile(jl[Bc][m],[10,25,50,75,90]),1))

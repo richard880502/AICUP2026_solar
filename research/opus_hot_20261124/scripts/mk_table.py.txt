@@ -1,0 +1,22 @@
+import sys; S="outputs/experiments/opus_probe_20261115"; sys.argv=[sys.argv[0],S]; sys.path.insert(0,S)
+from sel import *
+import pickle,pandas as pd,os
+def hs(sub): return set([r for r in T["rows"] if sub in r["file"]][0]["hot"])
+C=hs("claude_judged_s2_dedup"); A=hs("anythermal_local448"); B=hs("manual_local15"); H6=hs("hybrid6b_union_all"); X4=hs("hybrid4_")
+sets=pickle.load(open("/tmp2/richard/claude_scratch/art1124/sets.pkl","rb")); remB=set(sets["remB"])
+nb=pickle.load(open("/tmp2/richard/claude_scratch/art1124/nb.pkl","rb")); ab=pickle.load(open("/tmp2/richard/claude_scratch/art1124/absF.pkl","rb"))
+A1g=json.load(open("outputs/submissions/best/opus_A1g_snapEOIR_20261117.json")); A1=json.load(open("outputs/submissions/best/opus_A1_colourAdd147_inherit_20261115.json"))
+rows=[]
+for k in imgs:
+    pan=[o for o in best[k] if o["label"]=="solar_panel"]
+    # snapped polygon of the same panel in A1g (same object order as A1; A1 panel points equal best panel points)
+    snap={json.dumps(a["points"]):b["points"] for a,b in zip(A1[k],A1g[k]) if a["label"]=="solar_panel"}
+    for i,o in enumerate(pan):
+        u=off[k]+i
+        rows.append(dict(unit=u,image=k,loc=i,colour=bool(iscol[u]),points=o["points"],points_a1g=snap[json.dumps(o["points"])],
+            in_best_A1g=(u in Hb) or (u in H6 and iscol[u]), B=u in B, A=u in A, C=u in C, remB=u in remB, A1add=(u in H6-Hb) and bool(iscol[u]),
+            onejev_ft=V[k].get(i,float("nan")), judge_logit=J[k].get(i,float("nan")), own_blob=float(nb["own"][u]), sat250=float(ab["F"][u,3]), panel_median=float(ab["F"][u,0])))
+df=pd.DataFrame(rows); os.makedirs("outputs/experiments/opus_track_20261124",exist_ok=True)
+df.to_pickle("outputs/experiments/opus_track_20261124/panel_table.pkl")
+print(df.shape, df.colour.sum(), df.in_best_A1g.sum(), df[df.colour].in_best_A1g.sum(), df.B.sum(), df.C.sum())
+print(df[df.colour].groupby(["B","C","remB"]).size())

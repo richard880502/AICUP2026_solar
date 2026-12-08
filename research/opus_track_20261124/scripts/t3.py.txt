@@ -1,0 +1,29 @@
+import sys; sys.path.insert(0,'/tmp2/richard/pv_defect/outputs/experiments/opus_track_20261124')
+from lib import *
+d,c=load()
+def blobs(g,m,thr=35):
+    k=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(13,13))
+    th=cv2.morphologyEx(g,cv2.MORPH_TOPHAT,k)
+    mm=cv2.erode(m,np.ones((7,7),np.uint8))
+    b=((th>thr)&(mm>0)).astype(np.uint8)
+    n,lab,st,_=cv2.connectedComponentsWithStats(b)
+    out=np.zeros_like(b)
+    for i in range(1,n):
+        x,y,w,h,a=st[i]
+        if 3<=a<=150 and max(w,h)<=14 and max(w,h)<=2.2*min(w,h): out[lab==i]=1
+    return out.astype(np.float32)
+a,b='test/IR/image/test_001.jpg','test/IR/image/test_384.jpg'
+D=[]
+for i in (a,b):
+    g,m=img_data(i,c[c.image==i]); B=blobs(g,m); print(i,B.sum(), cv2.connectedComponents(B.astype(np.uint8))[0]-1)
+    D.append((sfft.rfft2(cv2.dilate(B,np.ones((5,5),np.float32)),s=(PH,PW)),sfft.rfft2(m,s=(PH,PW)),sfft.rfft2(B,s=(PH,PW))))
+bb=corr(D[0][0],D[1][2])  # dilated B1 vs B2 raw
+b1=corr(D[0][2],D[1][1]); b2=corr(D[0][1],D[1][2])
+sc=bb/(0.5*(b1+b2)+30)
+dy,dx=shifts(sc); sel=np.where(np.abs(dx)<=12)[0]; rs=sc[:,sel]
+idx=np.dstack(np.unravel_index(np.argsort(-rs.ravel())[:3000],rs.shape))[0]
+seen=[]
+for iy,ix in idx:
+    if all(abs(dy[iy]-t[0])>8 or abs(dx[sel[ix]]-t[1])>8 for t in seen):
+        seen.append((dy[iy],dx[sel[ix]])); print(dy[iy],dx[sel[ix]],round(rs[iy,ix],3),bb[iy,sel[ix]],b1[iy,sel[ix]],b2[iy,sel[ix]])
+    if len(seen)>=6:break

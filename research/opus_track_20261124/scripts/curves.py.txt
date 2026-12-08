@@ -1,0 +1,82 @@
+import sys,os,time; sys.path.insert(0,'/tmp2/richard/pv_defect/outputs/experiments/opus_track_20261124')
+import numpy as np, pandas as pd, cv2, scipy.fft as sfft, json
+from multiprocessing import Pool
+ROOT='/tmp2/richard/pv_defect/'; EXP=ROOT+'outputs/experiments/opus_track_20261124/'
+GRAY=ROOT+'data/processed/test_ir_gray/'
+H,W=256,320; PH,PW=512,640
+DX=5; MINN=700; N0=1500
+d=pd.read_pickle(EXP+'panel_table.pkl'); c=d[d.colour==True].reset_index(drop=True)
+imgs=sorted(c.image.unique())
+def blur(x,s): return cv2.GaussianBlur(x,(0,0),s)
+def hp(g,m,s): return (g-blur(g*m,s)/np.maximum(blur(m,s),1e-3))*m
+def blobs(g,m,thr=35):
+    k=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))
+    th=cv2.morphologyEx(g,cv2.MORPH_TOPHAT,k)
+    mm=cv2.erode(m,np.ones((4,4),np.uint8))
+    b=((th>thr*0.8)&(mm>0)).astype(np.uint8)
+    n,lab,st,_=cv2.connectedComponentsWithStats(b)
+    out=np.zeros_like(b)
+    for i in range(1,n):
+        x,y,w,h,a=st[i]
+        if 1<=a<=40 and max(w,h)<=8: out[lab==i]=1
+    return out.astype(np.float32)
+R=lambda x: sfft.rfft2(x,s=(PH,PW))
+def prep(im):
+    g=cv2.imread(GRAY+im,0).astype(np.float32); g=cv2.resize(g,(W,H),interpolation=cv2.INTER_AREA)
+    m=np.zeros((H,W),np.uint8)
+    for p in c[c.image==im].points_a1g:
+        cv2.fillPoly(m,[np.round(np.array(p)/2).astype(np.int32)],1)
+    m=m.astype(np.float32)
+    ncc=[]
+    for s in (None,5,15):
+        a=(g if s is None else hp(g,m,s))*m
+        ncc.append((R(a),R(a*a)))
+    B=blobs(g,m)
+    ii=cv2.integral(m)
+    return dict(m=R(m),ncc=ncc,B=R(B),Bd=R(cv2.dilate(B,np.ones((3,3),np.float32))),mi=m,ii=ii)
+def corr(a,b): return sfft.irfft2(a*np.conj(b),s=(PH,PW))
+DYS=np.arange(-(H-1),H)
+def rect_sum(ii,x0,x1,y0,y1):  # arrays ok
+    return ii[y1,x1]-ii[y0,x1]-ii[y1,x0]+ii[y0,x0]
+def pair(i,j):
+    A,Bm=P[i],P[j]
+    n=corr(A['m'],Bm['m'])
+    out=np.full((6,len(DYS)),0,np.float32)
+    dxs=list(range(-DX,DX+1))
+    # index helper
+    def sel(arr): # arr (PH,PW)-> [dx,dy]
+        return np.stack([arr[DYS%PH,dx%PW] for dx in dxs])
+    N=sel(n); nn=np.maximum(N,1)
+    for k in range(3):
+        (a1,aa1),(a2,aa2)=A['ncc'][k],Bm['ncc'][k]
+        s1=sel(corr(a1,Bm['m'])); s2=sel(corr(A['m'],a2)); s11=sel(corr(aa1,Bm['m'])); s22=sel(corr(A['m'],aa2)); s12=sel(corr(a1,a2))
+        cov=s12-s1*s2/nn; v1=s11-s1**2/nn; v2=s22-s2**2/nn
+        r=cov/np.sqrt(np.maximum(v1*v2,1e-3))*(N/(N+N0)); r[N<MINN]=-1
+        out[k]=r.max(0)
+    bb=sel(corr(A['Bd'],Bm['B'])); b1=sel(corr(A['B'],Bm['m'])); b2=sel(corr(A['m'],Bm['B']))
+    sc=bb/(0.5*(b1+b2)+12); sc[N<MINN]=-1
+    out[3]=sc.max(0)
+    # silhouette IoU in viewport overlap
+    ii1,ii2=A['ii'],Bm['ii']
+    sil=np.zeros((len(dxs),len(DYS)),np.float32)
+    for a,dx in enumerate(dxs):
+        x0=max(0,dx); x1=min(W,W+dx)   # img1 coords
+        for b,dy in enumerate(DYS):
+            y0=max(0,dy); y1=min(H,H+dy)
+            if y1-y0<20 or N[a,b]<MINN: sil[a,b]=-1; continue
+            A1=rect_sum(ii1,x0,x1,y0,y1); A2=rect_sum(ii2,x0-dx,x1-dx,y0-dy,y1-dy)
+            sil[a,b]=N[a,b]/(A1+A2-N[a,b])
+    out[4]=sil.max(0)
+    out[5]=N.max(0)/ (H*W)
+    return i,j,out.astype(np.float16)
+P=None
+def work(args): return pair(*args)
+if __name__=='__main__':
+    t=time.time()
+    P=[prep(im) for im in imgs]; print('prep',time.time()-t,flush=True)
+    prs=[(i,j) for i in range(len(imgs)) for j in range(i+1,len(imgs))]
+    if len(sys.argv)>1: prs=prs[:int(sys.argv[1])]
+    with Pool(20) as pool:
+        res=pool.map(work,prs,chunksize=20)
+    I=np.array([(r[0],r[1]) for r in res]); C=np.stack([r[2] for r in res])
+    np.savez('/dev/shm/curves.npz',I=I,C=C); print('done',time.time()-t,C.shape,flush=True)

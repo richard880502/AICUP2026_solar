@@ -1,0 +1,121 @@
+import json,pickle,hashlib,numpy as np,pandas as pd,os,sys
+from collections import Counter
+pd.set_option('display.width',220); pd.set_option('display.max_columns',40)
+ROOT='/tmp2/richard/pv_defect/'; EXP=ROOT+'outputs/experiments/opus_track_20261124/'; SUB=ROOT+'outputs/submissions/'
+out=open(EXP+'diagnostics.txt','w')
+def P(*a):
+    s=' '.join(str(x) for x in a); print(s); out.write(s+'\n')
+c=pd.read_pickle('/dev/shm/c_tracks.pkl')
+c['grp']=np.select([c.A1add&c.in_best_A1g,c.B&c.C&c.in_best_A1g,c.remB&c.in_best_A1g,c.B&c.in_best_A1g&~c.C&~c.remB],['A1add','B&C','remB','mid'],'unpicked')
+c['oj']=c.onejev_ft.fillna(0)
+c['sigj']=1/(1+np.exp(-c.judge_logit))
+c['pv']=(c.B.astype(float)+c.oj.clip(0,1)+(c.own_blob>=60).astype(float)+c.sigj)/4
+c['strong']=(c.B&c.C)|(c.oj>=0.9)|(c.judge_logit>=6)
+g=c.groupby('track_id')
+t=g.agg(n=('unit','size'),fB=('B','mean'),fC=('C','mean'),fbest=('in_best_A1g','mean'),fremB=('remB','mean'),fA=('A','mean'),
+        jm=('judge_logit','mean'),jmax=('judge_logit','max'),om=('oj','mean'),omax=('oj','max'),bm=('own_blob','mean'),bmax=('own_blob','max'),
+        S=('pv','mean'),nB=('B','sum'),nC=('C','sum'),nbest=('in_best_A1g','sum'),nstrong=('strong','sum'),nimg=('image','nunique'))
+t.to_pickle(EXP+'track_stats.pkl'); t.round(4).to_csv(EXP+'track_stats.csv')
+c=c.join(t[['n','fB','fC','fbest','S','nB','nC','nbest','nstrong']].rename(columns={'n':'tn'}),on='track_id')
+P('=== tracks:',len(t),'tracks;',(t.n>=3).sum(),'with >=3 views;',int(t[t.n>=3].n.sum()),'panels in them')
+c3=c[c.tn>=3]
+bins=[-1e-9,1e-9,1/6,1/3,1/2,2/3,1.0001]; lab=['0','(0,1/6]','(1/6,1/3]','(1/3,1/2]','(1/2,2/3]','(2/3,1]']
+t3=t[t.n>=3]
+H=pd.DataFrame({k:pd.cut(t3[k],bins,labels=lab).value_counts().reindex(lab) for k in ['fB','fC','fbest']}); H.columns=['B','C','in_best']
+P('\n=== Task2.2a histogram over tracks with >=3 views (N=%d): fraction of views picked'%len(t3)); P(H.to_string())
+P('mean fraction picked: B %.3f  C %.3f  in_best %.3f ; tracks with fraction>1/2: B %d C %d in_best %d'%(t3.fB.mean(),t3.fC.mean(),t3.fbest.mean(),(t3.fB>.5).sum(),(t3.fC>.5).sum(),(t3.fbest>.5).sum()))
+P('weighted by views (pooled over all panels in these tracks): picked rate B %.4f C %.4f in_best %.4f'%(c3.B.mean(),c3.C.mean(),c3.in_best_A1g.mean()))
+# group diagnostics (view-level, panels in tracks >=3)
+rows=[]
+for gname in ['B&C','remB','mid','A1add','unpicked']:
+    s=c3[c3.grp==gname]
+    oC=(s.nC-s.C.astype(int))>0
+    oB=(s.nB-s.B.astype(int))>0
+    ob_frac=(s.nB-s.B.astype(int))/(s.tn-1)
+    obest=(s.nbest-s.in_best_A1g.astype(int))/(s.tn-1)
+    rows.append(dict(group=gname,n_in_tracks3=len(s),n_total=int((c.grp==gname).sum()),
+      pct_panel_picked_by_C_in_other_view=round(100*oC.mean(),1),
+      pct_B_in_other_view=round(100*oB.mean(),1),
+      pct_track_B_lt_third=round(100*(s.fB<1/3).mean(),1),
+      pct_track_in_best_lt_third=round(100*(s.fbest<1/3).mean(),1),
+      mean_B_frac_other_views=round(ob_frac.mean(),3),mean_inbest_frac_other_views=round(obest.mean(),3),
+      pct_track_has_strong_view=round(100*(s.nstrong>0).mean(),1),
+      median_track_views=int(s.tn.median())))
+D=pd.DataFrame(rows); P('\n=== Task2.2b group support (view-level, panels whose track has >=3 views)'); P(D.T.to_string(header=False))
+s=c[c.grp=='mid']; P('mid group, all tracks: n=%d  of which track has <3 views: %d'%(len(s),(s.tn<3).sum()))
+for gname in ['B&C','remB','mid','A1add']:
+    s=c[c.grp==gname]; P(gname,'track length percentiles 10/50/90:',np.percentile(s.tn,[10,50,90]))
+# agreement of B and C at the track level
+P('\ncorrelation across tracks(>=3) of fB and fC: %.3f; fB vs fbest %.3f'%(np.corrcoef(t3.fB,t3.fC)[0,1],np.corrcoef(t3.fB,t3.fbest)[0,1]))
+# top tracks
+P('\ntop-12 tracks (>=3 views) by pooled fraction in_best:'); P(t3.sort_values('fbest',ascending=False).head(12)[['n','fB','fC','fbest','jm','om','bm','S']].round(3).to_string())
+# ===== candidates
+A1g=json.load(open(SUB+'best/opus_A1g_snapEOIR_20261117.json'))
+gh=Counter(); reasons={}
+def hot_idx(im,loc):
+    pts=A1g[im][loc]['points']; 
+    assert A1g[im][loc]['label']=='solar_panel'
+    return [k for k,o in enumerate(A1g[im]) if o['label']=='hotspot' and o['points']==pts]
+for im,s in c.groupby('image'):
+    cnt=Counter(o['reason'] for o in A1g[im] if o['label']=='hotspot'); reasons[im]=cnt.most_common(1)[0][0] if cnt else None; gh.update(cnt)
+glob_reason=gh.most_common(1)[0][0]
+nh=sum(1 for im in c.image.unique() for o in A1g[im] if o['label']=='hotspot'); P('\nA1g colour hotspots (objects):',nh,'; in_best flagged:',int(c.in_best_A1g.sum()))
+c=c.reset_index(drop=True)
+# check unique matching
+bad=0
+for r in c[c.in_best_A1g].itertuples():
+    if len(hot_idx(r.image,r.loc))!=1: bad+=1
+P('in_best panels without exactly one matching hotspot object:',bad)
+for r in c[~c.in_best_A1g].head(2000).itertuples():
+    if len(hot_idx(r.image,r.loc))!=0: bad+=1
+P('unflagged panels with a hotspot twin (sample 2000):',bad)
+prior={'B&C':0.8,'remB':0.55,'A1add':0.42,'mid':0.185,'unpicked':0.01}
+def build(name,newflag):
+    assert not os.path.exists(SUB+'candidates/'+name)
+    cur=c.in_best_A1g.values; rem=c[cur&~newflag]; add=c[~cur&newflag]
+    sub=json.loads(json.dumps(A1g))
+    byim_rem={}; 
+    for r in rem.itertuples(): byim_rem.setdefault(r.image,set()).add(hot_idx(r.image,r.loc)[0])
+    byim_add={}
+    for r in add.itertuples(): byim_add.setdefault(r.image,[]).append(r)
+    for im in set(byim_rem)|set(byim_add):
+        lst=sub[im]
+        if im in byim_rem: lst=[o for k,o in enumerate(lst) if k not in byim_rem[im]]
+        for r in byim_add.get(im,[]):
+            lst.append({'label':'hotspot','points':A1g[im][r.loc]['points'],'reason':reasons[im] or glob_reason})
+        sub[im]=lst
+    path=SUB+'candidates/'+name
+    with open(path,'w',encoding='utf-8') as f: json.dump(sub,f,ensure_ascii=False)
+    sha=hashlib.sha256(open(path,'rb').read()).hexdigest()
+    # verify untouched
+    ch=[k for k in A1g if A1g[k]!=sub[k]]; colour=set(c.image.unique())
+    assert all(k in colour for k in ch)
+    for k in ch:
+        assert [o for o in A1g[k] if o['label']!='hotspot']==[o for o in sub[k] if o['label']!='hotspot']
+    nhot=sum(1 for im in colour for o in sub[im] if o['label']=='hotspot')
+    comp=lambda d: d.grp.value_counts().reindex(['B&C','remB','mid','A1add','unpicked']).fillna(0).astype(int).to_dict()
+    cr,ca=comp(rem),comp(add)
+    lo=sum(ca[k]*(prior[k] if k!='mid' else .15) for k in ca)-sum(cr[k]*(prior[k] if k!='mid' else .22) for k in cr)
+    hi=sum(ca[k]*(prior[k] if k!='mid' else .22) for k in ca)-sum(cr[k]*(prior[k] if k!='mid' else .15) for k in cr)
+    mid=sum(ca[k]*prior[k] for k in ca)-sum(cr[k]*prior[k] for k in cr)
+    P('\n=== %s\n colour hotspots: %d (was %d); added %d, removed %d; images changed %d'%(name,nhot,int(cur.sum()),len(add),len(rem),len(ch)))
+    P(' removed composition:',cr); P(' added composition:',ca)
+    P(' expected hit change by soft priors: %.1f (range %.1f .. %.1f); expected kept hits before %.1f -> after %.1f'%(mid,lo,hi,sum(prior[k] for k in c[cur].grp),sum(prior[k] for k in c[newflag].grp)))
+    P(' sha256',sha,path)
+    return path,add,rem
+# T2
+strong_any=c.nstrong>0
+newT2=c.in_best_A1g.values & ~((c.tn>=3).values & (c.fbest<=1/3+1e-9).values & ~strong_any.values)
+P('\nT2 rule: remove current colour hotspot if track views>=3 and track in_best fraction<=1/3 and no view with strong evidence [strong view := (B and C) or onejev_ft>=0.9 or judge_logit>=6]')
+build('opus_T2_trackPrune_20261124.json',newT2)
+# T1
+ts=t.sort_values('S',ascending=False).copy(); ts['cum']=ts.n.cumsum()
+ok=ts[ts.cum<=1500]; k=len(ok); tau=ts.S.iloc[k-1]; sel=set(ok.index)
+P('\nT1: track score S = mean over views of (B + onejev_ft + [own_blob>=60] + sigmoid(judge_logit))/4 ; decision = S>=tau applied to every view')
+P(' cumulative colour hotspots by threshold (top tracks):'); P(ts[['n','S','cum']].iloc[[0,5,10,20,30,40,45,50]].round(3).to_string() if len(ts)>50 else '')
+P(' chosen tau=%.4f -> %d tracks selected, %d views (limit 1000-1500; adding next track would give %d)'%(tau,len(sel),int(ok.n.sum()),int(ts.cum.iloc[k])))
+newT1=c.track_id.isin(sel).values
+P(' selected tracks:'); P(ts.iloc[:k][['n','S','fB','fC','fbest','nstrong']].round(3).to_string())
+build('opus_T1_trackVote_20261124.json',newT1)
+pickle.dump(dict(sel=sel,tau=tau),open(EXP+'T1_sel.pkl','wb'))
+out.close()

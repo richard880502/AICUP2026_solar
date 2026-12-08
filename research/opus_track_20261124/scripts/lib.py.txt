@@ -1,0 +1,41 @@
+import numpy as np, pandas as pd, cv2, scipy.fft as sfft
+ROOT='/tmp2/richard/pv_defect/'
+EXP=ROOT+'outputs/experiments/opus_track_20261124/'
+GRAY=ROOT+'data/processed/test_ir_gray/'
+H,W=512,640
+PH,PW=1024,1280
+def load():
+    d=pd.read_pickle(EXP+'panel_table.pkl'); c=d[d.colour==True].reset_index(drop=True)
+    return d,c
+def img_data(im,c_im):
+    g=cv2.imread(GRAY+im,0).astype(np.float32)
+    m=np.zeros((H,W),np.uint8)
+    for p in c_im.points_a1g:
+        cv2.fillPoly(m,[np.round(np.array(p)).astype(np.int32)],1)
+    m=m.astype(np.float32)
+    return g,m
+def prep(g,m):
+    a=g*m
+    F=[sfft.rfft2(x,s=(PH,PW)) for x in (a,a*g,m)]
+    return F,m
+def corr(F1,F2):
+    # result[dy,dx] = sum_x f1(x+d)*f2(x)  -> x1 = x2 + d
+    return sfft.irfft2(F1*np.conj(F2),s=(PH,PW))
+def pair_maps(P1,P2):
+    (A1,AA1,M1),(A2,AA2,M2)=P1[0],P2[0]
+    n=corr(M1,M2)
+    s1=corr(A1,M2); s2=corr(M1,A2)   # sum a1 over overlap ; sum a2
+    s11=corr(AA1,M2); s22=corr(M1,AA2); s12=corr(A1,A2)
+    return n,s1,s2,s11,s22,s12
+def ncc_map(P1,P2,minn=2500):
+    n,s1,s2,s11,s22,s12=pair_maps(P1,P2)
+    nn=np.maximum(n,1)
+    cov=s12-s1*s2/nn; v1=s11-s1**2/nn; v2=s22-s2**2/nn
+    r=cov/np.sqrt(np.maximum(v1*v2,1e-6))
+    r[n<minn]=-1
+    # index -> shift: idx>=PH//2 negative
+    return r,n
+def shifts(r):
+    dy=np.arange(PH); dy=np.where(dy>=PH//2,dy-PH,dy)
+    dx=np.arange(PW); dx=np.where(dx>=PW//2,dx-PW,dx)
+    return dy,dx

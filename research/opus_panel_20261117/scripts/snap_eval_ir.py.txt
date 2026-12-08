@@ -1,0 +1,34 @@
+import json,pickle,sys,numpy as np,cv2
+sys.path.insert(0,sys.argv[1]); S=sys.argv[1]
+from snap import snap_polys
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+from pvdefect.inference.polygon import simplify
+raw=pickle.load(open(f"{S}/val_raw.pkl","rb"))
+def P(p):
+    s=p if hasattr(p,'geom_type') else Polygon(p); s=s if s.is_valid else s.buffer(0)
+    if s.geom_type!='Polygon' and not s.is_empty: s=max(s.geoms,key=lambda g:g.area)
+    return s
+GT={k:[P(s["points"]) for s in json.load(open(f"data/raw/9_16_train_set/train/IR/label/{k}.json"))["shapes"]] for k in raw}
+IM={k:cv2.imread(f"data/raw/9_16_train_set/train/IR/image/{k}.jpg",0) for k in raw}
+def score(pred,small=None):
+    R=Pp=0.0; ng=npd=0
+    for k in raw:
+        G=GT[k]; Q=[q for q in pred[k] if not q.is_empty and q.area>0]; ng+=len(G); npd+=len(Q); best={}
+        for g in G:
+            it=[(g.intersection(q).area,i) for i,q in enumerate(Q) if g.intersects(q)]; it=[x for x in it if x[0]>0]
+            if it: a,i=max(it); R+=a/g.union(Q[i]).area*a/g.area
+        for q in Q:
+            it=[(q.intersection(g).area,j) for j,g in enumerate(G) if q.intersects(g)]; it=[x for x in it if x[0]>0]
+            if not it: continue
+            a,j=max(it); oth=[G[m] for m in range(len(G)) if m!=j and G[m].intersects(q)]
+            o=q.intersection(unary_union(oth)).difference(G[j]).area/q.area if oth else 0
+            best[j]=max(best.get(j,0),a/G[j].union(q).area*(1-o))
+        Pp+=sum(best.values())
+    R/=ng; Pp/=npd; return f'R {R:.4f} P {Pp:.4f} F1 {2*R*Pp/(R+Pp):.4f}'
+print('base eps.001          ',score({k:[P(np.round(simplify(p,.001),1)) for p in v] for k,v in raw.items()}))
+for reach in (3,5):
+    for eps in (0.0,0.002,0.005):
+        for buf in (0.0,0.5,1.0):
+            pred={k:[P(np.round(q,1)) for q in snap_polys(IM[k],v,reach=reach,eps=eps,buf=buf)] for k,v in raw.items()}
+            print(f'snap reach{reach} eps{eps} buf{buf}',score(pred),flush=True)

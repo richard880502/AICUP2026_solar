@@ -1,0 +1,15 @@
+import os, sys, pickle, numpy as np
+from ultralytics import YOLO
+from scripts.analysis.eo_crack_cv import nms_contours, predict_one
+D=sys.argv[1]
+ids=[l.strip() for l in open(D+'/eo_val_ids.txt') if l.strip()]
+cfgs=[('960',960),('960',1280),('960',1920),('1920',1920),('1920',1280),('960',1600)]
+for ck,sz in cfgs:
+    out_p=f"{D}/eo_val_{ck}_at{sz}.pkl"
+    if os.path.exists(out_p): continue
+    model=YOLO(f"{D}/EO_{ck}_best.pt"); out={}
+    for k in ids:
+        r=predict_one(model,f"data/raw/9_16_train_set/train/EO/image/{k}.jpg",imgsz=sz,conf=0.01,retina_masks=True,verbose=False,device=0)
+        out[k]=nms_contours(r,model.names,{"solar_panel":0.5,"crack":0.5})
+    pickle.dump(out,open(out_p,"wb")); print(out_p,sum(len(v.get('solar_panel',[])) for v in out.values()),sum(len(v.get('crack',[])) for v in out.values()),flush=True)
+print('ALLDONE',flush=True)

@@ -1,0 +1,6 @@
+import sys,runpy
+src=open("outputs/experiments/opus_hot_20261124/buildH.py").read().split("build(mid,")[0]
+exec(src.replace("def hs(sub)","def hs(sub)"))
+A=hs("anythermal_local448")
+m3={u for u in mid if u not in A}; print("mid not in A",len(m3))
+build(m3,"opus_H3_A1g_minusColourBonlyMid_20261124")

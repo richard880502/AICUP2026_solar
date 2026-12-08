@@ -1,0 +1,28 @@
+import cv2,numpy as np,json,glob,os,sys
+S=sys.argv[1]
+fc=set(os.path.basename(x) for x in json.load(open('outputs/experiments/test_IR_false_colour_images.json')))
+def feat(p):
+    g=cv2.imread(p,0); g=cv2.resize(g,(96,54),interpolation=cv2.INTER_AREA).astype(np.float32)
+    m=(g>8).astype(np.float32)          # silhouette of non-masked area
+    g=(g-g.mean())/(g.std()+1e-6); mm=(m-m.mean())/(m.std()+1e-6)
+    return g.ravel()/np.sqrt(g.size), mm.ravel()/np.sqrt(m.size)
+te=sorted(glob.glob('data/raw/9_30_test_set/test/EO/image/*.jpg')); tr=sorted(glob.glob('data/raw/9_16_train_set/train/EO/image/*.jpg'))
+Ft=[feat(p) for p in te]; Fr=[feat(p) for p in tr]
+Tg=np.stack([f[0] for f in Ft]); Tm=np.stack([f[1] for f in Ft]); Rg=np.stack([f[0] for f in Fr]); Rm=np.stack([f[1] for f in Fr])
+names=[os.path.basename(p) for p in te]; col=np.array([n in fc for n in names])
+np.savez(S+'/eo_nn.npz',Tg=Tg,Tm=Tm,Rg=Rg,Rm=Rm,col=col)
+def rep(nm,A,B,excl_self=False):
+    C=A@B.T
+    if excl_self: np.fill_diagonal(C,-1)
+    b=C.max(1); print(f'{nm:46s} max-corr median {np.median(b):.3f} p10 {np.percentile(b,10):.3f} p90 {np.percentile(b,90):.3f} | >0.9: {np.mean(b>0.9):.2f} >0.8: {np.mean(b>0.8):.2f}')
+    return C
+print('--- image-content correlation'); 
+rep('colour-scene test EO -> train EO',Tg[col],Rg); rep('gray-scene test EO -> train EO',Tg[~col],Rg)
+Ccg=rep('colour-scene test EO -> gray-scene test EO',Tg[col],Tg[~col]); rep('colour-scene test EO -> other colour-scene',Tg[col],Tg[col],True)
+print('--- silhouette (layout) correlation')
+Cm=rep('colour-scene test EO -> train EO',Tm[col],Rm); rep('gray-scene test EO -> train EO',Tm[~col],Rm); Cmg=rep('colour-scene -> gray-scene test',Tm[col],Tm[~col])
+ci=np.where(col)[0]; gi=np.where(~col)[0]
+top=np.argsort(-Cm.max(1))[:4]
+print('best layout matches colour->train:',[(names[ci[i]],os.path.basename(tr[Cm[i].argmax()]),round(float(Cm[i].max()),3)) for i in top])
+top=np.argsort(-Cmg.max(1))[:4]
+print('best layout matches colour->gray test:',[(names[ci[i]],names[gi[Cmg[i].argmax()]],round(float(Cmg[i].max()),3)) for i in top])

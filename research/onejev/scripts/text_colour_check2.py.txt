@@ -1,0 +1,27 @@
+"""Asks the 8287 VLM about train hotspot tiles after the test-style colour round trip (INFERNO -> JPEG -> palette inverse)."""
+import json, os, sys, collections
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import cv2, numpy as np
+os.environ.setdefault("HF_HOME", "/tmp2/richard/hf_cache")
+sys.path.insert(0, "scripts/text"); sys.path.insert(0, "aicup_pv_baseline/reason"); sys.path.insert(0, ".")
+from fewshot_eval import ROOT, load_items
+from vlm_zeroshot_eval import ask, tile
+from scripts.analysis.evaluate_area_warmth import round_trip
+URL = "http://192.168.1.79:8287/v1"; MODEL = "/workspace/llm_model"
+OUT = Path("outputs/experiments/text_colour_check_20261103"); OUT.mkdir(parents=True, exist_ok=True)
+hot = [i for i in load_items() if i["label"] == "hotspot" and i["mod"] == "IR"]
+cf = lambda it: Path("data/cache/text_vlm") / f"train_{it['mod']}_{it['stem']}_{abs(hash(tuple(map(tuple, it['points'])))) % 10**9}.json"
+def run(arg):
+    n, mode = arg; it = hot[n]
+    gray = cv2.imread(str(ROOT / "IR" / "image" / f"{it['stem']}.jpg"), 0)
+    if mode == "colour": gray = round_trip(gray)
+    try: g = ask(URL, MODEL, "hotspot", cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR), it["paired"])
+    except Exception as e: g = "ERROR " + str(e)[:80]
+    return {"n": n, "mode": mode, "stem": it["stem"], "true": it["group"], "orig": json.load(open(cf(it)))["group"], "ans": g}
+rng = np.random.default_rng(0)
+jobs = [(n, "colour") for n in range(len(hot))] + [(int(n), "gray") for n in rng.permutation(len(hot))[:100]]
+jobs = [jobs[i] for i in rng.permutation(len(jobs))]
+rows = list(ThreadPoolExecutor(8).map(run, jobs))
+json.dump(rows, open(OUT / "answers_run2.json", "w"), ensure_ascii=False)
+print("done", len(rows), collections.Counter(r["mode"] for r in rows))

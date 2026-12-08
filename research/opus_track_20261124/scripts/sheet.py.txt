@@ -1,0 +1,13 @@
+import sys; sys.path.insert(0,'/tmp2/richard/pv_defect/outputs/experiments/opus_track_20261124')
+from lib import *
+import json
+keys=json.load(open(ROOT+'outputs/experiments/test_IR_false_colour_images.json'))
+keys=sorted(keys)
+for part in range(5):
+    ks=keys[part*40:(part+1)*40]
+    tiles=[]
+    for k in ks:
+        g=cv2.imread(GRAY+k,0); g=cv2.resize(g,(240,192)); g=cv2.cvtColor(g,cv2.COLOR_GRAY2BGR)
+        cv2.putText(g,k[-7:-4],(5,18),0,0.6,(0,255,255),2); tiles.append(g)
+    rows=[np.hstack(tiles[i:i+8]) for i in range(0,40,8)]
+    cv2.imwrite(EXP+f'sheet{part}.jpg',np.vstack(rows),[cv2.IMWRITE_JPEG_QUALITY,80])

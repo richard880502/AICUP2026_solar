@@ -1,0 +1,119 @@
+"""Zero-shot OneJev hotspot probe on the fixed 120-tile quiz.
+
+Usage:
+    python onejev_probe.py --api http://127.0.0.1:8000 --output DIR
+
+Each tile is the same three-part panel view and criterion text as the earlier
+Qwen2.5-VL / Gemma benchmark (scripts/analysis/evaluate_vlm_hotspot_api.py);
+the answer is OneJev's calibrated yes probability for one typed question.
+Scores are pooled over tiles and compared with the saved legacy AUROCs.
+Quiz tiles are enriched official-train panels, not hidden-test scoring.
+"""
+
+import argparse
+import base64
+import io
+import json
+import pathlib
+import time
+
+import numpy as np
+import PIL.Image
+import requests
+import sklearn.metrics
+
+from scripts.analysis import vlm_auto
+
+ITEMS = pathlib.Path(
+    "outputs/experiments/vlm_hotspot_benchmark_20261024/prepared/items.json")
+LEGACY = pathlib.Path(
+    "outputs/experiments/vlm_hotspot_benchmark_20261024/prepared/"
+    "legacy_baselines.json")
+
+
+def encode(path: str) -> str:
+    """Tile enlarged twice with bicubic resampling, as in the old benchmark."""
+    with PIL.Image.open(path) as opened:
+        image = opened.convert("RGB")
+        image = image.resize((image.width * 2, image.height * 2),
+                             PIL.Image.Resampling.BICUBIC)
+        buffer = io.BytesIO()
+        image.save(buffer, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(
+        buffer.getvalue()).decode()
+
+
+def ask(api: str, tile: str) -> dict:
+    """One typed yes/no question about the outlined panel."""
+    definition = vlm_auto.CRITERION.rsplit("\n", 1)[0]
+    body = {
+        "state": {"task": definition, "screen": "<image:1>"},
+        "media": [{"type": "image", "data": tile}],
+        "questions": {"hotspot": {
+            "type": "noul",
+            "instructions": "The outlined panel is a hotspot panel"}},
+    }
+    response = requests.post(api + "/v1/systemone", json=body, timeout=300)
+    response.raise_for_status()
+    return response.json()
+
+
+def group_bootstrap(labels, scores, groups, repetitions=1999):
+    """AUROC interval resampling whole scene groups."""
+    generator = np.random.default_rng(0)
+    members = [np.flatnonzero(groups == g) for g in np.unique(groups)]
+    values = []
+    for _ in range(repetitions):
+        chosen = generator.integers(len(members), size=len(members))
+        index = np.concatenate([members[i] for i in chosen])
+        if 0 < labels[index].sum() < len(index):
+            values.append(sklearn.metrics.roc_auc_score(labels[index],
+                                                        scores[index]))
+    return np.quantile(values, [0.025, 0.975]).tolist()
+
+
+def main() -> None:
+    """Scores every tile, then prints and saves the summary."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--api", default="http://127.0.0.1:8000")
+    parser.add_argument("--output", type=pathlib.Path, required=True)
+    options = parser.parse_args()
+    options.output.mkdir(parents=True, exist_ok=True)
+    items = json.loads(ITEMS.read_text(encoding="utf-8"))
+    raw, scores, seconds = [], [], []
+    for number, item in enumerate(items, 1):
+        started = time.perf_counter()
+        answer = ask(options.api, encode(item["path"]))
+        seconds.append(time.perf_counter() - started)
+        raw.append(answer)
+        scores.append(float(answer["answers"]["hotspot"]["noul"]))
+        if number % 20 == 0:
+            print("PROBE", number, len(items), flush=True)
+    labels = np.array([item["label"] for item in items])
+    groups = np.array([item["group"] for item in items])
+    scores_array = np.array(scores)
+    legacy = json.loads(LEGACY.read_text(encoding="utf-8"))
+    summary = {
+        "tiles": len(items), "positives": int(labels.sum()),
+        "auroc": float(sklearn.metrics.roc_auc_score(labels, scores_array)),
+        "auroc_group_bootstrap_95": group_bootstrap(labels, scores_array,
+                                                    groups),
+        "average_precision": float(sklearn.metrics.average_precision_score(
+            labels, scores_array)),
+        "f1_at_0.5": float(sklearn.metrics.f1_score(
+            labels, scores_array >= 0.5)),
+        "mean_seconds": float(np.mean(seconds)),
+        "legacy_qwen25vl_auroc": {
+            shots: legacy[shots]["rows"]["auroc"] for shots in legacy},
+        "scope": "Enriched official-train quiz; not hidden-test scoring",
+    }
+    (options.output / "responses.json").write_text(
+        json.dumps({"items": items, "responses": raw}, ensure_ascii=False),
+        encoding="utf-8")
+    (options.output / "summary.json").write_text(
+        json.dumps(summary, indent=1), encoding="utf-8")
+    print(json.dumps(summary, indent=1))
+
+
+if __name__ == "__main__":
+    main()

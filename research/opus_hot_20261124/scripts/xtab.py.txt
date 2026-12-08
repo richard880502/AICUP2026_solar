@@ -1,0 +1,13 @@
+import sys; S="outputs/experiments/opus_probe_20261115"; sys.argv=[sys.argv[0],S]; sys.path.insert(0,S)
+from sel import *
+import pickle,collections
+def hs(sub): return set([r for r in T["rows"] if sub in r["file"]][0]["hot"])
+C=hs("claude_judged_s2_dedup"); A=hs("anythermal_local448"); B=hs("manual_local15"); X4=hs("hybrid4_"); H6=hs("hybrid6b_union_all")
+sets=pickle.load(open("/tmp2/richard/claude_scratch/art1124/sets.pkl","rb")); remB=set(sets["remB"])
+col={u for u in range(n) if iscol[u]}
+Hc=Hb&col
+print("best colour",len(Hc),"B colour",len(B&col),"best==B on colour:",Hc==(B&col))
+def tab(nm,st):
+    c=collections.Counter((u in A, u in C) for u in st); print(nm,len(st),{f"A{int(a)}C{int(b)}":v for (a,b),v in sorted(c.items())})
+tab("best colour",Hc); tab("remB",remB); tab("best colour - remB",Hc-remB); tab("A1 add147",(H6-Hb)&col); tab("hybrid4 colour",X4&col); tab("unpicked colour",col-Hc)
+print("hybrid4∩best colour",len(X4&Hc), "A colour",len(A&col),"C colour",len(C&col))
